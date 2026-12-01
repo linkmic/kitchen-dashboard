@@ -1,8 +1,8 @@
 # reTerminal E1004 firmware
 
-The frame wakes every 5–30 minutes (the server decides, by mode), asks the NUC for `/frame.bin` and goes back to sleep. If
+The frame wakes every 10 minutes (the server decides), asks the NUC for `/frame.bin` and goes back to sleep. If
 nothing changed, the server answers "not modified" and the panel isn't touched at all. Through
-the quiet hours (00–05 by default) the server tells the frame to sleep until morning, and it wakes just after each mode starts.
+the quiet hours (00–05 by default) the server tells the frame to sleep until morning.
 
 The server does all the work: `/frame.bin` is the finished picture, already converted to the
 panel's six colours (4 bits per pixel, 1600×1200, 960 000 bytes).
