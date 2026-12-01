@@ -5,13 +5,12 @@
   <div class="col">
     <h2>I morgen, {{ tomorrow_name }}</h2>
     {% if w and w.tomorrow %}{{ P.curve(w.tomorrow, 700, 230) }}{% endif %}
-    <h3>Første busser</h3>
+    {{ P.commute(s.commute) }}
     {{ P.tunnel_row(t) }}
-    {{ P.bus_rows(s.buses, which="morning", n=2, leave=True) }}
   </div>
   <div class="col">
     <h2>{{ i.bolt(26) }} Bilene i natt</h2>
     {{ P.charge_plans(plans) }}
-    <div class="end">{{ P.waste(s.waste) }}</div>
+    {{ P.waste(s.waste) }}
   </div>
 </section>

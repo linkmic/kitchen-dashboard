@@ -15,9 +15,8 @@
   <div class="col">
     <h2>I morgen tidlig</h2>
     {% if w and w.tomorrow %}{{ P.hour_cells(w.tomorrow | selectattr("time", "in", ["06", "07", "08"]) | list) }}{% endif %}
-    <h3>Veien i morgen</h3>
+    {{ P.commute(s.commute) }}
     {{ P.tunnel_row(t) }}
-    {{ P.bus_rows((s.buses or [])[:2], which="morning", n=2) }}
     {{ P.waste(s.waste) }}
   </div>
 </section>

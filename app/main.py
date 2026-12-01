@@ -15,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import charts, modes, render
 from .config import CONFIG, DEMO, TZ
-from .sources import buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
+from .sources import buses, commute, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("dashboard")
@@ -32,6 +32,7 @@ templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".",
 # name -> (fetch function, seconds between polls)
 SOURCES = {
     "buses": (buses.fetch, 60),
+    "commute": (commute.fetch, 600),
     "home": (homeassistant.fetch, 60),
     "weather": (weather.fetch, 600),
     "prices": (tibber.fetch, 900),
