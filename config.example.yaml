@@ -88,6 +88,13 @@ news:
     hour: 6                # first refresh of the day; it is redone at noon and 17:00
     model: claude-opus-5-5
 
+# Electricity prices. "homeassistant" asks Home Assistant's Tibber integration (needs HA_TOKEN),
+# so only Home Assistant talks to Tibber. "tibber" calls Tibber directly with TIBBER_TOKEN.
+# Either way prices are kept on disk and fetched only a few times a day.
+prices:
+  source: homeassistant
+  # home: "Hjem"           # Tibber home name, if the account has more than one
+
 # Oslofjord tunnel status from Statens vegvesen DATEX II (needs VEGVESEN_USER / VEGVESEN_PASSWORD in .env).
 tunnel:
   name: Oslofjordtunnelen

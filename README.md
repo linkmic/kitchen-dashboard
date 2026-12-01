@@ -84,7 +84,7 @@ for `HA_TOKEN`, and copy your entity ids into `config.yaml`.
 | Source | Where to get it | `.env` |
 |---|---|---|
 | Home Assistant | HA profile → Security → Long-lived access tokens | `HA_TOKEN` |
-| Tibber | developer.tibber.com → Access token | `TIBBER_TOKEN` |
+| Tibber | Nothing extra if Home Assistant has the Tibber integration (the default). Otherwise developer.tibber.com → Access token, and `prices.source: tibber` | `TIBBER_TOKEN` |
 | Oslofjord tunnel | Free DATEX II account from Statens vegvesen | `VEGVESEN_USER`, `VEGVESEN_PASSWORD` |
 | News summary (optional) | platform.claude.com → API keys | `ANTHROPIC_API_KEY` |
 | Weather, buses, news | No key needed | — |
