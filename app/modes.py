@@ -56,52 +56,77 @@ def ready_by(now: datetime) -> datetime:
     return now + timedelta(hours=10)
 
 
+def _ranges(starts: list[datetime]) -> str:
+    """[01:00, 02:00, 04:00] -> "01–03, 04–05" """
+    out, run = [], []
+    for t in sorted(starts):
+        if run and t - run[-1] != timedelta(hours=1):
+            out.append(run)
+            run = []
+        run.append(t)
+    if run:
+        out.append(run)
+    return ", ".join(f"{r[0]:%H}–{(r[-1] + timedelta(hours=1)):%H}" for r in out)
+
+
 def charge_plans(home: dict | None, prices: dict | None, now: datetime) -> list[dict]:
-    """For each car: how many hours it needs to reach its target, and the cheapest run of hours
-    for that before it's needed in the morning."""
+    """Overnight charging advice.
+
+    With one charger (charging.chargers: 1) only one car can charge tonight, so the car that
+    needs it most gets the plug: the lowest battery, then the most energy needed. The other cars
+    "wait". For the car on the charger we estimate the hours a smart-charging service such as
+    Tibber will pick: the cheapest hours before the morning, not necessarily in one run."""
     if not home:
         return []
+    cfg = CONFIG.get("charging", {})
+    chargers = int(cfg.get("chargers", 1))
     deadline = ready_by(now)
-    slots = []
-    for h in (prices or {}).get("hours", []):
-        start = datetime.fromisoformat(h["start"])
-        if start + timedelta(hours=1) > now and start < deadline:
-            slots.append({**h, "dt": start})
+    slots = [{**h, "dt": datetime.fromisoformat(h["start"])} for h in (prices or {}).get("hours", [])]
+    slots = [h for h in slots if h["dt"] + timedelta(hours=1) > now and h["dt"] < deadline]
+
     plans = []
     for car in home.get("cars", []):
         battery = car.get("battery")
         plan = {"label": car["label"], "battery": battery, "range": car.get("range"),
                 "target": car.get("target", 80), "plugged": car.get("plugged"),
-                "charging": car.get("charging"), "ready_by": deadline.strftime("%H:%M")}
+                "charging": car.get("charging"), "ready_by": deadline.strftime("%H:%M"), "role": None}
         if battery is None:
             plans.append({**plan, "status": "unknown"})
             continue
         need_kwh = round(max(0.0, (plan["target"] - battery) / 100 * car.get("capacity_kwh", 60)), 1)
         hours = math.ceil(need_kwh / car.get("charge_kw", 7)) if need_kwh > 0.5 else 0
-        plan.update(need_kwh=round(need_kwh), hours=hours)
-        if hours == 0:
-            plans.append({**plan, "status": "full"})
-            continue
-        if not slots:
-            plans.append({**plan, "status": "no_prices"})
-            continue
-        n = min(hours, len(slots))
-        best = min(range(len(slots) - n + 1), key=lambda i: sum(s["price"] for s in slots[i:i + n]))
-        window = slots[best:best + n]
-        avg = sum(s["price"] for s in window) / n
-        end = window[-1]["dt"] + timedelta(hours=1)
-        plan.update(
-            status="plan",
-            start=window[0]["dt"].strftime("%H:%M"),
-            end=end.strftime("%H:%M"),
-            starts=[s["start"] for s in window],
-            price=round(avg, 2),
-            cost=round(need_kwh * avg),
-            short=hours > len(slots),         # not enough hours before the deadline
-            unplugged=plan["plugged"] is False,
-        )
+        plan.update(need_kwh=round(need_kwh), hours=hours, status="full" if hours == 0 else "needs")
         plans.append(plan)
-    return plans
+
+    needy = sorted((p for p in plans if p["status"] == "needs"),
+                   key=lambda p: (p["battery"], -p["need_kwh"]))
+    picked = needy[:chargers]
+    for p in needy[chargers:]:
+        p.update(role="wait", status="wait")
+
+    plugged_names = [p["label"] for p in plans if p.get("plugged")]
+    for p in picked:
+        p["role"] = "pick"
+        others_plugged = [n for n in plugged_names if n != p["label"]]
+        p["unplugged"] = p["plugged"] is False
+        p["swap_from"] = others_plugged[0] if (p["plugged"] is not True and others_plugged and chargers == 1) else None
+        if not slots:
+            p["status"] = "no_prices"
+            continue
+        n = min(p["hours"], len(slots))
+        chosen = sorted(sorted(slots, key=lambda h: h["price"])[:n], key=lambda h: h["dt"])
+        avg = sum(h["price"] for h in chosen) / n
+        p.update(
+            status="plan",
+            when=_ranges([h["dt"] for h in chosen]),
+            starts=[h["start"] for h in chosen],
+            price=round(avg, 2),
+            cost=round(p["need_kwh"] * avg),
+            short=p["hours"] > len(slots),     # not enough hours before the morning
+        )
+
+    order = {"pick": 0, None: 1, "wait": 2}
+    return sorted(plans, key=lambda p: order[p["role"]])
 
 
 # ---------------------------------------------------------------- tips
@@ -175,8 +200,15 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
         if t and t.get("status") == "planned":
             out.append(_tip(f"Oslofjordtunnelen: {t['detail'].lower()}", "warn"))
         for plan in plans:
-            if plan.get("status") == "plan" and plan.get("unplugged"):
-                out.append(_tip(f"{plan['label']} er ikke koblet til – trenger {plan['hours']} t lading", "alert"))
+            if plan.get("role") == "pick":
+                if plan.get("swap_from"):
+                    out.append(_tip(f"Bytt: {plan['label']} trenger laderen mer enn {plan['swap_from']} i natt", "alert"))
+                elif plan.get("unplugged"):
+                    out.append(_tip(f"Koble til {plan['label']} – trenger ca. {plan['hours']} t lading", "alert"))
+                if plan.get("short"):
+                    out.append(_tip(f"{plan['label']} rekker ikke {plan['target']} % til {plan['ready_by']}", "warn"))
+            elif plan.get("role") == "wait" and plan.get("battery") is not None and plan["battery"] < 25:
+                out.append(_tip(f"{plan['label']} har {plan['battery']} % – lad den neste natt"))
 
     if mode == "bedtime" and home:
         if not home.get("alarm", {}).get("armed"):

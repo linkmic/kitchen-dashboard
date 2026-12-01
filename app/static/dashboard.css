@@ -249,3 +249,9 @@ body.live { padding: 0 16px 32px; }
 .col > h2 + .energy { border-top: 0; margin-top: 0; padding-top: 0; }
 .mode-evening .busrow { padding: 4px 0 8px; }
 .mode-evening .times { font-size: 32px; }
+.pill.tonight { background: var(--yellow); color: #000; }
+.plan.wait { opacity: 1; }
+.plan.wait .battery, .plan.wait .pline, .plan.wait .pwhen { font-size: 20px; }
+.plans.big .plan.wait .ptop { font-size: 26px; }
+.plans.big .plan.wait .battery.wide { height: 24px; }
+.plans.big .plan.wait .pline, .plans.big .plan.wait .pwhen { font-size: 22px; }

@@ -40,8 +40,12 @@ modes:
   weekend: {wake_minutes: 15}
   bedtime: {wake_minutes: 30}
 
-# When the cars should be charged by. The weekend time is used for Saturday and Sunday mornings.
+# Overnight charging advice. With one charger, the bedtime screen says which car should have the
+# plug tonight (lowest battery first) and warns if the other one is plugged in. Tibber's smart
+# charging then picks the hours; the screen shows the cheapest hours it is likely to use.
+# ready_by: when the car should be charged; the weekend time applies to Saturday and Sunday mornings.
 charging:
+  chargers: 1
   ready_by: {weekdays: "07:00", weekend: "09:00"}
 
 # Bus departures from Entur. Each row shows the next departures from one platform (quay).

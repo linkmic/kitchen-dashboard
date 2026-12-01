@@ -3,12 +3,12 @@
 {% import "icons.html" as i %}
 <section class="body cols2 bed">
   <div class="col">
-    <h2>{{ i.bolt(28) }} Lading i natt – klar {{ ready_by }}</h2>
+    <h2>{{ i.bolt(28) }} Laderen i natt – klar {{ ready_by }}</h2>
     {{ P.charge_plans(plans, big=True) }}
     {% if p and night_hours %}
       <div class="nightchart">
         {{ P.price_chart(p, hours=night_hours, width=860, height=190, highlight=plan_starts) }}
-        <div class="legend"><span class="key pick"></span>valgte ladetimer <span class="key cheap"></span>billig <span class="key expensive"></span>dyr</div>
+        <div class="legend"><span class="key pick"></span>billigste timer for laderen <span class="key cheap"></span>billig <span class="key expensive"></span>dyr</div>
       </div>
     {% endif %}
   </div>

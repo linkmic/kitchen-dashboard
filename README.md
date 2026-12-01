@@ -20,7 +20,7 @@ with a row of short tips at the top when something needs your attention:
 | **Day** | 09:00–16:00 | The full overview: forecast, buses, prices and solar, home |
 | **Dinner** | 16:00–19:00 | Electricity tonight: is it expensive now, when to run the dishwasher and washing machine |
 | **Evening** | 19:00–21:30 | Tomorrow: weather through the day, the first buses, which cars need charging |
-| **Bedtime** | 21:30– | Overnight charging plan per car (cheapest hours before you leave), "not plugged in" warnings, alarm, tunnel closures, tomorrow morning |
+| **Bedtime** | 21:30– | Which car gets the charger tonight and when Tibber will likely charge it, "swap cars" warnings, alarm, tunnel closures, tomorrow morning |
 | **Weekend** | Sat–Sun 07:00–16:00 | The overview, relaxed. Dinner, evening and bedtime work as on weekdays |
 
 | Morning | Bedtime |
@@ -34,10 +34,13 @@ each mode starts. The phone page at `:8080` follows the same schedule; tap the b
 top to look at another mode. The images are simulations of the panel's six colours with sample
 data for home, prices and tunnel.
 
-The bedtime charging plan uses each car's battery level, capacity, your charger's rate and the
-target in `config.yaml`, then picks the cheapest run of hours from Tibber before
-`charging.ready_by` (07:00 on weekdays, 09:00 at weekends). It only advises: it doesn't
-start charging itself.
+**Charging with one charger.** There is one plug, and Tibber's smart charging picks the hours. So the
+bedtime screen answers the question you actually have: *which car gets the charger tonight?* The
+car with the lowest battery that is below its target (80 %) gets it; the other one "can wait".
+If the wrong car is in the plug, or none is, a red tip says so. For the chosen car it shows
+roughly when Tibber will charge (the cheapest hours before 07:00, or 09:00 at weekends) and the
+estimated cost. It only advises: Tibber still does the charging. Set `charging.chargers: 2` if
+you ever get a second plug.
 
 ## How it works
 
@@ -96,7 +99,7 @@ See [frame-client/e1004/README.md](frame-client/e1004/README.md) for flashing th
 
 - **Bus rows:** `buses:` in `config.yaml`. The quay id sets the direction; find ids at stoppested.entur.org.
 - **Schedule and modes:** `schedule:` and `modes:` in `config.yaml`; walking time to each stop is `walk_minutes`.
-- **Charging plan:** `capacity_kwh`, `charge_kw`, `target` and `plugged` per car, and `charging.ready_by`.
+- **Charging advice:** `capacity_kwh`, `charge_kw`, `target` and `plugged` per car; `charging.chargers` and `charging.ready_by`.
 - **Quiet hours** (the frame doesn't wake and keeps the bedtime picture): `frame.quiet_hours`.
 - **Tips:** `app/modes.py` (`tips()`); each mode's layout is in `app/templates/modes/`.
 - **Layout and colours:** `app/templates/dashboard.html` and `app/static/dashboard.css`. On the frame,
