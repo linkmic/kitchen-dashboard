@@ -160,6 +160,34 @@ def _kwh1(states, entity):
     return round(k, 1) if k is not None else None
 
 
+def find_car_entities(states: dict, term: str) -> dict[str, str]:
+    """Find a car's sensors from a word in their entity ids (e.g. "starbug" for a Tesla named
+    Starbug in the Tesla Fleet or Teslemetry integration), by their usual endings."""
+    term = term.lower()
+    ids = [e for e in states if term in e.lower()]
+
+    def first(cands):
+        return min(cands, key=lambda e: (len(e), e)) if cands else None
+
+    def ends(prefix, *suffixes, exclude=()):
+        return [e for e in ids if e.startswith(prefix) and e.endswith(suffixes)
+                and not any(x in e for x in exclude)]
+
+    battery = first(ends("sensor.", "_battery_level")) or first(
+        [e for e in ids if e.startswith("sensor.") and states[e].get("attributes", {}).get("device_class") == "battery"
+         and not any(x in e for x in ("tpms", "phone", "key"))])
+    return {k: v for k, v in {
+        "battery": battery,
+        "range": first(ends("sensor.", "_battery_range")) or first(ends("sensor.", "_range", exclude=("est_", "ideal_"))),
+        "charging": first(ends("sensor.", "_charging", "_charging_state", "_charge_state")),
+        "plugged": first(ends("binary_sensor.", "_charge_cable", "_charger_connected", "_plugged_in")),
+    }.items() if v}
+
+
+# Charging states that mean the cable is in, for cars without a separate cable sensor.
+PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_power", "connected", "idle"}
+
+
 def shape(states: dict, devices: dict | None = None, energy: dict | None = None) -> dict:
     devices = devices or {}
     energy = energy or {}
@@ -169,6 +197,8 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
     charging_on = {"on", "charging", "true", "connected_charging", "charging_in_progress"}
     cars = []
     for car in ha.get("cars", []):
+        if car.get("match"):
+            car = {**find_car_entities(states, car["match"]), **car}
         battery = _num(states, car.get("battery"), 0)
         charging = str(states.get(car.get("charging", ""), {}).get("state", "")).lower()
         plugged_state = str(states.get(car.get("plugged", ""), {}).get("state", "")).lower()
@@ -179,9 +209,12 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "range": int(_num(states, car.get("range"), 0) or 0) or None,
             "charging": is_charging,
             # None = unknown (no entity configured)
-            "plugged": True if is_charging else (None if not plugged_state or plugged_state == "unavailable"
-                       else plugged_state in ("on", "true", "connected", "plugged", "plugged_in")
-                       or plugged_state.startswith("connected")),
+            "plugged": True if is_charging else (
+                (plugged_state in ("on", "true", "connected", "plugged", "plugged_in") or plugged_state.startswith("connected"))
+                if plugged_state and plugged_state != "unavailable"
+                # no cable sensor: tell from the charging state ("disconnected" = not plugged in)
+                else (charging in PLUGGED_CHARGING_STATES) if charging and charging != "unavailable"
+                else None),
             "capacity_kwh": car.get("capacity_kwh", 60),
             "charge_kw": car.get("charge_kw", 7),
             "target": car.get("target", 80),

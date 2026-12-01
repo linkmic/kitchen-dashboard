@@ -136,11 +136,10 @@ home_assistant:
   cars:
     # capacity_kwh, charge_kw (your home charger's rate) and target (%) are used for the
     # bedtime charging plan. plugged: an entity that is on/connected when the cable is in.
+    # match: a word in the car's entity ids; battery, range, charging and plugged sensors are then
+    # found by their usual endings. Any of them can still be given explicitly.
     - label: Tesla
-      battery: sensor.tesla_battery_level
-      range: sensor.tesla_battery_range
-      charging: sensor.tesla_charging
-      plugged: binary_sensor.tesla_charge_cable
+      match: starbug           # the Tesla is called Starbug in Home Assistant
       capacity_kwh: 75
       charge_kw: 7
       target: 80
