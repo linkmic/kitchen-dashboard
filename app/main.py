@@ -201,9 +201,38 @@ async def debug_cars():
 @app.get("/api/debug/routes")
 async def debug_routes():
     """All Vegvesen travel time routes, to pick the one for travel_time.routes in config.yaml."""
-    async with httpx.AsyncClient(timeout=60) as client:
-        names = await traveltime.route_names(client)
+    from .config import SECRETS
+    if not SECRETS["vegvesen_user"]:
+        return JSONResponse({"error": "VEGVESEN_USER / VEGVESEN_PASSWORD are not set in .env. "
+                                      "The tunnel and E18 driving time need a (free) DATEX account from Statens vegvesen."},
+                            status_code=400)
+    try:
+        async with httpx.AsyncClient(timeout=60) as client:
+            names = await traveltime.route_names(client)
+    except httpx.HTTPStatusError as e:
+        hint = " (wrong username or password?)" if e.response.status_code in (401, 403) else ""
+        return JSONResponse({"error": f"Vegvesen answered {e.response.status_code}{hint}"}, status_code=502)
+    except Exception as e:
+        return JSONResponse({"error": repr(e)[:300]}, status_code=502)
+    if not names:
+        return JSONResponse({"error": "Vegvesen answered, but no route names were found in the reply"}, status_code=502)
     return JSONResponse(dict(sorted(names.items(), key=lambda kv: kv[1])))
+
+
+@app.get("/api/debug/sources")
+async def debug_sources():
+    """Status of every data source: real data, sample data (no credentials yet), or the last error."""
+    now = time.time()
+    out = {}
+    view = with_demo(datetime.now(TZ))
+    for name, st in STATE.items():
+        out[name] = {
+            "status": "error" if st["error"] else "sample data" if view[name]["demo"] else
+                      "no data / not configured" if st["data"] is None else "ok",
+            "updated_seconds_ago": round(now - st["updated"]) if st["updated"] else None,
+            "error": st["error"],
+        }
+    return JSONResponse(out)
 
 
 @app.get("/healthz")
