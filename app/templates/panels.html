@@ -107,24 +107,6 @@
 </div>
 {%- endmacro %}
 
-{# ---------------------------------------------------------------- commute #}
-{% macro commute(c) -%}
-{% if c %}
-<div class="commute">
-  <h3>Til jobb {{ c.day }} – framme før {{ c.arrive_by }}</h3>
-  {% for tr in c.trips %}
-  <div class="crow {{ 'last' if loop.first }}">
-    <span class="cdep">{{ tr.depart }}</span>
-    <span class="line">{{ tr.lines }}</span>
-    <span class="cinfo">fra {{ tr.stop }} · framme {{ tr.arrive }}{% if tr.changes %} · {{ tr.changes }} bytte{% endif %}</span>
-    <span class="cleave">gå {{ tr.leave }}</span>
-  </div>
-  {% else %}<p class="none">Fant ingen avgang som rekker {{ c.arrive_by }}</p>{% endfor %}
-  {% if c.trips %}<div class="cnote2">Øverst: siste som rekker det</div>{% endif %}
-</div>
-{% endif %}
-{%- endmacro %}
-
 {# ---------------------------------------------------------------- roads #}
 {% macro travel(routes) -%}
 {% for r in routes or [] %}

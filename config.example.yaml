@@ -89,15 +89,6 @@ morning_buses:
     lines: ["255E"]
     walk_minutes: 8
 
-# The trip to work, shown on the evening and bedtime screens: the latest departures on the next
-# workday that arrive by arrive_by. Walking to the stop is included (from: lat/lon, default location).
-commute:
-  label: Oksenøyveien
-  to: NSR:StopPlace:3643      # Oksenøyveien, Bærum
-  arrive_by: "09:00"
-  options: 3
-  # from: {lat: 59.78, lon: 10.49}
-
 news:
   feeds:
     - {name: RHA, url: "https://www.rha.no/service/rss"}

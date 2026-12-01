@@ -4,8 +4,8 @@
 <section class="body">
   <div class="col">
     <h2>I morgen, {{ tomorrow_name }}</h2>
-    {% if w and w.tomorrow %}{{ P.curve(w.tomorrow, 700, 230) }}{% endif %}
-    {{ P.commute(s.commute) }}
+    {% if w and w.tomorrow %}{{ P.curve(w.tomorrow, 700, 300) }}{{ P.days(w.days) }}{% endif %}
+    <div class="spacer"></div>
     {{ P.tunnel_row(t) }}
   </div>
   <div class="col">

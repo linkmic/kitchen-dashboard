@@ -232,16 +232,6 @@ body.live { padding: 0 16px 32px; }
 .trow-tunnel.convoy .dot { background: var(--yellow); }
 .live .trow-tunnel { font-size: 17px; }
 
-/* ---------- trip to work (evening, bedtime) ---------- */
-.commute h3 { margin-top: 18px; }
-.crow { display: grid; grid-template-columns: 100px auto 1fr auto; align-items: baseline; gap: 14px; padding: 8px 0; border-bottom: 2px solid var(--rule); font-size: 21px; }
-.crow .cdep { font-size: 34px; font-weight: 600; }
-.crow.last .cdep { font-weight: 800; }
-.crow .cleave { font-weight: 700; color: var(--red); }
-.crow.last .cleave { background: var(--yellow); color: #000; padding: 0 8px; border-radius: 4px; }
-.cnote2 { font-size: 16px; margin-top: 6px; }
-.live .crow { grid-template-columns: 64px auto 1fr; font-size: 16px; } .live .crow .cdep { font-size: 24px; }
-.live .crow .cleave { grid-column: 3; }
 .dep .dline { font-size: 17px; font-weight: 700; letter-spacing: .04em; }
 .buses.hero .dep .dline { font-size: 20px; }
 .frame .buses.hero .times { gap: 40px; }
@@ -251,3 +241,4 @@ body.live { padding: 0 16px 32px; }
 .dep .ca { font-size: 17px; font-weight: 700; margin-right: 3px; vertical-align: super; letter-spacing: 0; }
 .frame .buses.hero .times { font-size: 64px; gap: 30px; }
 .live .dep .ca { font-size: 12px; }
+.spacer { height: 20px; }
