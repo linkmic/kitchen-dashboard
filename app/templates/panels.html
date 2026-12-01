@@ -4,14 +4,6 @@
 {# ---------------------------------------------------------------- status bar (every screen) #}
 {% macro status_bar(t, home) -%}
 <section class="statusbar">
-  <div class="cell tunnel {{ t.status if t else 'unknown' }}">
-    <div class="clabel">Oslofjordtunnelen</div>
-    <div class="cval"><span class="dot"></span>
-      {% if not t %}–{% elif t.status == "closed" %}Stengt{% elif t.status == "convoy" %}Kolonne{% else %}Åpen{% endif %}
-      {% if t and t.status == "planned" %}<span class="cnote warnc">{{ t.detail | lower }}</span>
-      {% elif t and t.status in ["closed", "convoy"] and t.detail %}<span class="cnote">{{ t.detail | truncate(40) }}</span>{% endif %}
-    </div>
-  </div>
   {% for lock in (home.locks if home else []) %}
   <div class="cell lock {{ lock.state }}">
     <div class="clabel">{{ lock.label }}</div>
@@ -32,6 +24,16 @@
   </div>
   {% endfor %}
 </section>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- tunnel (with the traffic) #}
+{% macro tunnel_row(t) -%}
+<div class="trow-tunnel {{ t.status if t else 'unknown' }}">
+  <span class="dot"></span>
+  <span>Oslofjordtunnelen <b>{% if not t %}–{% elif t.status == "closed" %}stengt{% elif t.status == "convoy" %}kolonnekjøring{% else %}åpen{% endif %}</b></span>
+  {% if t and t.status == "planned" %}<span class="warnc">· {{ t.detail | lower }}</span>
+  {% elif t and t.status in ["closed", "convoy"] and t.detail %}<span>· {{ t.detail | truncate(60) }}</span>{% endif %}
+</div>
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- tips #}

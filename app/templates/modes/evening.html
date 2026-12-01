@@ -6,6 +6,7 @@
     <h2>I morgen, {{ tomorrow_name }}</h2>
     {% if w and w.tomorrow %}{{ P.curve(w.tomorrow, 700, 230) }}{% endif %}
     <h3>Første busser</h3>
+    {{ P.tunnel_row(t) }}
     {{ P.bus_rows(s.buses, which="morning", n=2, leave=True) }}
   </div>
   <div class="col">

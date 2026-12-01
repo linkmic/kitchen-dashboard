@@ -222,3 +222,12 @@ body.live { padding: 0 16px 32px; }
 .frame .hc b { font-size: 36px; }
 .nightchart { margin-top: 18px; }
 .dayf .dt { display: flex; flex-direction: column; line-height: 1.15; }
+
+/* ---------- tunnel line, shown with the traffic ---------- */
+.trow-tunnel { display: flex; align-items: center; gap: 10px; font-size: 22px; padding: 4px 0 12px; }
+.trow-tunnel .dot { width: 16px; height: 16px; }
+.trow-tunnel.open .dot, .trow-tunnel.planned .dot { background: var(--green); border-color: var(--green); }
+.trow-tunnel.closed .dot { background: var(--red); border-color: var(--red); }
+.trow-tunnel.closed b { color: var(--red); }
+.trow-tunnel.convoy .dot { background: var(--yellow); }
+.live .trow-tunnel { font-size: 17px; }

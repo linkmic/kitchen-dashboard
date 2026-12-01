@@ -16,15 +16,15 @@ with a row of short tips at the top when something needs your attention:
 
 | Mode | When (weekdays) | Left column | Right column |
 |---|---|---|---|
-| **Morning** | 05:30–09:00 | Buses, next 2 departures with "leave by" times | E18 Asker → Oslo driving time, Budstikka traffic updates, next 3 hours |
+| **Morning** | 05:30–09:00 | Buses, next 2 departures with "leave by" times | Oslofjord tunnel, E18 Asker → Oslo driving time, Budstikka traffic updates, next 3 hours |
 | **Day** | 09:00–16:00 | Today's temperature curve, 3 days, buses | Electricity price, today's use and cost, power now |
 | **Dinner** | 16:00–19:00 | Electricity tonight: when to run the dishwasher | The evening's weather, power now, waste collection |
-| **Evening** | 19:00–21:30 | Tomorrow: temperature curve, first buses | Which car gets the charger tonight, waste collection |
-| **Bedtime** | 21:30– | Charging plan and the night's prices | Tomorrow morning: weather, first buses, waste collection |
+| **Evening** | 19:00–21:30 | Tomorrow: temperature curve, Oslofjord tunnel, first buses | Which car gets the charger tonight, waste collection |
+| **Bedtime** | 21:30– | Charging plan and the night's prices | Tomorrow morning: weather, Oslofjord tunnel, first buses, waste collection |
 | **Weekend** | Sat–Sun 07:00–16:00 | Today's weather | Electricity |
 
 Every screen has the same frame: date and weather at the top, then a status bar with the
-Oslofjord tunnel, the front door and both cars, then at most two tips (only for things that need
+front door and both cars, then at most two tips (only for things that need
 attention: unplugged car, bins out tonight, rain, frost, unlocked door, tunnel closed), two equal
 columns, and local news at the bottom on the day, dinner and weekend screens.
 

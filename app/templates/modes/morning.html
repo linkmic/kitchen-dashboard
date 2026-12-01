@@ -8,6 +8,7 @@
   </div>
   <div class="col">
     <h2>Veien</h2>
+    {{ P.tunnel_row(t) }}
     {{ P.travel(s.travel) }}
     {{ P.traffic(s.traffic) }}
     {% if w %}<div class="end">{{ P.hour_cells(w.hours[1:4]) }}</div>{% endif %}
