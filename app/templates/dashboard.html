@@ -10,14 +10,9 @@
 {% if view == "live" %}<meta http-equiv="refresh" content="60">{% endif %}
 <link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
 </head>
-<body class="{{ view }} mode-{{ mode }}">
+<body class="{{ view }}">
 <main class="sheet">
 
-  {% if view == "live" %}
-  <nav class="modes">
-    {% for m in modes %}<a href="?mode={{ m }}" class="{{ 'on' if m == mode }} {{ 'auto' if m == auto_mode }}">{{ mode_label[m] }}</a>{% endfor %}
-  </nav>
-  {% endif %}
 
   {# Header: the same on every screen. Date on the left, weather on the right, same height. #}
   <header class="head">
@@ -43,7 +38,7 @@
   {{ P.status_bar(t, home) }}
   {{ P.tips(tips) }}
 
-  {% include "modes/" ~ (mode if mode in ["morning", "dinner", "evening", "bedtime"] else "day") ~ ".html" %}
+  {% include "screen.html" %}
 
   <footer class="foot">
     <span>Uke {{ week }} · oppdatert {{ time }}</span>

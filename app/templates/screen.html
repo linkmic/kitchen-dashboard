@@ -1,0 +1,35 @@
+{# The one screen: the same layout at any time of day.
+   Left: weather and the roads, then buses. Right: electricity, then the house tonight
+   (charging, waste collection). #}
+{% import "panels.html" as P %}
+{% import "icons.html" as i %}
+<section class="body screen">
+  <div class="col">
+    <h2>Været i dag</h2>
+    {% if w %}{{ P.curve(w.hours, 700, 196) }}{{ P.days(w.days) }}{% endif %}
+    <div class="roads">
+      {{ P.tunnel_row(t) }}
+      {% for r in s.travel or [] %}
+      <div class="trow-tunnel road {{ 'slow' if r.delay and r.delay >= 5 }}">
+        <span class="dot"></span><span>{{ r.label }}
+        {% if r.minutes is not none %}<b>{{ r.minutes }} min</b>{% if r.delay and r.delay >= 2 %} <span class="warnc">+{{ r.delay }} min kø</span>{% endif %}
+        {% else %}<span class="none">ingen reisetid</span>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="col">
+    <h2>{{ i.bolt(26) }} Strøm</h2>
+    {% if p %}{{ P.price_now(p) }}{{ P.price_chart(p, width=700, height=124) }}{{ P.price_notes(p, home) }}{% endif %}
+    {{ P.energy(home) }}
+  </div>
+  <div class="col">
+    <h2>{{ i.bus(26) }} Buss – gå senest</h2>
+    {{ P.bus_rows(s.buses_morning or s.buses, n=3, leave=True) }}
+  </div>
+  <div class="col">
+    <h2>{{ i.bolt(26) }} Laderen i natt – klar {{ ready_by }}</h2>
+    {{ P.charge_plans(plans) }}
+    {{ P.waste(s.waste) }}
+  </div>
+</section>

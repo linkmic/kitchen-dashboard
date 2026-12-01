@@ -13,13 +13,12 @@ refresh:
 frame:
   width: 1600              # Seeed reTerminal E1004: 13.3" E Ink Spectra 6, hung landscape
   height: 1200
-  wake_minutes: 10         # default for how often the frame wakes to check for a new picture
+  wake_minutes: 10         # how often the frame wakes to check for a new picture
   # The frame doesn't wake between these hours (the panel keeps the bedtime picture).
   quiet_hours: [0, 5]
 
-# The screen changes what it shows through the day. Each entry starts a mode at that time;
-# before the first entry of a day, the previous day's last mode continues.
-# Modes: morning, day, dinner, evening, bedtime, weekend.
+# Times of day, used only to time the tips (e.g. "put the bins out" in the evening, charging
+# warnings at night) and the greeting. The screen itself is the same all day.
 schedule:
   weekdays:                # Monday–Friday
     - {from: "05:30", mode: morning}
@@ -32,13 +31,6 @@ schedule:
     - {from: "16:00", mode: dinner}
     - {from: "19:00", mode: evening}
     - {from: "21:30", mode: bedtime}
-
-# Per-mode settings. wake_minutes: how often the frame checks for a new picture in that mode.
-modes:
-  morning: {wake_minutes: 5}
-  day:     {wake_minutes: 15}
-  weekend: {wake_minutes: 15}
-  bedtime: {wake_minutes: 30}
 
 # Overnight charging advice. With one charger, the bedtime screen says which car should have the
 # plug tonight (lowest battery first) and warns if the other one is plugged in. Tibber's smart

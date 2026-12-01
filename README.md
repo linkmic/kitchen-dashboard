@@ -9,61 +9,40 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 - **Home**: front door lock (Yale Doorman via Verisure), room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
 
-## It follows your day
+## One screen
 
-The frame changes what it shows through the day (times are set in `schedule:` in `config.yaml`),
-with a row of short tips at the top when something needs your attention:
+The frame shows the same screen at any time of day, with everything in a fixed place:
 
-| Mode | When (weekdays) | Left column | Right column |
-|---|---|---|---|
-| **Morning** | 05:30–09:00 | The 250E and 255E toward Oslo with "leave by" times, the next hours | Oslofjord tunnel, E18 Asker → Oslo driving time, Budstikka traffic updates |
-| **Day** | 09:00–16:00 | Today's temperature curve, 3 days | Electricity price, today's use and cost, power now |
-| **Dinner** | 16:00–19:00 | Electricity tonight: when to run the dishwasher | The evening's weather, power now, waste collection |
-| **Evening** | 19:00–21:30 | Tomorrow: temperature curve, 3 days, Oslofjord tunnel | Which car gets the charger tonight, waste collection |
-| **Bedtime** | 21:30– | Charging plan and the night's prices | Tomorrow morning's weather, Oslofjord tunnel, waste collection |
-| **Weekend** | Sat–Sun 07:00–16:00 | Today's weather | Electricity |
+![frame](docs/frame.png)
 
-Every screen has the same frame: date and weather at the top, then a status bar with the
-front door and both cars, then at most two tips (only for things that need
-attention: unplugged car, bins out tonight, rain, frost, unlocked door, tunnel closed), two equal
-columns, and local news at the bottom on the day, dinner and weekend screens.
+- **Top:** date and weather (measured on the veranda), Stue's temperature and CO₂.
+- **Status bar:** front door, Tesla and EX30 (charge, and charging / plugged in / disconnected).
+- **Tips:** at most two, only when something needs attention: the wrong car in the charger,
+  bins out tonight, rain, frost, an unlocked door at night, the tunnel closed. The time of day
+  decides which of these are relevant (e.g. bins only in the afternoon and evening).
+- **Weather:** today's temperature curve with rain, the next 3 days, then the Oslofjord tunnel
+  and the E18 Asker → Oslo driving time.
+- **Electricity:** price now, the next 24 hours, cheapest and dearest hours, today's use and cost.
+- **Buses:** the next 250E and 255E toward Oslo from Slemmestad and Odalsveien, with "leave by"
+  times ("ca." means timetable, otherwise live from Entur). In the evening these are simply
+  tomorrow's first departures.
+- **Charging tonight:** which car gets the single charger, and when Tibber will likely charge it.
+- **Waste collection:** the next collection days.
 
-| Morning | Bedtime |
-|---|---|
-| ![morning](docs/frame-morning.png) | ![bedtime](docs/frame-bedtime.png) |
-| **Evening** | **Day** |
-| ![evening](docs/frame-evening.png) | ![day](docs/frame-day.png) |
-
-Some things stay in the same place on every screen: the date, the weather (measured on the
-veranda), Stue's temperature and CO₂, and a status line under the date with the Oslofjord tunnel
-(green dot open, red closed, yellow convoy, planned closures in red) and the front door
-(green locked, red unlocked), and a second line with each car's charge and whether it is
-charging, plugged in or disconnected.
-
-The frame wakes more often in the morning (every 5 minutes) than at night, and wakes just after
-each mode starts. The phone page at `:8080` follows the same schedule; tap the buttons at the
-top to look at another mode. The images are simulations of the panel's six colours with sample
-data for home, prices and tunnel.
-
-**Charging with one charger.** There is one plug, and Tibber's smart charging picks the hours. So the
-bedtime screen answers the question you actually have: *which car gets the charger tonight?* The
-car with the lowest battery that is below its target (80 %) gets it; the other one "can wait".
-If the wrong car is in the plug, or none is, a red tip says so. For the chosen car it shows
-roughly when Tibber will charge (the cheapest hours before 07:00, or 09:00 at weekends) and the
-estimated cost. It only advises: Tibber still does the charging. Set `charging.chargers: 2` if
-you ever get a second plug.
+The phone page at `:8080` shows the same, stacked in one column (images use sample data for home,
+prices, tunnel, E18 and waste).
 
 ## How it works
 
 ```
 NUC (docker compose)
 └── dashboard  ─ polls Entur, MET, RSS, Tibber, Vegvesen and Home Assistant
-    ├── /           live page for phone/tablet (refreshes every minute, ?mode=… to preview a mode)
-    ├── /frame      1600×1200 layout for the panel (?mode=… to preview a mode)
+    ├── /           live page for phone/tablet (refreshes every minute)
+    ├── /frame      1600×1200 layout for the panel
     ├── /frame.bin  that layout as a panel-ready 6-colour image (re-rendered every 5 minutes)
     └── /frame.png  the same as a PNG  (?preview=1 shows how it will look on e-ink)
 
-reTerminal E1004 ─ wakes every 5–30 minutes depending on the mode, downloads /frame.bin if it changed, sleeps
+reTerminal E1004 ─ wakes every 10 minutes, downloads /frame.bin if it changed, sleeps
 ```
 
 Home Assistant only holds the logins for Netatmo, Tibber, Tesla, Volvo, Verisure (door lock), Sensibo,
@@ -117,10 +96,11 @@ See [frame-client/e1004/README.md](frame-client/e1004/README.md) for flashing th
 ## Adjusting
 
 - **Bus rows:** `buses:` in `config.yaml`. The quay id sets the direction; find ids at stoppested.entur.org.
-- **Schedule and modes:** `schedule:` and `modes:` in `config.yaml`; walking time to each stop is `walk_minutes`.
+- **Buses:** `morning_buses:` in `config.yaml` (lines and stops shown); walking time to each stop is `walk_minutes`.
+- **Tip timing:** `schedule:` decides when tips such as "put the bins out" are relevant.
 - **Charging advice:** `capacity_kwh`, `charge_kw`, `target` and `plugged` per car; `charging.chargers` and `charging.ready_by`.
 - **Quiet hours** (the frame doesn't wake and keeps the bedtime picture): `frame.quiet_hours`.
-- **Tips:** `app/modes.py` (`tips()`); each mode's layout is in `app/templates/modes/`.
+- **Tips:** `app/modes.py` (`tips()`); the layout is `app/templates/screen.html`.
 - **Layout and colours:** `app/templates/dashboard.html` and `app/static/dashboard.css`. On the frame,
   stick to the six panel colours (`--ink`, `--paper`, `--red`, `--yellow`, `--blue`, `--green`) so
   text stays sharp.

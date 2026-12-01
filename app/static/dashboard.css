@@ -242,3 +242,32 @@ body.live { padding: 0 16px 32px; }
 .frame .buses.hero .times { font-size: 64px; gap: 30px; }
 .live .dep .ca { font-size: 12px; }
 .spacer { height: 20px; }
+
+/* ---------- the one screen: 2 x 2 grid ---------- */
+.body.screen { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; row-gap: 20px; }
+.screen h2.next { margin-top: 18px; }
+.screen .days { margin-top: 8px; padding-top: 8px; }
+.screen .pchart { margin: 8px 0 4px; }
+.screen .pnotes { font-size: 20px; gap: 2px; }
+.screen .pnotes .today { margin-top: 4px; padding-top: 6px; }
+.screen .energy { margin-top: 8px; }
+.screen .erow b { font-size: 24px; }
+.screen .times { font-size: 40px; gap: 34px; }
+.screen .dep .leave { font-size: 20px; }
+.screen .busrow { padding: 6px 0 8px; }
+.screen .travel { border-bottom: 0; padding-bottom: 0; }
+.screen .travel .big { font-size: 52px; }
+.screen .trow-tunnel { padding-bottom: 6px; }
+.screen .plans { gap: 10px; }
+.screen .plan { padding-bottom: 10px; }
+.screen .battery { height: 22px; margin: 6px 8px 4px 0; }
+.screen .waste h3 { margin-top: 14px; }
+.screen .roads { margin-top: 10px; padding-top: 8px; border-top: 2px solid var(--rule); }
+.screen .road .dot { background: var(--green); border-color: var(--green); }
+.screen .road.slow .dot { background: var(--red); border-color: var(--red); }
+.screen .road b { margin-left: 6px; }
+@media (max-width: 1000px) {
+  .live .body.screen { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+}
+.live .screen .times { font-size: 26px; gap: 16px; flex-wrap: wrap; }
+.live .screen .dep .leave { font-size: 15px; }

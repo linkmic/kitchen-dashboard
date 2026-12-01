@@ -86,9 +86,9 @@ def context(request: Request, view: str) -> dict:
     now = datetime.now(TZ)
     state = with_demo(now)
     data = {n: v["data"] for n, v in state.items()}
-    # ?mode=bedtime previews another mode; otherwise the schedule decides.
-    asked = request.query_params.get("mode")
-    mode = asked if asked in modes.MODES or asked == "all" else modes.current_mode(now)
+    # One screen at all times. The time of day only decides which tips are relevant
+    # (e.g. bins out in the evening) and the greeting.
+    mode = modes.current_mode(now)
     plans = modes.charge_plans(data.get("home"), data.get("prices"), now)
     deadline = modes.ready_by(now)
     night_hours = [h for h in (data.get("prices") or {}).get("hours", [])
@@ -160,7 +160,7 @@ def sleep_seconds(now: datetime) -> int:
     X-Sleep-Seconds header. It is the current mode's interval, shortened so the frame wakes just
     after the next mode starts (the server has re-rendered by then), and stretched to the end of
     the quiet hours at night."""
-    every = modes.wake_minutes(modes.current_mode(now)) * 60
+    every = int(CONFIG["frame"].get("wake_minutes", 10)) * 60
     start, end = CONFIG["frame"].get("quiet_hours", [0, 5])
     quiet = (now.hour >= start or now.hour < end) if start > end else (start <= now.hour < end)
     if quiet:
@@ -168,8 +168,7 @@ def sleep_seconds(now: datetime) -> int:
         if wake <= now:
             wake += timedelta(days=1)
         return int((wake - now).total_seconds())
-    until_switch = int((modes.next_switch(now) - now).total_seconds()) + 60
-    return max(60, min(every, until_switch))
+    return every
 
 
 @app.get("/frame.bin")
