@@ -160,36 +160,74 @@ def _kwh1(states, entity):
     return round(k, 1) if k is not None else None
 
 
+SKIP_WORDS = ("target", "limit", "max", "min", "setting", "mal_", "maal", "grense", "tpms", "phone", "key")
+CAR_DEBUG: dict[str, dict] = {}
+
+
 def find_car_entities(states: dict, term: str) -> dict[str, str]:
-    """Find a car's sensors from a word in their entity ids (e.g. "starbug" for a Tesla named
-    Starbug in the Tesla Fleet or Teslemetry integration), by their usual endings."""
+    """Find a car's sensors from a word in their entity ids (e.g. "starbug", "volvo_ex30").
+
+    Sensors are recognised by what they are rather than only by name, so it also works when
+    Home Assistant names them in Norwegian:
+      battery  a battery-class sensor that is measured over time (state_class measurement),
+               skipping charge targets and limits
+      plugged  a binary cable sensor, or a status sensor whose options include "disconnected"
+               and something starting with "connected"
+      charging a status sensor whose options include "charging" and "done"/"idle"/"complete"
+      range    a distance sensor about the battery range
+    """
     term = term.lower()
     ids = [e for e in states if term in e.lower()]
+
+    def attrs(e):
+        return states[e].get("attributes", {})
+
+    def words(e):
+        return (e + " " + str(attrs(e).get("friendly_name", ""))).lower()
 
     def first(cands):
         return min(cands, key=lambda e: (len(e), e)) if cands else None
 
-    def ends(prefix, *suffixes, exclude=()):
-        return [e for e in ids if e.startswith(prefix) and e.endswith(suffixes)
-                and not any(x in e for x in exclude)]
+    def options(e):
+        return [str(o).lower() for o in attrs(e).get("options") or []]
 
-    battery = first(ends("sensor.", "_battery_level", "_battery_charge_level", "_state_of_charge")) or first(
-        [e for e in ids if e.startswith("sensor.") and states[e].get("attributes", {}).get("device_class") == "battery"
-         and not any(x in e for x in ("tpms", "phone", "key"))])
-    return {k: v for k, v in {
-        "battery": battery,
-        "range": first(ends("sensor.", "_battery_range", "_distance_to_empty_battery", "_electric_range"))
-                 or first(ends("sensor.", "_range", exclude=("est_", "ideal_"))),
-        "charging": first(ends("sensor.", "_charging", "_charging_state", "_charge_state", "_charging_status")),
-        # Tesla: a binary cable sensor; Volvo: a connection status sensor (connected_ac / disconnected)
-        "plugged": first(ends("binary_sensor.", "_charge_cable", "_charger_connected", "_plugged_in"))
-                   or first(ends("sensor.", "_charging_connection_status", "_charge_connection_status",
-                                 "_charger_connection_status")),
-    }.items() if v}
+    sensors = [e for e in ids if e.startswith("sensor.")]
+    batt = [e for e in sensors if attrs(e).get("device_class") == "battery" and not any(w in words(e) for w in SKIP_WORDS)]
+    battery = (first([e for e in batt if attrs(e).get("state_class") == "measurement"])
+               or first([e for e in batt if e.endswith(("_battery_level", "_battery_charge_level", "_battery", "_batteri"))])
+               or first(batt))
+
+    plugged = first([e for e in ids if e.startswith("binary_sensor.")
+                     and e.endswith(("_charge_cable", "_charger_connected", "_plugged_in"))])
+    if not plugged:
+        plugged = first([e for e in sensors if "disconnected" in options(e)
+                         and any(o.startswith("connected") for o in options(e))])
+    if not plugged:
+        plugged = first([e for e in sensors if e.endswith(("_charging_connection_status", "_charge_connection_status"))])
+
+    charging = first([e for e in sensors if e != plugged and "charging" in options(e)
+                      and any(o in options(e) for o in ("done", "idle", "complete", "stopped", "scheduled"))])
+    if not charging:
+        charging = first([e for e in sensors if e != plugged
+                          and e.endswith(("_charging", "_charging_state", "_charge_state", "_charging_status"))])
+
+    dist = [e for e in sensors if attrs(e).get("device_class") == "distance" and "odometer" not in words(e)
+            and not any(x in e for x in ("est_", "ideal_", "estimate"))]
+    range_ = (first([e for e in dist if e.endswith(("_battery_range", "_distance_to_empty_battery", "_electric_range"))])
+              or first([e for e in dist if any(w in words(e) for w in ("range", "empty", "rekkevidde", "tomt", "avstand"))]))
+
+    found = {k: v for k, v in {"battery": battery, "range": range_, "charging": charging, "plugged": plugged}.items() if v}
+    CAR_DEBUG[term] = {
+        "chosen": {k: {"entity": v, "state": states[v].get("state")} for k, v in found.items()},
+        "candidates": [{"entity": e, "state": states[e].get("state"), "name": attrs(e).get("friendly_name"),
+                        "device_class": attrs(e).get("device_class"), "state_class": attrs(e).get("state_class"),
+                        "options": attrs(e).get("options")} for e in sorted(ids)],
+    }
+    return found
 
 
 # Charging states that mean the cable is in, for cars without a separate cable sensor.
-PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_power", "connected", "idle"}
+PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_power", "connected"}
 
 
 def shape(states: dict, devices: dict | None = None, energy: dict | None = None) -> dict:

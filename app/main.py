@@ -181,6 +181,13 @@ async def api_state():
     return JSONResponse(with_demo(datetime.now(TZ)))
 
 
+@app.get("/api/debug/cars")
+async def debug_cars():
+    """Which Home Assistant sensors were picked for each car, and all sensors that matched its name."""
+    from .sources.homeassistant import CAR_DEBUG
+    return JSONResponse(CAR_DEBUG or {"note": "no car data yet (is HA_TOKEN set, and does each car have match:?)"})
+
+
 @app.get("/healthz")
 async def health():
     return {"ok": True, "sources": {n: {"updated": s["updated"], "error": s["error"]} for n, s in STATE.items()}}
