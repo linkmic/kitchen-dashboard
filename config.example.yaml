@@ -104,10 +104,13 @@ tunnel:
 # and copy yours in. Any entity that is missing just shows as "–".
 home_assistant:
   url: http://host.docker.internal:8123   # HA on the same NUC
-  outdoor_temperature: sensor.netatmo_ute_temperature
+  # Temperature, CO2 and humidity: give a Home Assistant device id (Settings → Devices → open the
+  # device; the id is the last part of the address), and the sensors are found by type. Or give
+  # entity ids instead: temperature: sensor.x, co2: sensor.y, humidity: sensor.z
+  outdoor: {label: Veranda, device: 6a307ce0af67bbb3b658090ebae0bd5b}     # Netatmo outdoor module
   rooms:
-    - {label: Stue, temperature: sensor.netatmo_stue_temperature, co2: sensor.netatmo_stue_co2}
-    - {label: Soverom, temperature: sensor.netatmo_soverom_temperature, co2: sensor.netatmo_soverom_co2}
+    - {label: Stue, device: d4e1e4fb9a83522a38586582056e250a}              # Netatmo indoor station
+    # - {label: Soverom, device: <device id>}
   climate:
     - {label: Varmepumpe, entity: climate.sensibo_stue}
   solar_power: sensor.solaredge_current_power            # W

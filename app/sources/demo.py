@@ -7,9 +7,10 @@ from . import tibber
 
 def home() -> dict:
     return {
-        "outdoor": 2.8,
-        "rooms": [{"label": "Stue", "temp": 21.4, "co2": 640}, {"label": "Soverom", "temp": 18.9, "co2": 820},
-                  {"label": "Kontor", "temp": 20.6, "co2": 1180}],
+        "outdoor": 2.8, "outdoor_label": "Veranda", "outdoor_humidity": 88,
+        "rooms": [{"label": "Stue", "temp": 21.4, "co2": 640, "humidity": 41},
+                  {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
+                  {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],
         "climate": [{"label": "Varmepumpe", "mode": "Varme", "target": 21, "current": 21.2}],
         "solar_kw": 1.2, "solar_today": 3.4, "house_kw": 2.3,
         "alarm": {"state": "disarmed", "text": "Av", "armed": False, "triggered": False},

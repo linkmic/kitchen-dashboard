@@ -255,3 +255,5 @@ body.live { padding: 0 16px 32px; }
 .plans.big .plan.wait .ptop { font-size: 26px; }
 .plans.big .plan.wait .battery.wide { height: 24px; }
 .plans.big .plan.wait .pline, .plans.big .plan.wait .pwhen { font-size: 22px; }
+.measured b { font-weight: 700; }
+.co2high { color: var(--red); font-weight: 700; }

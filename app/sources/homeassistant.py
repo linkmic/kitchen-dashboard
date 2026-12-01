@@ -3,9 +3,21 @@
 Home Assistant is used only as plumbing: it holds the logins for Netatmo, SolarEdge, Tesla,
 Volvo, Verisure, Sensibo, Bluesound and the TVs. No automations are needed.
 """
+import json
+import logging
+import time
+
 import httpx
 
 from ..config import CONFIG, SECRETS
+
+log = logging.getLogger(__name__)
+
+# Sensors can be given by entity id, or by device id: then the device's entities are looked up
+# through Home Assistant's template API (device_entities) and picked by device_class.
+DEVICE_REFRESH = 6 * 3600
+_devices: dict[str, list[str]] = {}
+_devices_at = 0.0
 
 ALARM_TEXT = {"disarmed": "Av", "armed_home": "Skallsikring", "armed_away": "På (borte)",
               "armed_night": "Natt", "arming": "Slår på…", "pending": "Venter", "triggered": "UTLØST"}
@@ -38,8 +50,60 @@ def _kwh(states, entity):
     return v / 1000 if unit == "wh" else v
 
 
-def shape(states: dict) -> dict:
+def _by_class(states, entities, device_class, digits=1):
+    """Value of the first entity on a device with this device_class (e.g. temperature,
+    carbon_dioxide, humidity). Entities whose id ends in the class name come first."""
+    suffix = {"carbon_dioxide": "co2"}.get(device_class, device_class)
+    for e in sorted(entities, key=lambda e: not e.endswith("_" + suffix)):
+        s = states.get(e)
+        if s and s.get("attributes", {}).get("device_class") == device_class:
+            v = _num(states, e, digits)
+            if v is not None:
+                return v
+    return None
+
+
+def _reading(states, devices, spec, key, device_class, digits=1):
+    """A sensor reading from an explicit entity id (spec[key]) or from the spec's device."""
+    if spec.get(key):
+        return _num(states, spec[key], digits)
+    if spec.get("device"):
+        return _by_class(states, devices.get(spec["device"], []), device_class, digits)
+    return None
+
+
+def _device_ids() -> list[str]:
     ha = CONFIG.get("home_assistant", {})
+    specs = [ha.get("outdoor") or {}] + list(ha.get("rooms", []))
+    return [s["device"] for s in specs if isinstance(s, dict) and s.get("device")]
+
+
+async def resolve_devices(client: httpx.AsyncClient) -> dict[str, list[str]]:
+    global _devices_at
+    ids = _device_ids()
+    if not ids or (time.time() - _devices_at < DEVICE_REFRESH and all(i in _devices for i in ids)):
+        return _devices
+    base = CONFIG["home_assistant"]["url"].rstrip("/")
+    for device_id in ids:
+        r = await client.post(f"{base}/api/template",
+                              headers={"Authorization": f"Bearer {SECRETS['ha_token']}"},
+                              json={"template": "{{ device_entities('%s') | tojson }}" % device_id})
+        r.raise_for_status()
+        try:
+            entities = json.loads(r.text)
+        except ValueError:
+            entities = []
+        if not entities:
+            log.warning("Home Assistant device %s has no entities (check the device id)", device_id)
+        _devices[device_id] = entities
+    _devices_at = time.time()
+    return _devices
+
+
+def shape(states: dict, devices: dict | None = None) -> dict:
+    devices = devices or {}
+    ha = CONFIG.get("home_assistant", {})
+    outdoor = ha.get("outdoor") or {"temperature": ha.get("outdoor_temperature")}
     alarm_state = states.get(ha.get("alarm", ""), {}).get("state")
     charging_on = {"on", "charging", "true", "connected_charging", "charging_in_progress"}
     cars = []
@@ -78,9 +142,14 @@ def shape(states: dict) -> dict:
         climate.append({"label": c["label"], "mode": CLIMATE_TEXT.get(s["state"], s["state"]),
                         "target": a.get("temperature"), "current": a.get("current_temperature")})
     return {
-        "outdoor": _num(states, ha.get("outdoor_temperature")),
-        "rooms": [{"label": r["label"], "temp": _num(states, r.get("temperature")),
-                   "co2": _num(states, r.get("co2"), 0)} for r in ha.get("rooms", [])],
+        "outdoor": _reading(states, devices, outdoor, "temperature", "temperature"),
+        "outdoor_label": outdoor.get("label", "Ute"),
+        "outdoor_humidity": _reading(states, devices, outdoor, "humidity", "humidity", 0),
+        "rooms": [{"label": r["label"],
+                   "temp": _reading(states, devices, r, "temperature", "temperature"),
+                   "co2": _reading(states, devices, r, "co2", "carbon_dioxide", 0),
+                   "humidity": _reading(states, devices, r, "humidity", "humidity", 0)}
+                  for r in ha.get("rooms", [])],
         "climate": climate,
         "solar_kw": (lambda w: round(w / 1000, 1) if w is not None else None)(_watts(states, ha.get("solar_power"))),
         "solar_today": (lambda k: round(k, 1) if k is not None else None)(_kwh(states, ha.get("solar_today"))),
@@ -99,4 +168,10 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
     url = CONFIG["home_assistant"]["url"].rstrip("/") + "/api/states"
     r = await client.get(url, headers={"Authorization": f"Bearer {SECRETS['ha_token']}"})
     r.raise_for_status()
-    return shape({s["entity_id"]: s for s in r.json()})
+    states = {s["entity_id"]: s for s in r.json()}
+    try:
+        devices = await resolve_devices(client)
+    except httpx.HTTPError as e:
+        log.warning("could not look up Home Assistant devices: %s", e)
+        devices = _devices
+    return shape(states, devices)

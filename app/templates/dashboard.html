@@ -32,11 +32,14 @@
     {% if w %}
     <div class="wnow">
       {{ i.weather(w.now.icon, 132) }}
-      <div class="temp">{{ w.now.temp }}°</div>
+      {% set measured = home and home.outdoor is not none %}
+      <div class="temp">{{ (home.outdoor | round | int) if measured else w.now.temp }}°</div>
       <div class="wtext">
         <strong>{{ w.now.text }}</strong>
         <span>{{ w.now.wind }} m/s fra {{ w.now.wind_dir }}</span>
-        {% if home and home.outdoor is not none %}<span>Målt ute {{ home.outdoor | nb }}°</span>{% endif %}
+        {% if measured %}<span class="measured">Målt på {{ home.outdoor_label | lower }} {{ home.outdoor | nb }}°</span>{% endif %}
+        {% if home and home.rooms and home.rooms[0].temp is not none %}{% set r0 = home.rooms[0] %}
+        <span class="measured">{{ r0.label }} <b>{{ r0.temp | nb }}°</b>{% if r0.co2 %} · <span class="{{ 'co2high' if r0.co2 > 1000 }}">CO₂ {{ r0.co2 | int }}</span>{% endif %}</span>{% endif %}
       </div>
     </div>
     {% endif %}

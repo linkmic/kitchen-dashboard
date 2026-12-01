@@ -159,7 +159,8 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
         rain = _rain_soon(w and w["hours"], 4)
         if rain:
             out.append(_tip(f"Regn fra kl. {rain} – ta med paraply", "warn"))
-        if w and min((h["temp"] for h in w["hours"][:4]), default=5) <= 0:
+        measured = (home or {}).get("outdoor")
+        if (w and min((h["temp"] for h in w["hours"][:4]), default=5) <= 0) or (measured is not None and measured <= 0.5):
             out.append(_tip("Minusgrader – sjekk frontruta og glatte veier", "warn"))
         for row in s.get("buses") or []:
             first = (row.get("departures") or [None])[0]
