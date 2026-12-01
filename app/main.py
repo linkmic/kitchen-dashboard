@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import logging
 import os
 import time
@@ -23,6 +24,9 @@ PORT = int(os.environ.get("PORT", "8080"))
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["temp_curve"] = charts.temp_curve
+# Cache-busting: the stylesheet URL changes whenever its content does, so browsers never
+# combine new pages with an old cached stylesheet after an update.
+templates.env.globals["css_version"] = hashlib.sha1((HERE / "static" / "dashboard.css").read_bytes()).hexdigest()[:10]
 templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".", ",") if v is not None else "–"
 
 # name -> (fetch function, seconds between polls)
