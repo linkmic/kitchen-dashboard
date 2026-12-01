@@ -145,6 +145,8 @@ home_assistant:
       target: 80
     - label: EX30
       match: volvo_ex30        # the official Volvo integration names it "Volvo EX30"
+      battery: sensor.volvo_ex30_battery              # state of charge (not the charge target)
+      charging: sensor.volvo_ex30_charging_status     # charging / done / scheduled / idle …
       capacity_kwh: 64
       charge_kw: 7
       target: 80

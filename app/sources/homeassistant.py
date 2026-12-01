@@ -227,7 +227,9 @@ def find_car_entities(states: dict, term: str) -> dict[str, str]:
 
 
 # Charging states that mean the cable is in, for cars without a separate cable sensor.
-PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_power", "connected"}
+# Tesla: charging/stopped/complete/starting/no_power; Volvo: charging/done/scheduled/discharging.
+PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_power", "connected",
+                           "done", "scheduled", "discharging"}
 
 
 def shape(states: dict, devices: dict | None = None, energy: dict | None = None) -> dict:
