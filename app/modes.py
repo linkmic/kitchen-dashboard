@@ -198,8 +198,6 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
                 out.append(_tip("Regn i morgen tidlig – legg fram paraply", "warn"))
             if any(h["temp"] <= 0 for h in morning):
                 out.append(_tip("Minusgrader i morgen tidlig – sett på forvarming av bilen", "warn"))
-        if t and t.get("status") == "planned":
-            out.append(_tip(f"Oslofjordtunnelen: {t['detail'].lower()}", "warn"))
         for plan in plans:
             if plan.get("role") == "pick":
                 if plan.get("swap_from"):

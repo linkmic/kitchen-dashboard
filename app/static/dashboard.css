@@ -277,3 +277,16 @@ body.live { padding: 0 16px 32px; }
 .traffic.side .tbody { font-size: 21px; -webkit-line-clamp: 3; }
 .traffic.side .tpost.fresh .ttime { color: var(--red); }
 h2.sub { margin-top: 0; }
+
+/* ---------- tunnel status line (header, every screen) ---------- */
+.tline { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 22px; }
+.tline b { font-weight: 700; }
+.tdot { width: 16px; height: 16px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); flex: none; }
+.tline.open .tdot, .tline.planned .tdot { background: var(--green); border-color: var(--green); }
+.tline.closed .tdot { background: var(--red); border-color: var(--red); }
+.tline.closed b { color: var(--red); }
+.tline.convoy .tdot { background: var(--yellow); }
+.tline .tnote { color: var(--ink); }
+.tline.planned .tnote { color: var(--red); font-weight: 600; }
+.live .tline { font-size: 16px; }
+.live .tdot { width: 12px; height: 12px; border-width: 2px; }

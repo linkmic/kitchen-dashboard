@@ -123,6 +123,16 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- home #}
+{% macro tunnel_line(t) -%}
+{# Small, fixed status line in the header, the same place on every screen. #}
+<div class="tline {{ t.status if t else 'unknown' }}">
+  <span class="tdot"></span>
+  <span>Oslofjordtunnelen <b>{% if not t %}–{% elif t.status == "closed" %}stengt{% elif t.status == "convoy" %}kolonnekjøring{% else %}åpen{% endif %}</b></span>
+  {% if t and t.status == "planned" %}<span class="tnote">· {{ t.detail | lower }}</span>
+  {% elif t and t.status in ["closed", "convoy"] and t.detail %}<span class="tnote">· {{ t.detail | truncate(60) }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
 {% macro tunnel(t) -%}
 {% if t %}
 <div class="tunnel {{ t.status }}">

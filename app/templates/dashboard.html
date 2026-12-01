@@ -28,6 +28,7 @@
         {% if w and w.sun.rise %} · Sol {{ w.sun.rise }}–{{ w.sun.set }}{% endif %}
         · oppdatert {{ time }}
       </div>
+      {{ P.tunnel_line(t) }}
     </div>
     {% if w %}
     <div class="wnow">

@@ -10,7 +10,6 @@
   <div class="col">
     {{ P.traffic(s.traffic, side=True) }}
     <h2 class="sub">Neste timer</h2>
-    {% if w %}{{ P.weather_list(w.hours, 3) }}{% endif %}
-    {{ P.tunnel(t) }}
+    {% if w %}{{ P.weather_list(w.hours, 4) }}{% endif %}
   </div>
 </section>

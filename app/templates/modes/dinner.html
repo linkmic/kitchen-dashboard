@@ -8,7 +8,7 @@
     <h2>{{ i.bolt(28) }} Strøm i kveld og natt</h2>
     {% if p %}
       {{ P.price_now(p) }}
-      {{ P.price_chart(p, width=860, height=230) }}
+      {{ P.price_chart(p, width=860, height=200) }}
       {{ P.price_notes(p) }}
     {% else %}<p class="none">Ingen strømpriser</p>{% endif %}
   </div>
