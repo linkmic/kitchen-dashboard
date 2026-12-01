@@ -1,0 +1,27 @@
+services:
+  dashboard:
+    build: .
+    container_name: kitchen-dashboard
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file: .env
+    volumes:
+      - ./config.yaml:/srv/config.yaml:ro
+      - ./data:/srv/data
+    # Lets the dashboard reach a Home Assistant running on the NUC itself as http://host.docker.internal:8123
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Only needed if Home Assistant is NOT already running on the NUC.
+  # Start it with:  docker compose --profile hass up -d
+  homeassistant:
+    profiles: ["hass"]
+    image: ghcr.io/home-assistant/home-assistant:stable
+    container_name: homeassistant
+    restart: unless-stopped
+    network_mode: host          # needed to discover Hue, Bluesound and the TVs on the LAN
+    environment:
+      - TZ=Europe/Oslo
+    volumes:
+      - ./homeassistant:/config

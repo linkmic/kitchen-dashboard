@@ -1,0 +1,8 @@
+.env
+config.yaml
+data/
+homeassistant/
+frame-client/e1004/secrets.h
+__pycache__/
+*.pyc
+.venv/

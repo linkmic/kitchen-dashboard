@@ -1,0 +1,57 @@
+{# Weather and status icons drawn with the panel's flat colours only. viewBox 0 0 64 64. #}
+{% macro cloud(dy=0, fill="var(--paper)") -%}
+<path transform="translate(0 {{ dy }})" d="M17 50h31a11 11 0 0 0 1-22a15 15 0 0 0-28-5a11 11 0 0 0-4 27z"
+      fill="{{ fill }}" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+{%- endmacro %}
+
+{% macro sun(cx=32, cy=32, r=11, rays=True) -%}
+{% if rays %}<g stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round">
+{% for a in range(0, 360, 45) %}<line x1="{{ cx }}" y1="{{ cy - r - 6 }}" x2="{{ cx }}" y2="{{ cy - r - 12 }}" transform="rotate({{ a }} {{ cx }} {{ cy }})"/>{% endfor %}
+</g>{% endif %}
+<circle cx="{{ cx }}" cy="{{ cy }}" r="{{ r }}" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3.5"/>
+{%- endmacro %}
+
+{% macro moon(cx=30, cy=30) -%}
+<path transform="translate({{ cx - 30 }} {{ cy - 30 }})" d="M38 12a19 19 0 1 0 14 30a16 16 0 0 1-14-30z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="3.5" stroke-linejoin="round"/>
+{%- endmacro %}
+
+{% macro drops(n=3) -%}
+<g stroke="var(--blue)" stroke-width="4.5" stroke-linecap="round">
+{% for i in range(n) %}<line x1="{{ 22 + i * 10 }}" y1="50" x2="{{ 18 + i * 10 }}" y2="59"/>{% endfor %}
+</g>
+{%- endmacro %}
+
+{% macro flakes() -%}
+<g stroke="var(--ink)" stroke-width="3" stroke-linecap="round">
+{% for x in [22, 34, 46] %}<g transform="translate({{ x }} 55)"><line x1="-4" y1="0" x2="4" y2="0"/><line x1="-2" y1="-3.5" x2="2" y2="3.5"/><line x1="-2" y1="3.5" x2="2" y2="-3.5"/></g>{% endfor %}
+</g>
+{%- endmacro %}
+
+{% macro weather(kind, size=64) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 64 64" aria-hidden="true">
+{% if kind == "clear" %}{{ sun(32, 32, 13) }}
+{% elif kind == "clear-night" %}{{ moon(32, 32) }}
+{% elif kind == "partly" %}{{ sun(24, 22, 10) }}{{ cloud(6) }}
+{% elif kind == "partly-night" %}<g transform="translate(-6 -8) scale(.8)">{{ moon() }}</g>{{ cloud(6) }}
+{% elif kind == "cloudy" %}{{ cloud(0) }}
+{% elif kind == "fog" %}{{ cloud(-8) }}<g stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"><line x1="10" y1="50" x2="54" y2="50"/><line x1="16" y1="58" x2="48" y2="58"/></g>
+{% elif kind == "rain" %}{{ cloud(-8) }}{{ drops(3) }}
+{% elif kind == "showers" %}<g transform="translate(-4 -6)">{{ sun(22, 20, 9) }}</g>{{ cloud(-6) }}{{ drops(2) }}
+{% elif kind == "snow" %}{{ cloud(-8) }}{{ flakes() }}
+{% elif kind == "sleet" %}{{ cloud(-8) }}<g stroke="var(--blue)" stroke-width="4.5" stroke-linecap="round"><line x1="24" y1="50" x2="20" y2="59"/></g><g stroke="var(--ink)" stroke-width="3" stroke-linecap="round" transform="translate(40 55)"><line x1="-4" y1="0" x2="4" y2="0"/><line x1="-2" y1="-3.5" x2="2" y2="3.5"/><line x1="-2" y1="3.5" x2="2" y2="-3.5"/></g>
+{% elif kind == "thunder" %}{{ cloud(-8) }}<path d="M34 40l-8 12h8l-4 10l12-15h-8l4-7z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+{% else %}{{ cloud(0) }}{% endif %}
+</svg>
+{%- endmacro %}
+
+{% macro bolt(size=22) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8l9-12h-7z" fill="var(--yellow)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{% macro shield(size=30, fill="var(--paper)") -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11c-4.5-2-8-6-8-11V5z" fill="{{ fill }}" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/></svg>
+{%- endmacro %}
+
+{% macro bus(size=26) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="3" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/><line x1="4" y1="11" x2="20" y2="11" stroke="var(--ink)" stroke-width="2"/><circle cx="8" cy="14.5" r="1.3" fill="var(--ink)"/><circle cx="16" cy="14.5" r="1.3" fill="var(--ink)"/><line x1="7" y1="18" x2="7" y2="21" stroke="var(--ink)" stroke-width="2.5"/><line x1="17" y1="18" x2="17" y2="21" stroke="var(--ink)" stroke-width="2.5"/></svg>
+{%- endmacro %}

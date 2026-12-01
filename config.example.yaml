@@ -1,0 +1,85 @@
+# Copy to config.yaml and adjust. This file holds no secrets: keys and tokens go in .env.
+
+location:
+  name: Slemmestad
+  lat: 59.7791
+  lon: 10.4861
+  timezone: Europe/Oslo
+
+refresh:
+  data_seconds: 120        # how often the backend polls its sources
+  render_seconds: 300      # how often the e-ink image is re-rendered
+
+frame:
+  width: 1600              # Seeed reTerminal E1004: 13.3" E Ink Spectra 6, hung landscape
+  height: 1200
+  wake_minutes: 10         # how often the frame wakes to check for a new picture
+  # The frame sleeps through these hours (the panel keeps its picture without power).
+  quiet_hours: [23, 6]
+
+# Bus departures from Entur. Each row shows the next departures from one platform (quay).
+# Quay ids decide the direction; remove `lines` to show every line from that platform.
+# Find ids at https://stoppested.entur.org
+buses:
+  - label: Slemmestad → Oslo
+    stop: NSR:StopPlace:14944
+    quay: NSR:Quay:25813
+    lines: ["250"]
+  - label: Slemmestad → Asker
+    stop: NSR:StopPlace:14944
+    quay: NSR:Quay:25813
+    lines: ["260", "260E"]
+  - label: Odalsveien → Oslo
+    stop: NSR:StopPlace:16339
+    quay: NSR:Quay:28444
+    lines: ["250", "255", "255E"]
+  - label: Prestenga → Asker
+    stop: NSR:StopPlace:16336
+    quay: NSR:Quay:28438
+    lines: ["260", "260E"]
+bus_departures_per_row: 4
+
+news:
+  feeds:
+    - {name: RHA, url: "https://www.rha.no/service/rss"}
+    - {name: Budstikka, url: "https://www.budstikka.no/service/rss"}
+    - {name: NRK, url: "https://www.nrk.no/ostlandssendingen/toppsaker.rss"}
+  headlines: 6
+  # Daily summary written by Claude (needs ANTHROPIC_API_KEY in .env). Leave out to show plain headlines.
+  summary:
+    enabled: true
+    hour: 6                # first refresh of the day; it is redone at noon and 17:00
+    model: claude-opus-5-5
+
+# Oslofjord tunnel status from Statens vegvesen DATEX II (needs VEGVESEN_USER / VEGVESEN_PASSWORD in .env).
+tunnel:
+  name: Oslofjordtunnelen
+  match: ["oslofjordtunnelen", "oslofjordtunnel"]
+
+# Data from Home Assistant. Entity ids differ between installs: open HA → Settings → Entities
+# and copy yours in. Any entity that is missing just shows as "–".
+home_assistant:
+  url: http://host.docker.internal:8123   # HA on the same NUC
+  outdoor_temperature: sensor.netatmo_ute_temperature
+  rooms:
+    - {label: Stue, temperature: sensor.netatmo_stue_temperature, co2: sensor.netatmo_stue_co2}
+    - {label: Soverom, temperature: sensor.netatmo_soverom_temperature, co2: sensor.netatmo_soverom_co2}
+  climate:
+    - {label: Varmepumpe, entity: climate.sensibo_stue}
+  solar_power: sensor.solaredge_current_power            # W
+  solar_today: sensor.solaredge_energy_today             # Wh or kWh
+  house_power: sensor.power_hjem                         # Tibber Pulse, W
+  alarm: alarm_control_panel.verisure_alarm
+  cars:
+    - label: Tesla
+      battery: sensor.tesla_battery_level
+      range: sensor.tesla_battery_range
+      charging: sensor.tesla_charging
+    - label: EX30
+      battery: sensor.volvo_ex30_battery
+      range: sensor.volvo_ex30_distance_to_empty_battery
+      charging: sensor.volvo_ex30_charging_status
+  media:
+    - {label: Bluesound, entity: media_player.bluesound}
+    - {label: Samsung TV, entity: media_player.samsung_tv}
+    - {label: TCL TV, entity: media_player.tcl_tv}
