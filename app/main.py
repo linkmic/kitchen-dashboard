@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import modes, render
 from .config import CONFIG, DEMO, TZ
-from .sources import buses, demo, homeassistant, news, tibber, tunnel, weather
+from .sources import buses, demo, homeassistant, news, tibber, traffic, tunnel, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("dashboard")
@@ -32,6 +32,7 @@ SOURCES = {
     "prices": (tibber.fetch, 900),
     "tunnel": (tunnel.fetch, 300),
     "news": (news.fetch, 900),
+    "traffic": (traffic.fetch, 180),
 }
 STATE: dict[str, dict] = {name: {"data": None, "updated": None, "error": None, "demo": False} for name in SOURCES}
 first_pass = asyncio.Event()

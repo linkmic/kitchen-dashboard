@@ -16,7 +16,7 @@ with a row of short tips at the top when something needs your attention:
 
 | Mode | When (weekdays) | Focus |
 |---|---|---|
-| **Morning** | 05:30–09:00 | Buses with "leave by" times, the next hours' weather, tunnel, car batteries. Tips: umbrella, frost, late or cancelled buses |
+| **Morning** | 05:30–09:00 | Buses with "leave by" times, Budstikka's live traffic updates, the next hours' weather, tunnel. Tips: umbrella, frost, late or cancelled buses, low car battery |
 | **Day** | 09:00–16:00 | The full overview: forecast, buses, prices and solar, home |
 | **Dinner** | 16:00–19:00 | Electricity tonight: is it expensive now, when to run the dishwasher and washing machine |
 | **Evening** | 19:00–21:30 | Tomorrow: weather through the day, the first buses, which cars need charging |

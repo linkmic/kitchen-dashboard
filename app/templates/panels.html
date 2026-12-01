@@ -213,6 +213,24 @@
 </div>
 {%- endmacro %}
 
+{# ---------------------------------------------------------------- traffic #}
+{% macro traffic(tr, count=3, side=False) -%}
+<section class="traffic {{ 'side' if side }}">
+  <h2>{{ tr.name if tr else "Trafikk" }}</h2>
+  {% if tr and tr["items"] %}
+  <div class="tposts">
+    {% for it in tr["items"][:count] %}
+    <div class="tpost {{ 'fresh' if it.fresh }}">
+      <div class="ttime">{{ it.time }}{% if it.fresh %}<span class="new">NY</span>{% endif %}</div>
+      <div class="tbody"><b>{{ it.title }}</b> {{ it.text }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% elif tr %}<p class="none">Ingen trafikkmeldinger fra Budstikka de siste timene.</p>
+  {% else %}<p class="none">Henter trafikkmeldinger…</p>{% endif %}
+</section>
+{%- endmacro %}
+
 {# ---------------------------------------------------------------- news #}
 {% macro news(n, count=6, title="Lokalt") -%}
 <section class="news">

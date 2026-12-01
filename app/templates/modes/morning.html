@@ -1,4 +1,5 @@
-{# Weekday mornings: getting out of the door. Buses take the most space, with leave-by times. #}
+{# Weekday mornings: getting out of the door. Buses take the most space, with leave-by times;
+   Budstikka's traffic updates and the next hours' weather sit beside them. #}
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
 <section class="body cols2">
@@ -7,11 +8,9 @@
     {{ P.bus_rows(s.buses, n=3, leave=True, big=True) }}
   </div>
   <div class="col">
-    <h2>Neste timer</h2>
-    {% if w %}{{ P.weather_list(w.hours, 4) }}{% endif %}
+    {{ P.traffic(s.traffic, side=True) }}
+    <h2 class="sub">Neste timer</h2>
+    {% if w %}{{ P.weather_list(w.hours, 3) }}{% endif %}
     {{ P.tunnel(t) }}
-    {{ P.cars(home) }}
   </div>
 </section>
-
-{{ P.news(n, count=4) }}

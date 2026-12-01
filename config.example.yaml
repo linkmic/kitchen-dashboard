@@ -88,6 +88,14 @@ news:
     hour: 6                # first refresh of the day; it is redone at noon and 17:00
     model: claude-opus-5-5
 
+# Budstikka's live traffic updates (budstikka.no/trafikkoppdateringer), shown on the morning screen.
+# The feed is the Norkon Livecenter channel that page embeds.
+traffic:
+  name: Trafikk fra Budstikka
+  feed: https://livecentercdn.norkon.net/BulletinFeed/budstikka/25122/Latest/
+  items: 3                 # how many of the latest posts to show
+  max_age_hours: 12        # older posts are left out
+
 # Electricity prices. "homeassistant" asks Home Assistant's Tibber integration (needs HA_TOKEN),
 # so only Home Assistant talks to Tibber. "tibber" calls Tibber directly with TIBBER_TOKEN.
 # Either way prices are kept on disk and fetched only a few times a day.
