@@ -94,7 +94,7 @@
     <div class="times">
       {% for d in deps[:n] %}
       <span class="dep {{ 'cancel' if d.cancelled }} {{ 'first' if loop.first }}">
-        <span class="tt">{{ d.time }}{% if d.late >= 3 and not d.cancelled %}<sup>+{{ d.late }}</sup>{% endif %}</span>
+        <span class="tt">{% if not d.realtime %}<small class="ca">ca.</small>{% endif %}{{ d.time }}{% if d.late >= 2 and not d.cancelled %}<sup>+{{ d.late }}</sup>{% endif %}</span>
         {% if row.lines | length > 1 %}<span class="dline">{{ d.line }}</span>{% endif %}
         {% if leave and row.walk %}<span class="leave">gå {{ d.leave }}</span>{% endif %}
       </span>

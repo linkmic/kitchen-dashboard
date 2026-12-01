@@ -246,3 +246,8 @@ body.live { padding: 0 16px 32px; }
 .buses.hero .dep .dline { font-size: 20px; }
 .frame .buses.hero .times { gap: 40px; }
 .live .buses.hero .times { font-size: 32px; gap: 18px; flex-wrap: wrap; }
+.dep .ca { font-size: .45em; font-weight: 600; margin-right: 4px; vertical-align: .6em; }
+.dep sup { font-size: .5em; }
+.dep .ca { font-size: 17px; font-weight: 700; margin-right: 3px; vertical-align: super; letter-spacing: 0; }
+.frame .buses.hero .times { font-size: 64px; gap: 30px; }
+.live .dep .ca { font-size: 12px; }

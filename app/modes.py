@@ -166,7 +166,7 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
             first = (row.get("departures") or [None])[0]
             if first and first["cancelled"]:
                 out.append(_tip(f"{first['line']} kl. {first['time']} er innstilt", "alert"))
-            elif first and first["late"] >= 3:
+            elif first and first["late"] >= 5:
                 out.append(_tip(f"{first['line']} er {first['late']} min forsinket", "warn"))
         for car in (home or {}).get("cars", []):
             if car.get("battery") is not None and car["battery"] < 20:

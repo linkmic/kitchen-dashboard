@@ -68,7 +68,7 @@ buses:
     stop: NSR:StopPlace:16339
     quay: NSR:Quay:28444
     lines: ["250", "255", "255E"]
-    walk_minutes: 4
+    walk_minutes: 8
   - label: Prestenga → Asker
     stop: NSR:StopPlace:16336
     quay: NSR:Quay:28438
@@ -87,7 +87,7 @@ morning_buses:
     stop: NSR:StopPlace:16339
     quay: NSR:Quay:28444
     lines: ["255E"]
-    walk_minutes: 4
+    walk_minutes: 8
 
 # The trip to work, shown on the evening and bedtime screens: the latest departures on the next
 # workday that arrive by arrive_by. Walking to the stop is included (from: lat/lon, default location).
