@@ -1,0 +1,225 @@
+{% import "icons.html" as i %}
+
+{# ---------------------------------------------------------------- tips #}
+{% macro tips(items) -%}
+{% if items %}
+<section class="tips">
+  {% for t in items %}<div class="tip {{ t.level }}">{{ t.text }}</div>{% endfor %}
+</section>
+{% endif %}
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- weather #}
+{% macro forecast_strip(hours, days=None, title=None) -%}
+<section class="forecast {{ 'nodays' if not days }}">
+  <div>
+    {% if title %}<h2>{{ title }}</h2>{% endif %}
+    <div class="hours" style="--n: {{ hours | length }}">
+      {% set pmax = [hours | map(attribute="precip") | max, 3] | max if hours else 3 %}
+      {% for h in hours %}
+      <div class="hour">
+        <div class="h">{{ h.time }}</div>
+        {{ i.weather(h.icon, 52) }}
+        <div class="t {{ 'neg' if h.temp < 0 }}">{{ h.temp }}°</div>
+        <div class="pbar"><span style="height: {{ (h.precip / pmax * 100) | round }}%"></span></div>
+        <div class="mm">{% if h.precip > 0 %}{{ h.precip | nb }}{% endif %}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% if days %}
+  <div class="days">
+    {% for d in days[:3] %}
+    <div class="dayf">
+      <div class="dn">{{ d.name }}</div>
+      {{ i.weather(d.icon, 52) }}
+      <div class="mm2"><b>{{ d.max }}°</b> / {{ d.min }}°</div>
+      <div class="mm">{% if d.precip >= 0.1 %}{{ d.precip | nb }} mm{% else %}tørt{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{% macro weather_list(hours, n=5) -%}
+<div class="wlist">
+  {% for h in hours[:n] %}
+  <div class="wl"><span class="h">{{ h.time }}</span>{{ i.weather(h.icon, 44) }}<b class="{{ 'neg' if h.temp < 0 }}">{{ h.temp }}°</b>
+    <span class="mm">{% if h.precip >= 0.1 %}{{ h.precip | nb }} mm{% endif %}</span></div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- buses #}
+{% macro bus_rows(rows, which="departures", n=3, leave=False, big=False) -%}
+<div class="buses {{ 'big' if big }}">
+{% for row in rows or [] %}
+  {% set deps = row[which] or [] %}
+  <div class="busrow">
+    <div class="busl">
+      <span class="lbl">{{ row.label }}</span>
+      {% for l in row.lines if not (l.endswith("E") and l[:-1] in row.lines) %}<span class="line">{{ l }}</span>{% endfor %}
+    </div>
+    {% set multi = (deps | map(attribute="line") | unique | list | length) > 1 %}
+    <div class="times">
+      {% for d in deps[:n] %}
+      <span class="dep {{ 'cancel' if d.cancelled }} {{ 'first' if loop.first }}">
+        <span class="tt">{{ d.time }}{% if d.late >= 3 and not d.cancelled %}<sup>+{{ d.late }}</sup>{% endif %}{% if multi %}<small>{{ d.line }}</small>{% endif %}</span>
+        {% if leave and row.walk %}<span class="leave">gå {{ d.leave }}</span>{% endif %}
+      </span>
+      {% else %}<span class="none">Ingen avganger</span>{% endfor %}
+    </div>
+  </div>
+{% else %}
+  <p class="none">Venter på Entur…</p>
+{% endfor %}
+</div>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- electricity #}
+{% macro price_chart(p, hours=None, width=456, height=150, highlight=()) -%}
+{% set hs = hours if hours is not none else p.hours %}
+{% if hs %}
+{% set top = hs | map(attribute="price") | max %}
+{% set bw = width / (hs | length) %}
+{% set ch = height - 32 %}
+<svg class="pchart" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}" aria-label="Strømpris">
+  {% for h in hs %}
+  {% set bh = [(h.price / top * (ch - 4)) | round, 4] | max %}
+  <rect x="{{ loop.index0 * bw + 1 }}" y="{{ ch - bh }}" width="{{ bw - 3 }}" height="{{ bh }}"
+        class="bar {{ h.kind }} {{ 'now' if h.now and not highlight }} {{ 'pick' if h.start in highlight }}"/>
+  {% if loop.index0 % (3 if hs | length <= 12 else 6) == 0 %}<text x="{{ loop.index0 * bw + 1 }}" y="{{ height - 4 }}">{{ h.hour }}</text>{% endif %}
+  {% endfor %}
+  <line x1="0" y1="{{ ch + 1 }}" x2="{{ width }}" y2="{{ ch + 1 }}" class="axis"/>
+</svg>
+{% endif %}
+{%- endmacro %}
+
+{% macro price_now(p) -%}
+<div class="pricenow">
+  <span class="big">{{ p.now | nb(2) }}</span><span class="unit">kr/kWh nå</span>
+  <span class="chip {{ 'good' if p.level in ['CHEAP','VERY_CHEAP'] else 'bad' if p.level in ['EXPENSIVE','VERY_EXPENSIVE'] else 'plain' }}">{{ p.level_text }}</span>
+</div>
+{%- endmacro %}
+
+{% macro price_notes(p) -%}
+<div class="pnotes">
+  <div><span class="dot good"></span>Billigst <b>{{ p.cheapest.window }}</b> · {{ p.cheapest.price | nb(2) }} kr</div>
+  <div><span class="dot bad"></span>Dyrest <b>{{ p.dearest.window }}</b> · {{ p.dearest.price | nb(2) }} kr</div>
+</div>
+{%- endmacro %}
+
+{% macro energy(home) -%}
+{% if home %}
+<div class="energy">
+  <div class="erow">{{ i.weather("clear", 40) }}
+    <div><b>{{ home.solar_kw | nb }} kW</b> fra solcellene
+    <span class="sub">{{ home.solar_today | nb }} kWh i dag</span></div></div>
+  <div class="erow"><svg class="icon" width="40" height="40" viewBox="0 0 24 24"><path d="M3 11l9-7l9 7v9H3z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="14" width="4" height="6" fill="var(--ink)"/></svg>
+    <div><b>{{ home.house_kw | nb }} kW</b> forbruk i huset nå</div></div>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- home #}
+{% macro tunnel(t) -%}
+{% if t %}
+<div class="tunnel {{ t.status }}">
+  <div class="tname">{{ t.name }}</div>
+  <div class="tstate">{{ t.title }}</div>
+  <div class="tdetail">{{ t.detail }}</div>
+</div>
+{% else %}
+<div class="tunnel unknown"><div class="tname">Oslofjordtunnelen</div><div class="tdetail">Ingen data fra Vegvesen</div></div>
+{% endif %}
+{%- endmacro %}
+
+{% macro alarm(home, big=False) -%}
+{% if home %}
+<div class="alarm {{ 'armed' if home.alarm.armed }} {{ 'triggered' if home.alarm.triggered }} {{ 'big' if big }}">
+  {{ i.shield(44 if big else 30, "var(--green)" if home.alarm.armed else "var(--red)" if home.alarm.triggered else "var(--paper)") }}
+  <span>Alarm</span><b>{{ home.alarm.text }}</b>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro rooms(home) -%}
+{% if home %}
+<table class="rooms">
+  {% for r in home.rooms %}
+  <tr><td>{{ r.label }}</td><td class="num">{{ r.temp | nb }}°</td>
+    <td class="num co2 {{ 'high' if r.co2 and r.co2 > 1000 }}">{% if r.co2 %}{{ r.co2 | int }} <small>ppm</small>{% endif %}</td></tr>
+  {% endfor %}
+</table>
+{% endif %}
+{%- endmacro %}
+
+{% macro cars(home) -%}
+{% if home %}
+<div class="cars">
+  {% for c in home.cars %}
+  {% set b = c.battery or 0 %}
+  <div class="car">
+    <div class="cname">{{ c.label }}{% if c.charging %} {{ i.bolt(22) }}{% endif %}</div>
+    <div class="battery"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span></div>
+    <div class="cinfo"><b>{{ c.battery if c.battery is not none else "–" }} %</b>{% if c.range %} · {{ c.range }} km{% endif %}</div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro extras(home) -%}
+{% if home %}
+<div class="extras">
+  {% for c in home.climate %}<div>{{ c.label }}: {{ c.mode }}{% if c.target %} {{ c.target }}°{% endif %}</div>{% endfor %}
+  {% for m in home.media if m.state not in ["off", "unavailable", "standby"] %}
+  <div>{{ m.label }}: {% if m.state == "playing" %}spiller {{ m.title }}{% else %}{{ m.state }}{% endif %}</div>
+  {% endfor %}
+</div>
+{% endif %}
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- charging #}
+{% macro charge_plans(plans, big=False) -%}
+<div class="plans {{ 'big' if big }}">
+  {% for pl in plans %}
+  {% set b = pl.battery or 0 %}
+  <div class="plan {{ pl.status }} {{ 'unplugged' if pl.unplugged }}">
+    <div class="ptop">
+      <span class="cname">{{ pl.label }}</span>
+      {% if pl.charging %}<span class="pill good">{{ i.bolt(20) }} Lader</span>
+      {% elif pl.plugged is sameas false and pl.status == "plan" %}<span class="pill bad">Ikke koblet til</span>
+      {% elif pl.plugged %}<span class="pill plain">Koblet til</span>{% endif %}
+    </div>
+    <div class="battery wide"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span>
+      <i class="target" style="left: {{ pl.target }}%"></i></div>
+    <div class="pline"><b>{{ pl.battery if pl.battery is not none else "–" }} %</b>{% if pl.range %} · {{ pl.range }} km{% endif %}
+      {% if pl.status == "plan" %} → {{ pl.target }} % trenger {{ pl.need_kwh }} kWh{% endif %}</div>
+    <div class="pwhen">
+      {% if pl.status == "plan" %}
+        Lad <b>{{ pl.start }}–{{ pl.end }}</b> · {{ pl.price | nb(2) }} kr/kWh · ca. {{ pl.cost }} kr
+        {% if pl.short %}<span class="warnline">Rekker ikke helt til {{ pl.ready_by }} – start nå</span>{% endif %}
+      {% elif pl.status == "full" %}Nok strøm til i morgen ✓
+      {% elif pl.status == "no_prices" %}Venter på strømpriser
+      {% else %}Ingen data{% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- news #}
+{% macro news(n, count=6, title="Lokalt") -%}
+<section class="news">
+  <h2>{{ title }}</h2>
+  {% if n and n.summary %}
+  <p class="summary">{{ n.summary }}</p>
+  {% elif n %}
+  <ul class="headlines">
+    {% for h in n.headlines[:count] %}<li><span class="src">{{ h.source }}</span>{{ h.title }}</li>{% endfor %}
+  </ul>
+  {% else %}<p class="none">Henter nyheter…</p>{% endif %}
+</section>
+{%- endmacro %}

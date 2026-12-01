@@ -29,7 +29,8 @@ def shape(points: list[dict], current: dict, now: datetime) -> dict:
         by_hour[t].append(p["total"])
         level_by_hour.setdefault(t, p.get("level", "NORMAL"))
     start = now.replace(minute=0, second=0, microsecond=0)
-    hours = [{"hour": t.strftime("%H"), "price": sum(v) / len(v), "level": level_by_hour[t], "now": t == start}
+    hours = [{"hour": t.strftime("%H"), "start": t.isoformat(), "price": sum(v) / len(v),
+              "level": level_by_hour[t], "now": t == start}
              for t, v in sorted(by_hour.items()) if t >= start][:24]
     if not hours:
         return {}

@@ -13,30 +13,63 @@ refresh:
 frame:
   width: 1600              # Seeed reTerminal E1004: 13.3" E Ink Spectra 6, hung landscape
   height: 1200
-  wake_minutes: 10         # how often the frame wakes to check for a new picture
-  # The frame sleeps through these hours (the panel keeps its picture without power).
-  quiet_hours: [23, 6]
+  wake_minutes: 10         # default for how often the frame wakes to check for a new picture
+  # The frame doesn't wake between these hours (the panel keeps the bedtime picture).
+  quiet_hours: [0, 5]
+
+# The screen changes what it shows through the day. Each entry starts a mode at that time;
+# before the first entry of a day, the previous day's last mode continues.
+# Modes: morning, day, dinner, evening, bedtime, weekend.
+schedule:
+  weekdays:                # Monday–Friday
+    - {from: "05:30", mode: morning}
+    - {from: "09:00", mode: day}
+    - {from: "16:00", mode: dinner}
+    - {from: "19:00", mode: evening}
+    - {from: "21:30", mode: bedtime}
+  weekend:                 # Saturday and Sunday
+    - {from: "07:00", mode: weekend}
+    - {from: "16:00", mode: dinner}
+    - {from: "19:00", mode: evening}
+    - {from: "21:30", mode: bedtime}
+
+# Per-mode settings. wake_minutes: how often the frame checks for a new picture in that mode.
+modes:
+  morning: {wake_minutes: 5}
+  day:     {wake_minutes: 15}
+  weekend: {wake_minutes: 15}
+  bedtime: {wake_minutes: 30}
+
+# When the cars should be charged by. The weekend time is used for Saturday and Sunday mornings.
+charging:
+  ready_by: {weekdays: "07:00", weekend: "09:00"}
 
 # Bus departures from Entur. Each row shows the next departures from one platform (quay).
 # Quay ids decide the direction; remove `lines` to show every line from that platform.
 # Find ids at https://stoppested.entur.org
 buses:
+# walk_minutes: time from the door to the stop. The morning screen shows "leave by" times from it.
+buses:
   - label: Slemmestad → Oslo
     stop: NSR:StopPlace:14944
     quay: NSR:Quay:25813
     lines: ["250"]
+    walk_minutes: 8
   - label: Slemmestad → Asker
     stop: NSR:StopPlace:14944
     quay: NSR:Quay:25813
     lines: ["260", "260E"]
+    walk_minutes: 8
   - label: Odalsveien → Oslo
     stop: NSR:StopPlace:16339
     quay: NSR:Quay:28444
     lines: ["250", "255", "255E"]
+    walk_minutes: 4
   - label: Prestenga → Asker
     stop: NSR:StopPlace:16336
     quay: NSR:Quay:28438
     lines: ["260", "260E"]
+    walk_minutes: 6
 bus_departures_per_row: 4
 
 news:
@@ -71,14 +104,24 @@ home_assistant:
   house_power: sensor.power_hjem                         # Tibber Pulse, W
   alarm: alarm_control_panel.verisure_alarm
   cars:
+    # capacity_kwh, charge_kw (your home charger's rate) and target (%) are used for the
+    # bedtime charging plan. plugged: an entity that is on/connected when the cable is in.
     - label: Tesla
       battery: sensor.tesla_battery_level
       range: sensor.tesla_battery_range
       charging: sensor.tesla_charging
+      plugged: binary_sensor.tesla_charge_cable
+      capacity_kwh: 75
+      charge_kw: 7
+      target: 80
     - label: EX30
       battery: sensor.volvo_ex30_battery
       range: sensor.volvo_ex30_distance_to_empty_battery
       charging: sensor.volvo_ex30_charging_status
+      plugged: sensor.volvo_ex30_charging_connection_status
+      capacity_kwh: 64
+      charge_kw: 7
+      target: 80
   media:
     - {label: Bluesound, entity: media_player.bluesound}
     - {label: Samsung TV, entity: media_player.samsung_tv}

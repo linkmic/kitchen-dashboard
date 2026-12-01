@@ -82,12 +82,25 @@ class Renderer:
         return changed
 
     async def loop(self, every: int, ready: asyncio.Event):
+        """Re-render every `every` seconds, and straight away when the screen mode changes,
+        so the frame finds the new mode's picture when it wakes just after the switch."""
+        from datetime import datetime
+
+        from .config import TZ
+        from .modes import current_mode
+
         await ready.wait()
+        last_mode, last_render = None, 0.0
+        loop = asyncio.get_running_loop()
         while True:
-            try:
-                changed = await self.render_once()
-                log.info("frame rendered (%s)", "changed" if changed else "unchanged")
-            except Exception:
-                log.exception("render failed")
-                self._browser = None
-            await asyncio.sleep(every)
+            mode = current_mode(datetime.now(TZ))
+            if mode != last_mode or loop.time() - last_render >= every:
+                try:
+                    changed = await self.render_once()
+                    log.info("frame rendered: %s (%s)", mode, "changed" if changed else "unchanged")
+                    last_mode, last_render = mode, loop.time()
+                except Exception:
+                    log.exception("render failed")
+                    self._browser = None
+                    last_render = loop.time()
+            await asyncio.sleep(15)

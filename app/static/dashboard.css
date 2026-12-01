@@ -38,8 +38,9 @@ b, strong { font-weight: 700; }
 body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .frame .sheet {
   width: 1600px; height: 1200px; padding: 48px 60px 40px;
-  display: grid; grid-template-rows: auto auto 1fr auto; row-gap: 26px;
+  display: flex; flex-direction: column; gap: 24px;
 }
+.frame .body { flex: 1; min-height: 0; }
 
 /* ---------- header ---------- */
 .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 5px solid var(--ink); padding-bottom: 18px; }
@@ -53,7 +54,9 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 
 /* ---------- forecast strip ---------- */
 .forecast { display: grid; grid-template-columns: 1fr auto; gap: 28px; }
-.hours { display: grid; grid-template-columns: repeat(12, 1fr); }
+.forecast.nodays { grid-template-columns: 1fr; }
+.forecast h2 { border: 0; padding: 0; margin-bottom: 4px; font-size: 19px; color: var(--red); }
+.hours { display: grid; grid-template-columns: repeat(var(--n, 12), 1fr); }
 .hour, .dayf { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 22px; }
 .hour .h, .dayf .dn { font-weight: 600; }
 .dayf .dn { text-transform: capitalize; }
@@ -66,7 +69,9 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .days { display: grid; grid-template-columns: repeat(3, 120px); border-left: 3px solid var(--ink); padding-left: 18px; }
 
 /* ---------- three columns ---------- */
-.cols { display: grid; grid-template-columns: 1.05fr 1fr 1fr; column-gap: 48px; min-height: 0; }
+.cols3 { display: grid; grid-template-columns: 1.05fr 1fr 1fr; column-gap: 48px; }
+.cols2 { display: grid; grid-template-columns: 1.55fr 1fr; column-gap: 56px; }
+h3 { margin: 18px 0 6px; font-size: 19px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .col { min-width: 0; }
 
 .busrow { padding: 8px 0 12px; border-bottom: 2px solid var(--rule); }
@@ -75,7 +80,13 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .busl .lbl { margin-right: auto; }
 .line { background: var(--ink); color: var(--paper); border-radius: 6px; padding: 1px 8px; font-size: 19px; font-weight: 700; }
 .times { display: flex; gap: 20px; margin-top: 4px; font-size: 34px; overflow: hidden; }
-.dep { white-space: nowrap; }
+.dep { white-space: nowrap; display: flex; flex-direction: column; }
+.dep .leave { font-size: 19px; font-weight: 600; color: var(--red); }
+.dep.first .leave { background: var(--yellow); color: var(--ink); padding: 0 6px; border-radius: 4px; align-self: flex-start; }
+.buses.big .busrow { padding: 12px 0 16px; }
+.buses.big .busl { font-size: 28px; }
+.buses.big .times { font-size: 58px; gap: 44px; letter-spacing: -.01em; }
+.buses.big .dep .leave { font-size: 23px; margin-top: 2px; }
 .dep:nth-child(n+4) { display: none; }
 body.live .dep:nth-child(n+4) { display: inline; }
 .dep.first { font-weight: 700; }
@@ -166,7 +177,7 @@ body.live { padding: 0 16px 32px; }
 .live .hour, .live .dayf { font-size: 16px; }
 .live .hour .t { font-size: 19px; }
 .live .hour .icon, .live .dayf .icon { width: 40px; height: 40px; }
-.live .cols { gap: 32px; }
+.live .cols2, .live .cols3 { gap: 32px; }
 .live .busl, .live .rooms, .live .car, .live .erow, .live .alarm, .live .pnotes { font-size: 18px; }
 .live .times { font-size: 26px; }
 .live .pricenow .big { font-size: 56px; }
@@ -175,9 +186,66 @@ body.live { padding: 0 16px 32px; }
 .live .news { border-top-width: 3px; }
 .live .demo { position: static; text-align: right; }
 @media (max-width: 1000px) {
-  .live .cols { grid-template-columns: minmax(0, 1fr); }
   .live .forecast { grid-template-columns: minmax(0, 1fr); overflow: visible; }
   .live .hours { overflow-x: auto; }
   .live .days { border-left: 0; padding-left: 0; grid-template-columns: repeat(3, 1fr); }
   .live .headlines { grid-template-columns: 1fr; }
 }
+
+/* ---------- tips ---------- */
+.tips { display: flex; flex-wrap: wrap; gap: 12px; }
+.tip { font-size: 24px; font-weight: 600; padding: 8px 18px; border-radius: 10px; border: 3px solid var(--ink); }
+.tip.alert { background: var(--red); border-color: var(--red); color: var(--paper); }
+.tip.warn { background: var(--yellow); color: #000; }
+.greet { color: var(--ink); letter-spacing: .12em; }
+
+/* ---------- weather list (morning, bedtime) ---------- */
+.wlist { display: grid; gap: 2px; margin-bottom: 16px; }
+.wl { display: grid; grid-template-columns: 44px 52px 70px 1fr; align-items: center; gap: 10px; font-size: 26px; }
+.wl .h { font-weight: 600; }
+.wl b.neg { color: var(--blue); }
+.wl .mm { font-size: 20px; color: var(--blue); height: auto; }
+.cols2 .tunnel + .cars, .cols2 .tunnel + h3 { margin-top: 16px; }
+
+/* ---------- charging plans ---------- */
+.plans { display: grid; gap: 18px; }
+.plan { border-bottom: 2px solid var(--rule); padding-bottom: 14px; }
+.plan:last-child { border-bottom: 0; }
+.ptop { display: flex; align-items: center; gap: 12px; font-size: 26px; }
+.ptop .cname { font-weight: 800; margin-right: auto; }
+.pill { font-size: 19px; font-weight: 700; padding: 3px 12px; border-radius: 99px; border: 2.5px solid var(--ink); display: inline-flex; align-items: center; gap: 4px; }
+.pill.good { background: var(--green); border-color: var(--green); color: var(--paper); }
+.pill.bad { background: var(--red); border-color: var(--red); color: var(--paper); }
+.battery.wide { margin: 8px 8px 6px 0; height: 26px; }
+.battery .target { position: absolute; top: -6px; bottom: -6px; width: 0; border-left: 3px dashed var(--ink); }
+.pline { font-size: 22px; }
+.pwhen { font-size: 22px; margin-top: 2px; }
+.warnline { display: block; color: var(--red); font-weight: 700; }
+.plan.unplugged .pwhen { color: var(--red); }
+.plans.big .ptop { font-size: 34px; }
+.plans.big .battery.wide { height: 40px; }
+.plans.big .pline { font-size: 26px; }
+.plans.big .pwhen { font-size: 30px; }
+.nightchart { margin-top: 10px; }
+.pchart .bar.pick { fill: var(--yellow); stroke: var(--ink); stroke-width: 2.5; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 18px; }
+.key { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--ink); margin-left: 10px; }
+.key.pick { background: var(--yellow); margin-left: 0; } .key.cheap { background: var(--green); } .key.expensive { background: var(--red); }
+.alarm.big { font-size: 32px; margin-top: 0; }
+
+/* ---------- mode switcher (live only) ---------- */
+.modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.modes a { font-size: 15px; padding: 4px 12px; border-radius: 99px; border: 1.5px solid var(--rule); color: var(--muted); text-decoration: none; }
+.modes a.auto { border-color: var(--muted); }
+.modes a.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.live .tip { font-size: 17px; padding: 6px 12px; border-width: 2px; }
+.live .buses.big .times { font-size: 40px; gap: 28px; }
+.live .buses.big .busl { font-size: 20px; }
+.live .wl { font-size: 19px; }
+.live .plans.big .ptop { font-size: 22px; } .live .plans.big .pwhen, .live .plans.big .pline, .live .pline, .live .pwhen { font-size: 18px; }
+@media (max-width: 1000px) {
+  .live .cols2, .live .cols3 { grid-template-columns: minmax(0, 1fr); row-gap: 28px; }
+}
+.col > h2 + .energy { border-top: 0; margin-top: 0; padding-top: 0; }
+.mode-evening .busrow { padding: 4px 0 8px; }
+.mode-evening .times { font-size: 32px; }

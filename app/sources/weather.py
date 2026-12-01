@@ -131,4 +131,14 @@ async def fetch(client: httpx.AsyncClient) -> dict:
     except Exception:
         pass
 
-    return {"now": current, "hours": hours, "days": daily, "sun": sun}
+    tomorrow = now.date() + timedelta(days=1)
+    tomorrow_hours = []
+    for entry in series:
+        t, inst, nxt = parse(entry)
+        if t.date() == tomorrow and t.hour in range(6, 23, 2) and "next_1_hours" in entry["data"]:
+            symbol = nxt.get("summary", {}).get("symbol_code", "cloudy")
+            tomorrow_hours.append({"time": t.strftime("%H"), "temp": round(inst["air_temperature"]),
+                                   "precip": nxt.get("details", {}).get("precipitation_amount", 0.0),
+                                   "icon": icon_kind(symbol)})
+
+    return {"now": current, "hours": hours, "days": daily, "sun": sun, "tomorrow": tomorrow_hours}

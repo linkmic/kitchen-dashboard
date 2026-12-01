@@ -1,0 +1,23 @@
+{# Afternoon and dinner: when to run the dishwasher and washing machine, the evening's weather. #}
+{% import "panels.html" as P %}
+{% import "icons.html" as i %}
+{% if w %}{{ P.forecast_strip(w.hours, w.days, title="I kveld") }}{% endif %}
+
+<section class="body cols2">
+  <div class="col">
+    <h2>{{ i.bolt(28) }} Strøm i kveld og natt</h2>
+    {% if p %}
+      {{ P.price_now(p) }}
+      {{ P.price_chart(p, width=860, height=230) }}
+      {{ P.price_notes(p) }}
+    {% else %}<p class="none">Ingen strømpriser</p>{% endif %}
+  </div>
+  <div class="col">
+    <h2>{{ i.shield(28) }} Hjemme</h2>
+    {{ P.energy(home) }}
+    {{ P.rooms(home) }}
+    {{ P.extras(home) }}
+  </div>
+</section>
+
+{{ P.news(n, count=4) }}

@@ -46,11 +46,20 @@ def shape(states: dict) -> dict:
     for car in ha.get("cars", []):
         battery = _num(states, car.get("battery"), 0)
         charging = str(states.get(car.get("charging", ""), {}).get("state", "")).lower()
+        plugged_state = str(states.get(car.get("plugged", ""), {}).get("state", "")).lower()
+        is_charging = charging in charging_on or charging.startswith("charging")
         cars.append({
             "label": car["label"],
             "battery": int(battery) if battery is not None else None,
             "range": int(_num(states, car.get("range"), 0) or 0) or None,
-            "charging": charging in charging_on or charging.startswith("charging"),
+            "charging": is_charging,
+            # None = unknown (no entity configured)
+            "plugged": True if is_charging else (None if not plugged_state or plugged_state == "unavailable"
+                       else plugged_state in ("on", "true", "connected", "plugged", "plugged_in")
+                       or plugged_state.startswith("connected")),
+            "capacity_kwh": car.get("capacity_kwh", 60),
+            "charge_kw": car.get("charge_kw", 7),
+            "target": car.get("target", 80),
         })
     media = []
     for m in ha.get("media", []):

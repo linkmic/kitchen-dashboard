@@ -1,5 +1,5 @@
 """Real-time departures from Entur's JourneyPlanner v3 (free, needs only an ET-Client-Name header)."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import httpx
 
@@ -11,7 +11,7 @@ QUERY = """
 query ($id: String!) {
   stopPlace(id: $id) {
     name
-    estimatedCalls(numberOfDepartures: 40, timeRange: 43200) {
+    estimatedCalls(numberOfDepartures: 80, timeRange: 64800) {
       expectedDepartureTime
       aimedDepartureTime
       realtime
@@ -39,7 +39,10 @@ async def fetch(client: httpx.AsyncClient) -> list[dict]:
     result = []
     for row in rows:
         lines = set(row.get("lines") or [])
-        deps = []
+        walk = int(row.get("walk_minutes", 0))
+        # "Tomorrow morning" = the next 06:00–09:30 window after now, for the evening and bedtime screens.
+        morning_day = now.date() + timedelta(days=1) if now.hour >= 5 else now.date()
+        deps, morning = [], []
         for c in calls_by_stop.get(row["stop"], []):
             if row.get("quay") and c["quay"]["id"] != row["quay"]:
                 continue
@@ -50,20 +53,26 @@ async def fetch(client: httpx.AsyncClient) -> list[dict]:
             aimed = datetime.fromisoformat(c["aimedDepartureTime"]).astimezone(TZ)
             if expected < now:
                 continue
-            deps.append({
+            dep = {
                 "time": expected.strftime("%H:%M"),
+                "leave": (expected - timedelta(minutes=walk)).strftime("%H:%M"),
                 "minutes": int((expected - now).total_seconds() // 60),
                 "line": code,
                 "destination": c["destinationDisplay"]["frontText"],
                 "realtime": c["realtime"],
                 "late": int((expected - aimed).total_seconds() // 60),
                 "cancelled": c["cancellation"],
-            })
-            if len(deps) >= per_row:
-                break
+            }
+            if len(deps) < per_row:
+                deps.append(dep)
+            if expected.date() == morning_day and (6, 0) <= (expected.hour, expected.minute) <= (9, 30) \
+                    and len(morning) < per_row:
+                morning.append(dep)
         result.append({
             "label": row["label"],
             "lines": sorted(lines) or sorted({d["line"] for d in deps}),
+            "walk": walk,
             "departures": deps,
+            "morning": morning,
         })
     return result

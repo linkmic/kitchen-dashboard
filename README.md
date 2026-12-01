@@ -9,25 +9,47 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 - **Home**: Verisure alarm, room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
 
-It has two views:
+## It follows your day
 
-| Picture frame (Seeed reTerminal E1004, 13.3" colour e-ink) | Phone and tablet |
+The frame changes what it shows through the day (times are set in `schedule:` in `config.yaml`),
+with a row of short tips at the top when something needs your attention:
+
+| Mode | When (weekdays) | Focus |
+|---|---|---|
+| **Morning** | 05:30–09:00 | Buses with "leave by" times, the next hours' weather, tunnel, car batteries. Tips: umbrella, frost, late or cancelled buses |
+| **Day** | 09:00–16:00 | The full overview: forecast, buses, prices and solar, home |
+| **Dinner** | 16:00–19:00 | Electricity tonight: is it expensive now, when to run the dishwasher and washing machine |
+| **Evening** | 19:00–21:30 | Tomorrow: weather through the day, the first buses, which cars need charging |
+| **Bedtime** | 21:30– | Overnight charging plan per car (cheapest hours before you leave), "not plugged in" warnings, alarm, tunnel closures, tomorrow morning |
+| **Weekend** | Sat–Sun 07:00–16:00 | The overview, relaxed. Dinner, evening and bedtime work as on weekdays |
+
+| Morning | Bedtime |
 |---|---|
-| ![frame](docs/frame-preview.png) | ![phone](docs/phone.png) |
+| ![morning](docs/frame-morning.png) | ![bedtime](docs/frame-bedtime.png) |
+| **Evening** | **Day** |
+| ![evening](docs/frame-evening.png) | ![day](docs/frame-day.png) |
 
-The frame image above is a simulation of the six e-ink colours. Home, prices and tunnel show sample data until their keys are added.
+The frame wakes more often in the morning (every 5 minutes) than at night, and wakes just after
+each mode starts. The phone page at `:8080` follows the same schedule; tap the buttons at the
+top to look at another mode. The images are simulations of the panel's six colours with sample
+data for home, prices and tunnel.
+
+The bedtime charging plan uses each car's battery level, capacity, your charger's rate and the
+target in `config.yaml`, then picks the cheapest run of hours from Tibber before
+`charging.ready_by` (07:00 on weekdays, 09:00 at weekends). It only advises: it doesn't
+start charging itself.
 
 ## How it works
 
 ```
 NUC (docker compose)
 └── dashboard  ─ polls Entur, MET, RSS, Tibber, Vegvesen and Home Assistant
-    ├── /           live page for phone/tablet (refreshes every minute)
-    ├── /frame      1600×1200 layout for the panel
+    ├── /           live page for phone/tablet (refreshes every minute, ?mode=… to preview a mode)
+    ├── /frame      1600×1200 layout for the panel (?mode=… to preview a mode)
     ├── /frame.bin  that layout as a panel-ready 6-colour image (re-rendered every 5 minutes)
     └── /frame.png  the same as a PNG  (?preview=1 shows how it will look on e-ink)
 
-reTerminal E1004 ─ wakes every 10 minutes, downloads /frame.bin if it changed, sleeps
+reTerminal E1004 ─ wakes every 5–30 minutes depending on the mode, downloads /frame.bin if it changed, sleeps
 ```
 
 Home Assistant only holds the logins for Netatmo, SolarEdge, Tesla, Volvo, Verisure, Sensibo,
@@ -73,7 +95,10 @@ See [frame-client/e1004/README.md](frame-client/e1004/README.md) for flashing th
 ## Adjusting
 
 - **Bus rows:** `buses:` in `config.yaml`. The quay id sets the direction; find ids at stoppested.entur.org.
-- **Quiet hours** (the frame sleeps and keeps its picture): `frame.quiet_hours`.
+- **Schedule and modes:** `schedule:` and `modes:` in `config.yaml`; walking time to each stop is `walk_minutes`.
+- **Charging plan:** `capacity_kwh`, `charge_kw`, `target` and `plugged` per car, and `charging.ready_by`.
+- **Quiet hours** (the frame doesn't wake and keeps the bedtime picture): `frame.quiet_hours`.
+- **Tips:** `app/modes.py` (`tips()`); each mode's layout is in `app/templates/modes/`.
 - **Layout and colours:** `app/templates/dashboard.html` and `app/static/dashboard.css`. On the frame,
   stick to the six panel colours (`--ink`, `--paper`, `--red`, `--yellow`, `--blue`, `--green`) so
   text stays sharp.

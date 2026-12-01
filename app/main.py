@@ -12,7 +12,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import render
+from . import modes, render
 from .config import CONFIG, DEMO, TZ
 from .sources import buses, demo, homeassistant, news, tibber, tunnel, weather
 
@@ -72,19 +72,38 @@ MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august",
 DAYS = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"]
 
 
-def context(request: Request, mode: str) -> dict:
+def context(request: Request, view: str) -> dict:
     now = datetime.now(TZ)
     state = with_demo(now)
+    data = {n: v["data"] for n, v in state.items()}
+    # ?mode=bedtime previews another mode; otherwise the schedule decides.
+    asked = request.query_params.get("mode")
+    mode = asked if asked in modes.MODES or asked == "all" else modes.current_mode(now)
+    plans = modes.charge_plans(data.get("home"), data.get("prices"), now)
+    deadline = modes.ready_by(now)
+    night_hours = [h for h in (data.get("prices") or {}).get("hours", [])
+                   if datetime.fromisoformat(h["start"]) < deadline]
     return {
         "request": request,
+        "view": view,
         "mode": mode,
+        "modes": modes.MODES,
+        "mode_label": modes.LABEL,
+        "auto_mode": modes.current_mode(now),
+        "greeting": modes.GREETING.get(mode, ""),
+        "tips": modes.tips(mode, data, plans, now),
+        "plans": plans,
+        "plan_starts": sorted({st for pl in plans for st in pl.get("starts", [])}),
+        "night_hours": night_hours,
+        "ready_by": deadline.strftime("%H:%M"),
         "now": now,
         "weekday": DAYS[now.weekday()],
+        "tomorrow_name": DAYS[(now + timedelta(days=1)).weekday()].lower() if now.hour >= 5 else "i dag",
         "date": f"{now.day}. {MONTHS[now.month - 1]}",
         "week": now.isocalendar().week,
         "time": now.strftime("%H:%M"),
         "location": CONFIG["location"]["name"],
-        "s": {n: v["data"] for n, v in state.items()},
+        "s": data,
         "demo": sorted(n for n, v in state.items() if v["demo"]),
         "errors": {n: v["error"] for n, v in state.items() if v["error"]},
     }
@@ -127,18 +146,20 @@ async def frame_png(request: Request, preview: int = 0):
 
 
 def sleep_seconds(now: datetime) -> int:
-    """How long the frame should sleep before waking again: the normal interval, or until the
-    morning during quiet hours. The frame reads this from the X-Sleep-Seconds header."""
-    frame_cfg = CONFIG["frame"]
-    every = int(frame_cfg.get("wake_minutes", 10)) * 60
-    start, end = frame_cfg.get("quiet_hours", [23, 6])
+    """How long the frame should sleep before waking again. The frame reads this from the
+    X-Sleep-Seconds header. It is the current mode's interval, shortened so the frame wakes just
+    after the next mode starts (the server has re-rendered by then), and stretched to the end of
+    the quiet hours at night."""
+    every = modes.wake_minutes(modes.current_mode(now)) * 60
+    start, end = CONFIG["frame"].get("quiet_hours", [0, 5])
     quiet = (now.hour >= start or now.hour < end) if start > end else (start <= now.hour < end)
-    if not quiet:
-        return every
-    wake = now.replace(hour=end, minute=0, second=0, microsecond=0)
-    if wake <= now:
-        wake += timedelta(days=1)
-    return max(every, int((wake - now).total_seconds()))
+    if quiet:
+        wake = now.replace(hour=end, minute=0, second=0, microsecond=0)
+        if wake <= now:
+            wake += timedelta(days=1)
+        return int((wake - now).total_seconds())
+    until_switch = int((modes.next_switch(now) - now).total_seconds()) + 60
+    return max(60, min(every, until_switch))
 
 
 @app.get("/frame.bin")

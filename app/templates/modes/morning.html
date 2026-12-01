@@ -1,0 +1,17 @@
+{# Weekday mornings: getting out of the door. Buses take the most space, with leave-by times. #}
+{% import "panels.html" as P %}
+{% import "icons.html" as i %}
+<section class="body cols2">
+  <div class="col">
+    <h2>{{ i.bus(28) }} Buss – gå senest</h2>
+    {{ P.bus_rows(s.buses, n=3, leave=True, big=True) }}
+  </div>
+  <div class="col">
+    <h2>Neste timer</h2>
+    {% if w %}{{ P.weather_list(w.hours, 4) }}{% endif %}
+    {{ P.tunnel(t) }}
+    {{ P.cars(home) }}
+  </div>
+</section>
+
+{{ P.news(n, count=4) }}

@@ -1,0 +1,26 @@
+{# Daytime and weekend: the full overview. #}
+{% import "panels.html" as P %}
+{% import "icons.html" as i %}
+{% if w %}{{ P.forecast_strip(w.hours, w.days) }}{% endif %}
+
+<section class="body cols3">
+  <div class="col">
+    <h2>{{ i.bus(28) }} Buss</h2>
+    {{ P.bus_rows(s.buses, n=3) }}
+  </div>
+  <div class="col">
+    <h2>{{ i.bolt(28) }} Strøm og sol</h2>
+    {% if p %}{{ P.price_now(p) }}{{ P.price_chart(p) }}{{ P.price_notes(p) }}{% endif %}
+    {{ P.energy(home) }}
+  </div>
+  <div class="col">
+    <h2>{{ i.shield(28) }} Hjemme</h2>
+    {{ P.tunnel(t) }}
+    {{ P.alarm(home) }}
+    {{ P.rooms(home) }}
+    {{ P.cars(home) }}
+    {{ P.extras(home) }}
+  </div>
+</section>
+
+{{ P.news(n) }}
