@@ -4,7 +4,8 @@
 <section class="body">
   <div class="col">
     <h2>{{ i.bus(26) }} Buss – gå senest</h2>
-    {{ P.bus_rows(s.buses, n=2, leave=True, big=True) }}
+    {{ P.bus_rows(s.buses_morning or s.buses, n=3, leave=True, big=True) }}
+    <div class="end">{{ P.commute(s.commute) }}</div>
   </div>
   <div class="col">
     <h2>Veien</h2>

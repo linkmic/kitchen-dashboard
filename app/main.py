@@ -32,6 +32,7 @@ templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".",
 # name -> (fetch function, seconds between polls)
 SOURCES = {
     "buses": (buses.fetch, 60),
+    "buses_morning": (buses.fetch_morning, 60),
     "commute": (commute.fetch, 600),
     "home": (homeassistant.fetch, 60),
     "weather": (weather.fetch, 600),

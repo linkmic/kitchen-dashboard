@@ -24,9 +24,10 @@ query ($from: Location!, $to: Location!, $dt: DateTime!, $n: Int!) {
 DAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
 
 
-def next_workday(now: datetime) -> datetime:
-    """Tomorrow, or Monday after Friday/Saturday. Before 05:00 it is still 'tonight', so today."""
-    day = now.date() if now.hour < 5 else now.date() + timedelta(days=1)
+def next_workday(now: datetime, arrive_hhmm: tuple[int, int] = (9, 0)) -> datetime:
+    """The next workday morning still ahead: today until the arrival time, otherwise tomorrow,
+    skipping weekends (Friday evening plans for Monday)."""
+    day = now.date() if (now.hour, now.minute) < arrive_hhmm else now.date() + timedelta(days=1)
     while day.weekday() >= 5:
         day += timedelta(days=1)
     return datetime.combine(day, datetime.min.time(), TZ)
@@ -41,8 +42,8 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
     if not cfg.get("to"):
         return None
     now = datetime.now(TZ)
-    day = next_workday(now)
     hh, mm = (int(x) for x in str(cfg.get("arrive_by", "09:00")).split(":"))
+    day = next_workday(now, (hh, mm))
     arrive = day.replace(hour=hh, minute=mm)
     src = cfg.get("from") or {"lat": CONFIG["location"]["lat"], "lon": CONFIG["location"]["lon"]}
     variables = {

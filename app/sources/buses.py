@@ -25,8 +25,13 @@ query ($id: String!) {
 """
 
 
-async def fetch(client: httpx.AsyncClient) -> list[dict]:
-    rows = CONFIG.get("buses", [])
+async def fetch_morning(client: httpx.AsyncClient) -> list[dict]:
+    """The morning screen's own rows (morning_buses in config), e.g. only the lines to work."""
+    return await fetch(client, CONFIG.get("morning_buses") or CONFIG.get("buses", []))
+
+
+async def fetch(client: httpx.AsyncClient, rows: list[dict] | None = None) -> list[dict]:
+    rows = CONFIG.get("buses", []) if rows is None else rows
     per_row = CONFIG.get("bus_departures_per_row", 4)
     now = datetime.now(TZ)
     calls_by_stop: dict[str, list] = {}

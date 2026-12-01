@@ -76,6 +76,19 @@ buses:
     walk_minutes: 6
 bus_departures_per_row: 4
 
+# The morning screen shows only the buses to work: the 250E and 255E toward Oslo.
+morning_buses:
+  - label: Slemmestad → Oslo
+    stop: NSR:StopPlace:14944
+    quay: NSR:Quay:25813
+    lines: ["250E", "255E"]
+    walk_minutes: 8
+  - label: Odalsveien → Oslo
+    stop: NSR:StopPlace:16339
+    quay: NSR:Quay:28444
+    lines: ["255E"]
+    walk_minutes: 4
+
 # The trip to work, shown on the evening and bedtime screens: the latest departures on the next
 # workday that arrive by arrive_by. Walking to the stop is included (from: lat/lon, default location).
 commute:

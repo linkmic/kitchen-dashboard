@@ -16,7 +16,7 @@ with a row of short tips at the top when something needs your attention:
 
 | Mode | When (weekdays) | Left column | Right column |
 |---|---|---|---|
-| **Morning** | 05:30–09:00 | Buses, next 2 departures with "leave by" times | Oslofjord tunnel, E18 Asker → Oslo driving time, Budstikka traffic updates, next 3 hours |
+| **Morning** | 05:30–09:00 | The 250E and 255E toward Oslo with "leave by" times, and the latest bus that reaches Oksenøyveien before 09:00 | Oslofjord tunnel, E18 Asker → Oslo driving time, Budstikka traffic updates, next 3 hours |
 | **Day** | 09:00–16:00 | Today's temperature curve, 3 days, buses | Electricity price, today's use and cost, power now |
 | **Dinner** | 16:00–19:00 | Electricity tonight: when to run the dishwasher | The evening's weather, power now, waste collection |
 | **Evening** | 19:00–21:30 | Tomorrow: temperature curve, the bus to work (latest departures arriving at Oksenøyveien before 09:00), Oslofjord tunnel | Which car gets the charger tonight, waste collection |
