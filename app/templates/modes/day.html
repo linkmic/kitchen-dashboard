@@ -16,9 +16,8 @@
   <div class="col">
     <h2>{{ i.shield(28) }} Hjemme</h2>
     {{ P.rooms(home) }}
-    {{ P.cars(home) }}
     {{ P.extras(home) }}
   </div>
 </section>
 
-{{ P.news(n) }}
+{{ P.news(n, count=4) }}

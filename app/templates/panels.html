@@ -125,6 +125,17 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- home #}
+{% macro car_line(c) -%}
+{% set b = c.battery or 0 %}
+<div class="tline car {{ 'charging' if c.charging else 'plugged' if c.plugged else 'off' if c.plugged is sameas false else '' }}">
+  <span class="mini-batt"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span></span>
+  <span>{{ c.label }} <b>{{ c.battery if c.battery is not none else "–" }} %</b></span>
+  {% if c.charging %}<span class="cstate">{{ i.bolt(18) }}lader</span>
+  {% elif c.plugged %}<span class="cstate">tilkoblet</span>
+  {% elif c.plugged is sameas false %}<span class="cstate">frakoblet</span>{% endif %}
+</div>
+{%- endmacro %}
+
 {% macro lock_line(lock) -%}
 <div class="tline lock {{ lock.state }}">
   <span class="tdot"></span>

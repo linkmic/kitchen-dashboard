@@ -144,10 +144,7 @@ home_assistant:
       charge_kw: 7
       target: 80
     - label: EX30
-      battery: sensor.volvo_ex30_battery
-      range: sensor.volvo_ex30_distance_to_empty_battery
-      charging: sensor.volvo_ex30_charging_status
-      plugged: sensor.volvo_ex30_charging_connection_status
+      match: volvo_ex30        # the official Volvo integration names it "Volvo EX30"
       capacity_kwh: 64
       charge_kw: 7
       target: 80

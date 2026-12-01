@@ -173,14 +173,18 @@ def find_car_entities(states: dict, term: str) -> dict[str, str]:
         return [e for e in ids if e.startswith(prefix) and e.endswith(suffixes)
                 and not any(x in e for x in exclude)]
 
-    battery = first(ends("sensor.", "_battery_level")) or first(
+    battery = first(ends("sensor.", "_battery_level", "_battery_charge_level", "_state_of_charge")) or first(
         [e for e in ids if e.startswith("sensor.") and states[e].get("attributes", {}).get("device_class") == "battery"
          and not any(x in e for x in ("tpms", "phone", "key"))])
     return {k: v for k, v in {
         "battery": battery,
-        "range": first(ends("sensor.", "_battery_range")) or first(ends("sensor.", "_range", exclude=("est_", "ideal_"))),
-        "charging": first(ends("sensor.", "_charging", "_charging_state", "_charge_state")),
-        "plugged": first(ends("binary_sensor.", "_charge_cable", "_charger_connected", "_plugged_in")),
+        "range": first(ends("sensor.", "_battery_range", "_distance_to_empty_battery", "_electric_range"))
+                 or first(ends("sensor.", "_range", exclude=("est_", "ideal_"))),
+        "charging": first(ends("sensor.", "_charging", "_charging_state", "_charge_state", "_charging_status")),
+        # Tesla: a binary cable sensor; Volvo: a connection status sensor (connected_ac / disconnected)
+        "plugged": first(ends("binary_sensor.", "_charge_cable", "_charger_connected", "_plugged_in"))
+                   or first(ends("sensor.", "_charging_connection_status", "_charge_connection_status",
+                                 "_charger_connection_status")),
     }.items() if v}
 
 

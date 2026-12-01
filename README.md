@@ -32,7 +32,8 @@ with a row of short tips at the top when something needs your attention:
 Some things stay in the same place on every screen: the date, the weather (measured on the
 veranda), Stue's temperature and CO₂, and a status line under the date with the Oslofjord tunnel
 (green dot open, red closed, yellow convoy, planned closures in red) and the front door
-(green locked, red unlocked).
+(green locked, red unlocked), and a second line with each car's charge and whether it is
+charging, plugged in or disconnected.
 
 The frame wakes more often in the morning (every 5 minutes) than at night, and wakes just after
 each mode starts. The phone page at `:8080` follows the same schedule; tap the buttons at the

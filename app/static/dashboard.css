@@ -300,3 +300,18 @@ h2.sub { margin-top: 0; }
 .tline.lock.locking .tdot, .tline.lock.unlocking .tdot { background: var(--yellow); }
 .live .status { column-gap: 18px; }
 .erow.selling b { color: var(--green); }
+
+/* ---------- car status line (header, every screen) ---------- */
+.status + .status { margin-top: 4px; }
+.mini-batt { width: 34px; height: 16px; border: 2.5px solid var(--ink); border-radius: 3px; padding: 1px; position: relative; flex: none; }
+.mini-batt::after { content: ""; position: absolute; right: -6px; top: 3px; width: 3px; height: 6px; background: var(--ink); }
+.mini-batt span { display: block; height: 100%; }
+.mini-batt .ok { background: var(--green); } .mini-batt .mid { background: var(--yellow); } .mini-batt .low { background: var(--red); }
+.tline.car .cstate { display: inline-flex; align-items: center; gap: 2px; }
+.tline.car.charging .cstate { color: var(--green); font-weight: 700; }
+.live .mini-batt { width: 26px; height: 13px; border-width: 2px; }
+/* tighter frame spacing now that the header carries two status lines */
+.frame .sheet { gap: 18px; padding-top: 42px; }
+.frame .day { font-size: 96px; }
+.frame .head { padding-bottom: 14px; }
+.frame .meta { margin-top: 6px; }

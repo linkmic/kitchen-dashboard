@@ -32,6 +32,9 @@
         {{ P.tunnel_line(t) }}
         {% for lock in (home.locks if home else []) %}{{ P.lock_line(lock) }}{% endfor %}
       </div>
+      {% if home and home.cars %}
+      <div class="status">{% for c in home.cars %}{{ P.car_line(c) }}{% endfor %}</div>
+      {% endif %}
     </div>
     {% if w %}
     <div class="wnow">
