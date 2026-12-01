@@ -299,3 +299,4 @@ h2.sub { margin-top: 0; }
 .tline.lock.unlocked b, .tline.lock.open b, .tline.lock.jammed b { color: var(--red); }
 .tline.lock.locking .tdot, .tline.lock.unlocking .tdot { background: var(--yellow); }
 .live .status { column-gap: 18px; }
+.erow.selling b { color: var(--green); }

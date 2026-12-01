@@ -12,7 +12,7 @@ def home() -> dict:
                   {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
                   {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],
         "climate": [{"label": "Varmepumpe", "mode": "Varme", "target": 21, "current": 21.2}],
-        "solar_kw": 1.2, "solar_today": 3.4, "house_kw": 2.3,
+        "grid": {"import_kw": 2.3, "export_kw": 0.0, "import_today": 14.2, "export_today": 3.1},
         "alarm": {"state": "disarmed", "text": "Av", "armed": False, "triggered": False},
         "cars": [{"label": "Tesla", "battery": 52, "range": 241, "charging": False, "plugged": True,
                   "capacity_kwh": 75, "charge_kw": 7, "target": 80},

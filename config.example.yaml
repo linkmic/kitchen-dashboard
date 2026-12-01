@@ -121,9 +121,15 @@ home_assistant:
     # - {label: Soverom, device: <device id>}
   climate:
     - {label: Varmepumpe, entity: climate.sensibo_stue}
-  solar_power: sensor.solaredge_current_power            # W
-  solar_today: sensor.solaredge_energy_today             # Wh or kWh
-  house_power: sensor.power_hjem                         # Tibber Pulse, W
+  # Power to and from the grid, from Tibber Pulse. The sensors are found automatically in Home
+  # Assistant's Tibber integration (ids ending in _power, _power_production,
+  # _accumulated_consumption and _accumulated_production). To pick them yourself, uncomment:
+  energy:
+    integration: tibber
+    # import_power: sensor.hjem_power
+    # export_power: sensor.hjem_power_production
+    # import_today: sensor.hjem_accumulated_consumption
+    # export_today: sensor.hjem_accumulated_production
   # Door locks, shown in the header on every screen (green = locked, red = unlocked).
   locks:
     - {label: Hoveddøra, entity: lock.hoveddor}       # Yale Doorman via Verisure

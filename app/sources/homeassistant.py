@@ -80,6 +80,54 @@ def _device_ids() -> list[str]:
     return [s["device"] for s in specs if isinstance(s, dict) and s.get("device")]
 
 
+# Grid sensors from the Tibber integration (Tibber Pulse at the meter), found by their id endings.
+# Explicit entity ids in config (energy.import_power etc.) override what is found.
+ENERGY_SUFFIXES = {
+    "import_power": "_power",                      # W bought from the grid right now
+    "export_power": "_power_production",           # W sold to the grid right now (solar surplus)
+    "import_today": "_accumulated_consumption",    # kWh bought since midnight
+    "export_today": "_accumulated_production",     # kWh sold since midnight
+}
+_energy: dict[str, str] = {}
+_energy_at = 0.0
+
+
+def pick_energy(entities: list[str]) -> dict[str, str]:
+    found = {}
+    for key, suffix in ENERGY_SUFFIXES.items():
+        # Skip Tibber's statistics sensors (min/max/average power) that share the ending,
+        # then take the shortest id: sensor.hjem_power rather than sensor.hjem_max_power.
+        matches = [e for e in entities if e.startswith("sensor.") and e.endswith(suffix)
+                   and not any(x in e for x in ("_min_", "_max_", "_average_", "_reactive"))]
+        if matches:
+            found[key] = min(matches, key=lambda e: (len(e), e))
+    return found
+
+
+async def resolve_energy(client: httpx.AsyncClient) -> dict[str, str]:
+    global _energy_at, _energy
+    cfg = CONFIG.get("home_assistant", {}).get("energy") or {}
+    explicit = {k: cfg[k] for k in ENERGY_SUFFIXES if cfg.get(k)}
+    integration = cfg.get("integration", "tibber")
+    if len(explicit) == len(ENERGY_SUFFIXES) or not integration:
+        return explicit
+    if time.time() - _energy_at >= DEVICE_REFRESH:
+        base = CONFIG["home_assistant"]["url"].rstrip("/")
+        r = await client.post(f"{base}/api/template",
+                              headers={"Authorization": f"Bearer {SECRETS['ha_token']}"},
+                              json={"template": "{{ integration_entities('%s') | tojson }}" % integration})
+        r.raise_for_status()
+        try:
+            entities = json.loads(r.text)
+        except ValueError:
+            entities = []
+        _energy = pick_energy(entities)
+        _energy_at = time.time()
+        if not _energy:
+            log.warning("no %s power sensors found in Home Assistant", integration)
+    return {**_energy, **explicit}
+
+
 async def resolve_devices(client: httpx.AsyncClient) -> dict[str, list[str]]:
     global _devices_at
     ids = _device_ids()
@@ -102,8 +150,19 @@ async def resolve_devices(client: httpx.AsyncClient) -> dict[str, list[str]]:
     return _devices
 
 
-def shape(states: dict, devices: dict | None = None) -> dict:
+def _kw(states, entity):
+    w = _watts(states, entity)
+    return round(w / 1000, 1) if w is not None else None
+
+
+def _kwh1(states, entity):
+    k = _kwh(states, entity)
+    return round(k, 1) if k is not None else None
+
+
+def shape(states: dict, devices: dict | None = None, energy: dict | None = None) -> dict:
     devices = devices or {}
+    energy = energy or {}
     ha = CONFIG.get("home_assistant", {})
     outdoor = ha.get("outdoor") or {"temperature": ha.get("outdoor_temperature")}
     alarm_state = states.get(ha.get("alarm", ""), {}).get("state")
@@ -153,9 +212,12 @@ def shape(states: dict, devices: dict | None = None) -> dict:
                    "humidity": _reading(states, devices, r, "humidity", "humidity", 0)}
                   for r in ha.get("rooms", [])],
         "climate": climate,
-        "solar_kw": (lambda w: round(w / 1000, 1) if w is not None else None)(_watts(states, ha.get("solar_power"))),
-        "solar_today": (lambda k: round(k, 1) if k is not None else None)(_kwh(states, ha.get("solar_today"))),
-        "house_kw": (lambda w: round(w / 1000, 1) if w is not None else None)(_watts(states, ha.get("house_power"))),
+        "grid": {
+            "import_kw": _kw(states, energy.get("import_power")),
+            "export_kw": _kw(states, energy.get("export_power")),
+            "import_today": _kwh1(states, energy.get("import_today")),
+            "export_today": _kwh1(states, energy.get("export_today")),
+        },
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
                   "armed": bool(alarm_state and alarm_state.startswith("armed")),
                   "triggered": alarm_state == "triggered"},
@@ -180,4 +242,9 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
     except httpx.HTTPError as e:
         log.warning("could not look up Home Assistant devices: %s", e)
         devices = _devices
-    return shape(states, devices)
+    try:
+        energy = await resolve_energy(client)
+    except httpx.HTTPError as e:
+        log.warning("could not look up Tibber sensors: %s", e)
+        energy = _energy
+    return shape(states, devices, energy)

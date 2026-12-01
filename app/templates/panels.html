@@ -112,12 +112,14 @@
 
 {% macro energy(home) -%}
 {% if home %}
+{% set g = home.grid or {} %}
 <div class="energy">
-  <div class="erow">{{ i.weather("clear", 40) }}
-    <div><b>{{ home.solar_kw | nb }} kW</b> fra solcellene
-    <span class="sub">{{ home.solar_today | nb }} kWh i dag</span></div></div>
   <div class="erow"><svg class="icon" width="40" height="40" viewBox="0 0 24 24"><path d="M3 11l9-7l9 7v9H3z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="14" width="4" height="6" fill="var(--ink)"/></svg>
-    <div><b>{{ home.house_kw | nb }} kW</b> forbruk i huset nå</div></div>
+    <div><b>{{ g.import_kw | nb }} kW</b> fra nettet nå
+    <span class="sub">{{ g.import_today | nb }} kWh kjøpt i dag</span></div></div>
+  <div class="erow {{ 'selling' if g.export_kw and g.export_kw > 0 }}">{{ i.weather("clear", 40) }}
+    <div><b>{{ g.export_kw | nb }} kW</b> til nettet{% if g.export_kw and g.export_kw > 0 %} – overskudd fra solcellene{% endif %}
+    <span class="sub">{{ g.export_today | nb }} kWh solgt i dag</span></div></div>
 </div>
 {% endif %}
 {%- endmacro %}

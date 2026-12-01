@@ -4,7 +4,7 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 
 - **Weather** from MET Norway (Yr), with your own Netatmo outdoor reading
 - **Buses** from Slemmestad, Odalsveien and Prestenga (Entur, real time)
-- **Electricity**: Tibber price now and the next 24 hours, the cheapest window, solar production, house consumption
+- **Electricity**: Tibber price now and the next 24 hours, the cheapest window, and from Tibber Pulse: power bought from and sold to the grid, now and today
 - **Oslofjord tunnel**: open, closed or convoy (Statens vegvesen)
 - **Home**: front door lock (Yale Doorman via Verisure), room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
@@ -60,7 +60,7 @@ NUC (docker compose)
 reTerminal E1004 ─ wakes every 5–30 minutes depending on the mode, downloads /frame.bin if it changed, sleeps
 ```
 
-Home Assistant only holds the logins for Netatmo, SolarEdge, Tesla, Volvo, Verisure (door lock), Sensibo,
+Home Assistant only holds the logins for Netatmo, Tibber, Tesla, Volvo, Verisure (door lock), Sensibo,
 Bluesound and the TVs. No automations are needed.
 
 ## Install on the NUC
@@ -80,7 +80,7 @@ looks complete straight away; each source switches to real data as soon as its k
 **Home Assistant.** If Home Assistant already runs on the NUC, leave `home_assistant.url` as
 `http://host.docker.internal:8123`. If not, start the bundled one with
 `docker compose --profile hass up -d`, open `http://p28-hass.home:8123`, and add the integrations:
-Netatmo, SolarEdge, Tesla Fleet (or Teslemetry), Volvo, Verisure, Sensibo, Bluesound, Samsung
+Netatmo, Tibber, Tesla Fleet (or Teslemetry), Volvo, Verisure, Sensibo, Bluesound, Samsung
 SmartThings and Google Cast/Android TV. Then create a long-lived token (your profile → Security)
 for `HA_TOKEN`, and copy your entity ids into `config.yaml`.
 
@@ -95,6 +95,13 @@ for `HA_TOKEN`, and copy your entity ids into `config.yaml`.
 | Weather, buses, news | No key needed | — |
 
 The daily summary costs well under 1 kr a day. Without a key the frame shows plain headlines.
+
+## Solar
+
+SolarEdge's old API key no longer works, so solar comes from Tibber Pulse at the meter: it sees
+what is sold to the grid (the surplus), not the panels' total production or the house's total
+use. If the SolarEdge inverter has Modbus TCP enabled, Home Assistant's SolarEdge Modbus
+integration can read real production on the local network without any API key.
 
 ## The frame
 

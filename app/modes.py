@@ -175,8 +175,9 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
     elif mode in ("day", "weekend"):
         if p and p.get("level") in ("CHEAP", "VERY_CHEAP"):
             out.append(_tip("Billig strøm nå – fint for vaskemaskin og oppvask"))
-        if home and (home.get("solar_kw") or 0) >= 2:
-            out.append(_tip(f"Solcellene gir {home['solar_kw']} kW – bruk strømmen nå"))
+        export = ((home or {}).get("grid") or {}).get("export_kw") or 0
+        if export >= 1:
+            out.append(_tip(f"Solcellene gir {export:.1f} kW overskudd – fint for vaskemaskin og oppvask".replace(".", ",")))
         if mode == "weekend" and w and w.get("days"):
             d = w["days"][0]
             if d["precip"] < 0.2 and d["max"] >= 15:
