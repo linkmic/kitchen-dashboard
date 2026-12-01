@@ -290,3 +290,12 @@ h2.sub { margin-top: 0; }
 .tline.planned .tnote { color: var(--red); font-weight: 600; }
 .live .tline { font-size: 16px; }
 .live .tdot { width: 12px; height: 12px; border-width: 2px; }
+
+/* ---------- status row: tunnel and door locks (header, every screen) ---------- */
+.status { display: flex; flex-wrap: wrap; column-gap: 32px; margin-top: 8px; }
+.status .tline { margin-top: 0; }
+.tline.lock.locked .tdot { background: var(--green); border-color: var(--green); }
+.tline.lock.unlocked .tdot, .tline.lock.open .tdot, .tline.lock.jammed .tdot { background: var(--red); border-color: var(--red); }
+.tline.lock.unlocked b, .tline.lock.open b, .tline.lock.jammed b { color: var(--red); }
+.tline.lock.locking .tdot, .tline.lock.unlocking .tdot { background: var(--yellow); }
+.live .status { column-gap: 18px; }

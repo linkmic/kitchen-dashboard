@@ -21,6 +21,8 @@ _devices_at = 0.0
 
 ALARM_TEXT = {"disarmed": "Av", "armed_home": "Skallsikring", "armed_away": "På (borte)",
               "armed_night": "Natt", "arming": "Slår på…", "pending": "Venter", "triggered": "UTLØST"}
+LOCK_TEXT = {"locked": "låst", "unlocked": "ulåst", "open": "åpen", "locking": "låser…",
+             "unlocking": "låser opp…", "jammed": "kilt seg", "opening": "åpner…"}
 CLIMATE_TEXT = {"heat": "Varme", "cool": "Kjøling", "auto": "Auto", "dry": "Tørk", "fan_only": "Vifte", "off": "Av"}
 
 
@@ -159,6 +161,10 @@ def shape(states: dict, devices: dict | None = None) -> dict:
                   "triggered": alarm_state == "triggered"},
         "cars": cars,
         "media": media,
+        "locks": [{"label": lk["label"],
+                   "state": states.get(lk["entity"], {}).get("state", "unavailable"),
+                   "text": LOCK_TEXT.get(states.get(lk["entity"], {}).get("state"), "–")}
+                  for lk in ha.get("locks", [])],
     }
 
 

@@ -123,6 +123,13 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- home #}
+{% macro lock_line(lock) -%}
+<div class="tline lock {{ lock.state }}">
+  <span class="tdot"></span>
+  <span>{{ lock.label }} <b>{{ lock.text }}</b></span>
+</div>
+{%- endmacro %}
+
 {% macro tunnel_line(t) -%}
 {# Small, fixed status line in the header, the same place on every screen. #}
 <div class="tline {{ t.status if t else 'unknown' }}">

@@ -124,7 +124,9 @@ home_assistant:
   solar_power: sensor.solaredge_current_power            # W
   solar_today: sensor.solaredge_energy_today             # Wh or kWh
   house_power: sensor.power_hjem                         # Tibber Pulse, W
-  alarm: alarm_control_panel.verisure_alarm
+  # Door locks, shown in the header on every screen (green = locked, red = unlocked).
+  locks:
+    - {label: Hoveddøra, entity: lock.hoveddor}       # Yale Doorman via Verisure
   cars:
     # capacity_kwh, charge_kw (your home charger's rate) and target (%) are used for the
     # bedtime charging plan. plugged: an entity that is on/connected when the cable is in.

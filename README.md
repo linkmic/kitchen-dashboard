@@ -6,7 +6,7 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 - **Buses** from Slemmestad, Odalsveien and Prestenga (Entur, real time)
 - **Electricity**: Tibber price now and the next 24 hours, the cheapest window, solar production, house consumption
 - **Oslofjord tunnel**: open, closed or convoy (Statens vegvesen)
-- **Home**: Verisure alarm, room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
+- **Home**: front door lock (Yale Doorman via Verisure), room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
 
 ## It follows your day
@@ -20,7 +20,7 @@ with a row of short tips at the top when something needs your attention:
 | **Day** | 09:00–16:00 | The full overview: forecast, buses, prices and solar, home |
 | **Dinner** | 16:00–19:00 | Electricity tonight: is it expensive now, when to run the dishwasher and washing machine |
 | **Evening** | 19:00–21:30 | Tomorrow: weather through the day, the first buses, which cars need charging |
-| **Bedtime** | 21:30– | Which car gets the charger tonight and when Tibber will likely charge it, "swap cars" warnings, alarm, tomorrow morning |
+| **Bedtime** | 21:30– | Which car gets the charger tonight and when Tibber will likely charge it, "swap cars" warnings, an unlocked front door, tomorrow morning |
 | **Weekend** | Sat–Sun 07:00–16:00 | The overview, relaxed. Dinner, evening and bedtime work as on weekdays |
 
 | Morning | Bedtime |
@@ -30,8 +30,9 @@ with a row of short tips at the top when something needs your attention:
 | ![evening](docs/frame-evening.png) | ![day](docs/frame-day.png) |
 
 Some things stay in the same place on every screen: the date, the weather (measured on the
-veranda), Stue's temperature and CO₂, and a small Oslofjord tunnel status line under the date
-(green dot open, red closed, yellow convoy, with any planned closure in red).
+veranda), Stue's temperature and CO₂, and a status line under the date with the Oslofjord tunnel
+(green dot open, red closed, yellow convoy, planned closures in red) and the front door
+(green locked, red unlocked).
 
 The frame wakes more often in the morning (every 5 minutes) than at night, and wakes just after
 each mode starts. The phone page at `:8080` follows the same schedule; tap the buttons at the
@@ -59,7 +60,7 @@ NUC (docker compose)
 reTerminal E1004 ─ wakes every 5–30 minutes depending on the mode, downloads /frame.bin if it changed, sleeps
 ```
 
-Home Assistant only holds the logins for Netatmo, SolarEdge, Tesla, Volvo, Verisure, Sensibo,
+Home Assistant only holds the logins for Netatmo, SolarEdge, Tesla, Volvo, Verisure (door lock), Sensibo,
 Bluesound and the TVs. No automations are needed.
 
 ## Install on the NUC

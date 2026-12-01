@@ -209,9 +209,15 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
             elif plan.get("role") == "wait" and plan.get("battery") is not None and plan["battery"] < 25:
                 out.append(_tip(f"{plan['label']} har {plan['battery']} % – lad den neste natt"))
 
+    # Door locks: jammed is always worth knowing; unlocked matters when the house may be empty
+    # (weekday daytime) and in the evening and at night.
+    for lock in (home or {}).get("locks", []):
+        if lock["state"] == "jammed":
+            out.append(_tip(f"{lock['label']}: låsen har kilt seg", "alert"))
+        elif lock["state"] in ("unlocked", "open") and mode in ("day", "evening", "bedtime"):
+            out.append(_tip(f"{lock['label']} er ikke låst", "alert" if mode == "bedtime" else "warn"))
+
     if mode == "bedtime" and home:
-        if not home.get("alarm", {}).get("armed"):
-            out.append(_tip("Alarmen er ikke slått på", "warn"))
         for room in home.get("rooms", []):
             if room.get("co2") and room["co2"] > 1000 and room["label"].lower().startswith("sov"):
                 out.append(_tip(f"Luft på {room['label'].lower()} (CO₂ {int(room['co2'])} ppm)", "warn"))
