@@ -86,7 +86,7 @@ async def fetch(client: httpx.AsyncClient) -> dict:
                 "text": describe(symbol),
                 "precip_next_hour": item["precip"],
             }
-        if "next_1_hours" in entry["data"] and len(hours) < 12:
+        if "next_1_hours" in entry["data"] and len(hours) < 24:
             hours.append(item)
 
     # Daily: min/max over the day, symbol from the 12:00 entry, precipitation summed per hour.
@@ -135,7 +135,7 @@ async def fetch(client: httpx.AsyncClient) -> dict:
     tomorrow_hours = []
     for entry in series:
         t, inst, nxt = parse(entry)
-        if t.date() == tomorrow and t.hour in range(6, 23, 2) and "next_1_hours" in entry["data"]:
+        if t.date() == tomorrow and 5 <= t.hour <= 23 and "next_1_hours" in entry["data"]:
             symbol = nxt.get("summary", {}).get("symbol_code", "cloudy")
             tomorrow_hours.append({"time": t.strftime("%H"), "temp": round(inst["air_temperature"]),
                                    "precip": nxt.get("details", {}).get("precipitation_amount", 0.0),

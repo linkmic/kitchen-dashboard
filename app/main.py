@@ -12,9 +12,9 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import modes, render
+from . import charts, modes, render
 from .config import CONFIG, DEMO, TZ
-from .sources import buses, demo, homeassistant, news, tibber, traffic, tunnel, weather
+from .sources import buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("dashboard")
@@ -22,6 +22,7 @@ log = logging.getLogger("dashboard")
 PORT = int(os.environ.get("PORT", "8080"))
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
+templates.env.globals["temp_curve"] = charts.temp_curve
 templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".", ",") if v is not None else "–"
 
 # name -> (fetch function, seconds between polls)
@@ -33,6 +34,8 @@ SOURCES = {
     "tunnel": (tunnel.fetch, 300),
     "news": (news.fetch, 900),
     "traffic": (traffic.fetch, 180),
+    "travel": (traveltime.fetch, 180),
+    "waste": (waste.fetch, 1800),
 }
 STATE: dict[str, dict] = {name: {"data": None, "updated": None, "error": None, "demo": False} for name in SOURCES}
 first_pass = asyncio.Event()
@@ -61,7 +64,8 @@ def with_demo(now: datetime) -> dict:
     """Current state, with sample data filling in sources that have no credentials (DEMO=1)."""
     view = {n: dict(s) for n, s in STATE.items()}
     if DEMO:
-        fillers = {"home": demo.home, "prices": lambda: demo.prices(now), "tunnel": demo.tunnel}
+        fillers = {"home": demo.home, "prices": lambda: demo.prices(now), "tunnel": demo.tunnel,
+                   "travel": demo.travel, "waste": lambda: demo.waste(now)}
         for name, make in fillers.items():
             if view[name]["data"] is None:
                 view[name].update(data=make(), demo=True)
@@ -186,6 +190,14 @@ async def debug_cars():
     """Which Home Assistant sensors were picked for each car, and all sensors that matched its name."""
     from .sources.homeassistant import CAR_DEBUG
     return JSONResponse(CAR_DEBUG or {"note": "no car data yet (is HA_TOKEN set, and does each car have match:?)"})
+
+
+@app.get("/api/debug/routes")
+async def debug_routes():
+    """All Vegvesen travel time routes, to pick the one for travel_time.routes in config.yaml."""
+    async with httpx.AsyncClient(timeout=60) as client:
+        names = await traveltime.route_names(client)
+    return JSONResponse(dict(sorted(names.items(), key=lambda kv: kv[1])))
 
 
 @app.get("/healthz")

@@ -1,23 +1,18 @@
-{# Daytime and weekend: the full overview. #}
+{# Daytime and weekends: today's weather and electricity. #}
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
-{% if w %}{{ P.forecast_strip(w.hours, w.days) }}{% endif %}
-
-<section class="body cols3">
+<section class="body">
   <div class="col">
-    <h2>{{ i.bus(28) }} Buss</h2>
-    {{ P.bus_rows(s.buses, n=3) }}
+    <h2>Været i dag</h2>
+    {% if w %}{{ P.curve(w.hours, 700, 320) }}{{ P.days(w.days) }}{% endif %}
+    {% if mode == "day" %}
+    <div class="end"><h3>Buss</h3>{{ P.bus_rows((s.buses or [])[:2], n=3) }}</div>
+    {% endif %}
   </div>
   <div class="col">
-    <h2>{{ i.bolt(28) }} Strøm og sol</h2>
-    {% if p %}{{ P.price_now(p) }}{{ P.price_chart(p) }}{{ P.price_notes(p) }}{% endif %}
-    {{ P.energy(home) }}
-  </div>
-  <div class="col">
-    <h2>{{ i.shield(28) }} Hjemme</h2>
-    {{ P.rooms(home) }}
-    {{ P.extras(home) }}
+    <h2>{{ i.bolt(26) }} Strøm</h2>
+    {% if p %}{{ P.price_now(p) }}{{ P.price_chart(p, width=700, height=190) }}{{ P.price_notes(p, home) }}{% endif %}
+    <div class="end">{{ P.energy(home) }}</div>
   </div>
 </section>
-
-{{ P.news(n, count=4) }}
+{{ P.news(n) }}

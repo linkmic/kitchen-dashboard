@@ -14,14 +14,19 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 The frame changes what it shows through the day (times are set in `schedule:` in `config.yaml`),
 with a row of short tips at the top when something needs your attention:
 
-| Mode | When (weekdays) | Focus |
-|---|---|---|
-| **Morning** | 05:30–09:00 | Buses with "leave by" times, Budstikka's live traffic updates, the next hours' weather. Tips: umbrella, frost, late or cancelled buses, low car battery |
-| **Day** | 09:00–16:00 | The full overview: forecast, buses, prices and solar, home |
-| **Dinner** | 16:00–19:00 | Electricity tonight: is it expensive now, when to run the dishwasher and washing machine |
-| **Evening** | 19:00–21:30 | Tomorrow: weather through the day, the first buses, which cars need charging |
-| **Bedtime** | 21:30– | Which car gets the charger tonight and when Tibber will likely charge it, "swap cars" warnings, an unlocked front door, tomorrow morning |
-| **Weekend** | Sat–Sun 07:00–16:00 | The overview, relaxed. Dinner, evening and bedtime work as on weekdays |
+| Mode | When (weekdays) | Left column | Right column |
+|---|---|---|---|
+| **Morning** | 05:30–09:00 | Buses, next 2 departures with "leave by" times | E18 Asker → Oslo driving time, Budstikka traffic updates, next 3 hours |
+| **Day** | 09:00–16:00 | Today's temperature curve, 3 days, buses | Electricity price, today's use and cost, power now |
+| **Dinner** | 16:00–19:00 | Electricity tonight: when to run the dishwasher | The evening's weather, power now, waste collection |
+| **Evening** | 19:00–21:30 | Tomorrow: temperature curve, first buses | Which car gets the charger tonight, waste collection |
+| **Bedtime** | 21:30– | Charging plan and the night's prices | Tomorrow morning: weather, first buses, waste collection |
+| **Weekend** | Sat–Sun 07:00–16:00 | Today's weather | Electricity |
+
+Every screen has the same frame: date and weather at the top, then a status bar with the
+Oslofjord tunnel, the front door and both cars, then at most two tips (only for things that need
+attention: unplugged car, bins out tonight, rain, frost, unlocked door, tunnel closed), two equal
+columns, and local news at the bottom on the day, dinner and weekend screens.
 
 | Morning | Bedtime |
 |---|---|
@@ -91,7 +96,8 @@ for `HA_TOKEN`, and copy your entity ids into `config.yaml`.
 |---|---|---|
 | Home Assistant | HA profile → Security → Long-lived access tokens | `HA_TOKEN` |
 | Tibber | Nothing extra if Home Assistant has the Tibber integration (the default). Otherwise developer.tibber.com → Access token, and `prices.source: tibber` | `TIBBER_TOKEN` |
-| Oslofjord tunnel | Free DATEX II account from Statens vegvesen | `VEGVESEN_USER`, `VEGVESEN_PASSWORD` |
+| Oslofjord tunnel and E18 driving time | Free DATEX II account from Statens vegvesen | `VEGVESEN_USER`, `VEGVESEN_PASSWORD` |
+| Waste collection | Your street address (stays on the NUC, never in git) | `WASTE_ADDRESS` |
 | News summary (optional) | platform.claude.com → API keys | `ANTHROPIC_API_KEY` |
 | Weather, buses, news | No key needed | — |
 

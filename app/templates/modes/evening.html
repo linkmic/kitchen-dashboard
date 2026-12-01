@@ -1,21 +1,16 @@
 {# Evenings: getting ready for tomorrow. #}
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
-{% if w and w.tomorrow %}{{ P.forecast_strip(w.tomorrow, w.days, title="I morgen, " ~ tomorrow_name) }}{% endif %}
-
-<section class="body cols3">
+<section class="body">
   <div class="col">
-    <h2>{{ i.bus(28) }} Første busser i morgen</h2>
-    {{ P.bus_rows(s.buses, which="morning", n=3, leave=True) }}
+    <h2>I morgen, {{ tomorrow_name }}</h2>
+    {% if w and w.tomorrow %}{{ P.curve(w.tomorrow, 700, 230) }}{% endif %}
+    <h3>Første busser</h3>
+    {{ P.bus_rows(s.buses, which="morning", n=2, leave=True) }}
   </div>
   <div class="col">
-    <h2>{{ i.bolt(28) }} Bilene</h2>
+    <h2>{{ i.bolt(26) }} Bilene i natt</h2>
     {{ P.charge_plans(plans) }}
-  </div>
-  <div class="col">
-    <h2>{{ i.shield(28) }} Hjemme</h2>
-    {{ P.rooms(home) }}
-    {{ P.extras(home) }}
+    <div class="end">{{ P.waste(s.waste) }}</div>
   </div>
 </section>
-

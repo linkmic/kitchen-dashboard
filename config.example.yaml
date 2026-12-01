@@ -96,6 +96,17 @@ traffic:
   items: 3                 # how many of the latest posts to show
   max_age_hours: 12        # older posts are left out
 
+# Waste collection days from Min Renovasjon. Your street address goes in .env as WASTE_ADDRESS
+# (kept out of git); it is looked up in Kartverket's address register.
+waste:
+  kommunenummer: 3203      # Asker
+
+# Driving times from Statens vegvesen (same login as the tunnel). Routes are picked by words in
+# their names; open http://<nuc>:8080/api/debug/routes to see all route names and ids.
+travel_time:
+  routes:
+    - {label: "E18 Asker → Oslo", match: ["E18", "Asker", "Oslo"]}
+
 # Electricity prices. "homeassistant" asks Home Assistant's Tibber integration (needs HA_TOKEN),
 # so only Home Assistant talks to Tibber. "tibber" calls Tibber directly with TIBBER_TOKEN.
 # Either way prices are kept on disk and fetched only a few times a day.
@@ -140,6 +151,8 @@ home_assistant:
     # found by their usual endings. Any of them can still be given explicitly.
     - label: Tesla
       match: starbug           # the Tesla is called Starbug in Home Assistant
+      battery: sensor.starbug_state_of_charge
+      charging: binary_sensor.starbug_charging
       capacity_kwh: 75
       charge_kw: 7
       target: 80
@@ -149,7 +162,7 @@ home_assistant:
       charging: sensor.volvo_ex30_charging_status     # charging / done / scheduled / idle …
       capacity_kwh: 64
       charge_kw: 7
-      target: 80
+      target: 90               # the EX30 is charged to 90 %
   media:
     - {label: Bluesound, entity: media_player.bluesound}
     - {label: Samsung TV, entity: media_player.samsung_tv}

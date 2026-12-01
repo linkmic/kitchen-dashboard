@@ -12,7 +12,7 @@ def home() -> dict:
                   {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
                   {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],
         "climate": [{"label": "Varmepumpe", "mode": "Varme", "target": 21, "current": 21.2}],
-        "grid": {"import_kw": 2.3, "export_kw": 0.0, "import_today": 14.2, "export_today": 3.1},
+        "grid": {"import_kw": 2.3, "export_kw": 0.0, "import_today": 14.2, "export_today": 3.1, "cost_today": 38},
         "alarm": {"state": "disarmed", "text": "Av", "armed": False, "triggered": False},
         "cars": [{"label": "Tesla", "battery": 52, "range": 241, "charging": False, "plugged": True,
                   "capacity_kwh": 75, "charge_kw": 7, "target": 80},
@@ -38,3 +38,16 @@ def prices(now: datetime) -> dict:
 
 def tunnel() -> dict:
     return {"name": "Oslofjordtunnelen", "status": "planned", "title": "ÅPEN", "detail": "Stengt 22:00–05:30"}
+
+
+def travel() -> list[dict]:
+    return [{"label": "E18 Asker → Oslo", "minutes": 31, "normal": 22, "delay": 9, "name": "E18 Asker - Oslo"}]
+
+
+def waste(now: datetime) -> dict:
+    from . import waste as w
+    d = now.date()
+    cal = [{"FraksjonId": 1, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
+           {"FraksjonId": 3, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
+           {"FraksjonId": 2, "Tommedatoer": [(d + timedelta(days=15)).isoformat() + "T00:00:00"]}]
+    return {"next": w.shape(cal, {1: "Restavfall", 2: "Papir", 3: "Mat"}, d)}

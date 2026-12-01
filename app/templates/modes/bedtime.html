@@ -1,24 +1,22 @@
-{# Bedtime: charge the cars at the cheapest hours, lock up, and a glance at tomorrow morning. #}
+{# Bedtime: which car gets the charger, and a glance at tomorrow morning. #}
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
-<section class="body cols2 bed">
+<section class="body">
   <div class="col">
-    <h2>{{ i.bolt(28) }} Laderen i natt – klar {{ ready_by }}</h2>
+    <h2>{{ i.bolt(26) }} Laderen i natt – klar {{ ready_by }}</h2>
     {{ P.charge_plans(plans, big=True) }}
     {% if p and night_hours %}
       <div class="nightchart">
-        {{ P.price_chart(p, hours=night_hours, width=860, height=190, highlight=plan_starts) }}
-        <div class="legend"><span class="key pick"></span>billigste timer for laderen <span class="key cheap"></span>billig <span class="key expensive"></span>dyr</div>
+      {{ P.price_chart(p, hours=night_hours, width=700, height=280, highlight=plan_starts) }}
+      <div class="legend"><i class="key pick"></i>billigste timer for laderen <i class="key cheap"></i>billig <i class="key expensive"></i>dyr</div>
       </div>
     {% endif %}
   </div>
   <div class="col">
-    <h2>{{ i.shield(28) }} Natta</h2>
-    {% if w and w.tomorrow %}
-    <h3>I morgen tidlig</h3>
-    {{ P.weather_list(w.tomorrow, 2) }}
-    {% endif %}
+    <h2>I morgen tidlig</h2>
+    {% if w and w.tomorrow %}{{ P.hour_cells(w.tomorrow | selectattr("time", "in", ["06", "07", "08"]) | list) }}{% endif %}
     <h3>Første buss</h3>
     {{ P.bus_rows((s.buses or [])[:2], which="morning", n=2) }}
+    {{ P.waste(s.waste) }}
   </div>
 </section>

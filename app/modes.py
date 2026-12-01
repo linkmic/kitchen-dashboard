@@ -187,10 +187,6 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
         if p:
             if p.get("level") in ("EXPENSIVE", "VERY_EXPENSIVE"):
                 out.append(_tip(f"Dyr strøm nå. Vent med vask og oppvask til {p['cheapest']['window']}", "warn"))
-            elif p.get("level") in ("CHEAP", "VERY_CHEAP"):
-                out.append(_tip("Billig strøm nå – start oppvask og vask"))
-            else:
-                out.append(_tip(f"Billigste strøm framover: {p['cheapest']['window']}"))
 
     if mode in ("evening", "bedtime"):
         if w and w.get("tomorrow"):
@@ -218,10 +214,18 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
         elif lock["state"] in ("unlocked", "open") and mode in ("day", "evening", "bedtime"):
             out.append(_tip(f"{lock['label']} er ikke låst", "alert" if mode == "bedtime" else "warn"))
 
+    # Waste collection: put the bins out the evening before; a reminder on the morning itself.
+    nxt = ((s.get("waste") or {}).get("next") or [None])[0]
+    if nxt and nxt["days"] == 1 and mode in ("dinner", "evening", "bedtime"):
+        out.append(_tip(f"Sett ut {', '.join(nxt['types']).lower()} – tømming i morgen", "warn"))
+    elif nxt and nxt["days"] == 0 and mode == "morning":
+        out.append(_tip(f"Tømming i dag: {', '.join(nxt['types']).lower()}", "warn"))
+
     if mode == "bedtime" and home:
         for room in home.get("rooms", []):
             if room.get("co2") and room["co2"] > 1000 and room["label"].lower().startswith("sov"):
                 out.append(_tip(f"Luft på {room['label'].lower()} (CO₂ {int(room['co2'])} ppm)", "warn"))
 
-    order = {"alert": 0, "warn": 1, "info": 2}
-    return sorted(out, key=lambda x: order[x["level"]])[:4]
+    # Tips are for exceptions only: the panels already show the normal picture.
+    order = {"alert": 0, "warn": 1}
+    return sorted((t for t in out if t["level"] in order), key=lambda x: order[x["level"]])[:2]

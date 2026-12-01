@@ -87,6 +87,7 @@ ENERGY_SUFFIXES = {
     "export_power": "_power_production",           # W sold to the grid right now (solar surplus)
     "import_today": "_accumulated_consumption",    # kWh bought since midnight
     "export_today": "_accumulated_production",     # kWh sold since midnight
+    "cost_today": "_accumulated_cost",             # kr spent since midnight
 }
 _energy: dict[str, str] = {}
 _energy_at = 0.0
@@ -256,7 +257,9 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "plugged": True if is_charging else (
                 (plugged_state in ("on", "true", "connected", "plugged", "plugged_in") or plugged_state.startswith("connected"))
                 if plugged_state and plugged_state != "unavailable"
-                # no cable sensor: tell from the charging state ("disconnected" = not plugged in)
+                # no cable sensor: tell from the charging state ("disconnected" = not plugged in);
+                # a binary charging sensor that is off says nothing about the cable
+                else None if str(car.get("charging", "")).startswith("binary_sensor.")
                 else (charging in PLUGGED_CHARGING_STATES) if charging and charging != "unavailable"
                 else None),
             "capacity_kwh": car.get("capacity_kwh", 60),
@@ -294,6 +297,7 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "export_kw": _kw(states, energy.get("export_power")),
             "import_today": _kwh1(states, energy.get("import_today")),
             "export_today": _kwh1(states, energy.get("export_today")),
+            "cost_today": _num(states, energy.get("cost_today"), 0),
         },
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
                   "armed": bool(alarm_state and alarm_state.startswith("armed")),

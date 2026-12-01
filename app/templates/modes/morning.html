@@ -1,15 +1,15 @@
-{# Weekday mornings: getting out of the door. Buses take the most space, with leave-by times;
-   Budstikka's traffic updates and the next hours' weather sit beside them. #}
+{# Weekday mornings: out of the door. Left: buses with leave-by times. Right: the roads. #}
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
-<section class="body cols2">
+<section class="body">
   <div class="col">
-    <h2>{{ i.bus(28) }} Buss – gå senest</h2>
-    {{ P.bus_rows(s.buses, n=3, leave=True, big=True) }}
+    <h2>{{ i.bus(26) }} Buss – gå senest</h2>
+    {{ P.bus_rows(s.buses, n=2, leave=True, big=True) }}
   </div>
   <div class="col">
-    {{ P.traffic(s.traffic, side=True) }}
-    <h2 class="sub">Neste timer</h2>
-    {% if w %}{{ P.weather_list(w.hours, 4) }}{% endif %}
+    <h2>Veien</h2>
+    {{ P.travel(s.travel) }}
+    {{ P.traffic(s.traffic) }}
+    {% if w %}<div class="end">{{ P.hour_cells(w.hours[1:4]) }}</div>{% endif %}
   </div>
 </section>
