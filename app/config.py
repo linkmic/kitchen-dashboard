@@ -35,3 +35,12 @@ DEMO = os.environ.get("DEMO", "1") == "1"
 # MET Norway asks for an identifying User-Agent with contact details; set USER_AGENT in .env.
 USER_AGENT = os.environ.get("USER_AGENT", "kitchen-dashboard/0.1")
 ENTUR_CLIENT = os.environ.get("ENTUR_CLIENT_NAME", "private-kitchendashboard")
+
+
+# The e-ink frame: size, colours and which layout it gets.
+PANELS = {
+    "e1001": {"width": 800, "height": 480, "mono": True, "layout": "compact"},
+    "e1004": {"width": 1600, "height": 1200, "mono": False, "layout": "rich"},
+}
+# The panel type decides the size (old width/height settings are ignored).
+PANEL = PANELS.get(CONFIG.get("frame", {}).get("panel", "e1001"), PANELS["e1001"])

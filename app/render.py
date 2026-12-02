@@ -7,7 +7,7 @@ import os
 import numpy as np
 from PIL import Image
 
-from .config import CONFIG, DATA_DIR
+from .config import CONFIG, DATA_DIR, PANEL
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +29,19 @@ def _palette_image(colours) -> Image.Image:
 
 
 FRAME_BIN = DATA_DIR / "frame.bin"
+
+
+def to_mono(img: Image.Image) -> tuple[Image.Image, Image.Image, bytes]:
+    """Black and white for the E1001: a plain threshold (no dithering) keeps text crisp.
+
+    Returns the panel image, a preview, and the buffer for the frame firmware: 1 bit per pixel,
+    800 pixels = 100 bytes per row, rows top to bottom, leftmost pixel in the highest bit,
+    1 = black."""
+    grey = img.convert("L")
+    bw = grey.point(lambda v: 255 if v >= 150 else 0, mode="1")
+    inverted = Image.eval(bw.convert("L"), lambda v: 255 - v).convert("1")   # PIL packs 1 = white
+    look = bw.convert("RGB").point(lambda v: 228 if v else 30)               # paper-ish preview
+    return bw.convert("RGB"), look, inverted.tobytes()
 
 
 def quantize(img: Image.Image) -> tuple[Image.Image, Image.Image, bytes]:
@@ -63,7 +76,7 @@ class Renderer:
 
     async def render_once(self) -> bool:
         await self._ensure()
-        w, h = CONFIG["frame"]["width"], CONFIG["frame"]["height"]
+        w, h = PANEL["width"], PANEL["height"]
         page = await self._browser.new_page(viewport={"width": w, "height": h}, device_scale_factor=1)
         try:
             await page.goto(self.url, wait_until="networkidle")
@@ -72,7 +85,7 @@ class Renderer:
             await page.screenshot(path=str(raw))
         finally:
             await page.close()
-        img, look, packed = quantize(Image.open(raw))
+        img, look, packed = (to_mono if PANEL["mono"] else quantize)(Image.open(raw))
         img.save(FRAME_PNG, optimize=True)
         look.save(PREVIEW_PNG, optimize=True)
         FRAME_BIN.write_bytes(packed)

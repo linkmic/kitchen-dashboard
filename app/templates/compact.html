@@ -1,0 +1,116 @@
+{# The compact screen for the reTerminal E1001: 800x480, black and white.
+   Only what matters at a glance; tunnel and E18 appear in the alert line when there is news. #}
+{% import "icons.html" as i %}
+{% import "panels.html" as P %}
+{% set w = s.weather %}{% set home = s.home %}{% set p = s.prices %}
+{% set g = (home.grid if home else {}) or {} %}{% set sol = (home.solar if home else {}) or {} %}
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=800">
+<title>Kjøkkenet – kompakt</title>
+<link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
+</head>
+<body class="frame compact">
+<main class="c-sheet">
+
+  <header class="c-head">
+    <div class="c-date">{{ short_date | capitalize }}</div>
+    {% if w %}
+    {% set measured = home and home.outdoor is not none %}
+    <div class="c-weather">
+      {{ i.weather(w.now.icon, 44) }}
+      <b class="c-temp">{{ (home.outdoor | round | int) if measured else w.now.temp }}°</b>
+      <span class="c-wtext">{{ w.now.text }} · {{ w.now.wind }} m/s
+        {% if home and home.rooms and home.rooms[0].temp is not none %}<br>{{ home.rooms[0].label }} {{ home.rooms[0].temp | nb }}°{% if home.rooms[0].co2 %} · CO₂ {{ home.rooms[0].co2 | int }}{% endif %}{% endif %}</span>
+    </div>
+    {% endif %}
+  </header>
+
+  <section class="c-status">
+    {% for lock in (home.locks if home else []) %}
+    <div class="c-cell-s {{ 'bad' if lock.state in ['unlocked', 'open', 'jammed'] }}">{{ lock.label }} <b>{{ lock.text }}</b></div>
+    {% endfor %}
+    {% for c in (home.cars if home else []) %}
+    {% set b = c.battery or 0 %}
+    <div class="c-cell-s">
+      <span class="c-batt"><span style="width: {{ b }}%"></span></span>
+      {{ c.label }} <b>{{ c.battery if c.battery is not none else "–" }} %</b>
+      {% if c.charging %}<span class="c-note">{{ i.bolt(14) }}lader</span>{% elif c.plugged %}<span class="c-note">tilkoblet</span>{% elif c.plugged is sameas false %}<span class="c-note">frakoblet</span>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+
+  {% if alerts %}
+  <section class="c-alert">{% for a in alerts[:2] %}<div>{{ a.text }}</div>{% endfor %}</section>
+  {% endif %}
+
+  <section class="c-grid">
+    <div class="c-box">
+      <h4>Buss – gå senest</h4>
+      <table class="c-bus">
+        {% for d in next_buses %}
+        <tr class="{{ 'first' if loop.first }} {{ 'cancel' if d.cancelled }}">
+          <td class="t">{% if not d.realtime %}<small>ca.</small>{% endif %}{{ d.time }}{% if d.late >= 2 and not d.cancelled %}<sup>+{{ d.late }}</sup>{% endif %}</td>
+          <td><span class="c-line">{{ d.line }}</span></td>
+          <td class="stop">{{ d.stop }}</td>
+          <td class="leave">gå {{ d.leave }}</td>
+        </tr>
+        {% else %}<tr><td class="none">Ingen avganger</td></tr>{% endfor %}
+      </table>
+    </div>
+
+    <div class="c-box">
+      <h4>Strøm</h4>
+      {% if p %}
+      <div class="c-price"><b>{{ p.now | nb(2) }}</b> kr/kWh nå <span class="c-chip">{{ p.level_text }}</span>
+        <span class="c-win">billigst {{ p.cheapest.window }}</span></div>
+      {{ P.price_chart(p, width=370, height=47, label_room=15) }}
+      {% endif %}
+      {% set parts = [] %}
+      {% if (sol.kw or 0) >= 0.05 %}{% set _ = parts.append("sol <b>" ~ (sol.kw | nb) ~ " kW</b>") %}{% endif %}
+      {% if (g.import_kw or 0) >= 0.05 or ((sol.kw or 0) < 0.05 and (g.export_kw or 0) < 0.05) %}{% set _ = parts.append("<b>" ~ (g.import_kw | nb) ~ " kW</b> fra nett") %}{% endif %}
+      {% if (g.export_kw or 0) >= 0.05 %}{% set _ = parts.append("<b>" ~ (g.export_kw | nb) ~ " kW</b> til nett") %}{% endif %}
+      <div class="c-line2">Nå {{ parts | join(" · ") | safe }}</div>
+      <div class="c-line2">I dag <b>{{ (home.house_today if home and home.house_today is defined and home.house_today is not none else g.import_today) | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | int }} kr</b>{% endif %}{% if sol.today %} · sol {{ sol.today | nb }} kWh{% endif %}</div>
+    </div>
+
+    <div class="c-box">
+      <h4>Været i dag</h4>
+      {% if w %}
+      {% set c = temp_curve(w.hours, 370, 92, None, True) %}
+      {% if c %}
+      <svg class="curve c-curve" viewBox="0 0 {{ c.width }} {{ c.height }}" width="{{ c.width }}" height="{{ c.height }}">
+        <line x1="0" x2="{{ c.width }}" y1="{{ c.rain_base }}" y2="{{ c.rain_base }}" class="base"/>
+        {% for b in c.bars %}<rect x="{{ b.x }}" y="{{ b.base - b.h }}" width="{{ b.w }}" height="{{ b.h }}" class="rain"/>{% endfor %}
+        <path d="{{ c.path }}" class="line"/>
+        {% for l in c.labels %}<text x="{{ l.x }}" y="{{ l.y }}" class="tlabel">{{ l.text }}</text>{% endfor %}
+        {% for h in c.hours %}<text x="{{ h.x }}" y="{{ h.y }}" class="hlabel">{{ h.text }}</text>{% endfor %}
+      </svg>
+      {% endif %}
+      <div class="c-days">{% for d in w.days[:3] %}<span>{{ i.weather(d.icon, 22) }}<b>{{ d.name }}</b> {{ d.max }}°/{{ d.min }}°</span>{% endfor %}</div>
+      {% endif %}
+    </div>
+
+    <div class="c-box">
+      <h4>Laderen i natt</h4>
+      {% set pick = plans | selectattr("role", "equalto", "pick") | list %}
+      {% if pick %}{% set pl = pick[0] %}
+      <div class="c-plan"><b>{{ pl.label }}</b>{% if pl.status == "plan" %} · lad {{ pl.when }} · ca. {{ pl.cost }} kr{% endif %}
+        {% if pl.swap_from %}<div class="c-warn">Bytt fra {{ pl.swap_from }}</div>{% elif pl.plugged is sameas false %}<div class="c-warn">Ikke koblet til</div>{% endif %}</div>
+      {% for o in plans if o.role == "wait" %}<div class="c-sub">{{ o.label }} kan vente</div>{% endfor %}
+      {% elif plans %}<div class="c-plan">Begge bilene har nok strøm</div>{% endif %}
+      {% if s.waste and s.waste.next %}
+      <h4 class="c-h2">Søppel</h4>
+      {% for x in s.waste.next[:2] %}
+      <div class="c-waste {{ 'soon' if x.days <= 1 }}"><b>{{ x.when }}</b> {{ x.types | join(", ") }}</div>
+      {% endfor %}
+      {% endif %}
+    </div>
+  </section>
+
+  <footer class="c-foot">oppdatert {{ time }}{% if demo %} · eksempeldata: {{ demo | join(", ") }}{% endif %}</footer>
+</main>
+</body>
+</html>

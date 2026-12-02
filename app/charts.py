@@ -1,15 +1,17 @@
 """Geometry for the SVG charts, computed in Python so the templates stay simple."""
 
 
-def temp_curve(hours: list[dict], width: int = 700, height: int = 250, every: int | None = None) -> dict | None:
+def temp_curve(hours: list[dict], width: int = 700, height: int = 250, every: int | None = None,
+               compact: bool = False) -> dict | None:
     """Temperature line with labels and weather icons every `every` hours, rain bars below.
     hours: [{"time": "14", "temp": 8, "precip": 0.4, "icon": "rain"}, ...]"""
     if not hours or len(hours) < 2:
         return None
     n = len(hours)
     every = every or max(1, round(n / 8))       # about 8 labels whatever the length
-    top, icon_band, bottom_labels, rain_band = 4, 46, 26, 30
-    plot_top = top + icon_band + 24            # room for the temperature labels above the line
+    # compact: no weather icons and smaller bands, for the 800x480 frame
+    top, icon_band, bottom_labels, rain_band, label_gap = (2, 0, 18, 12, 22) if compact else (4, 46, 26, 30, 24)
+    plot_top = top + icon_band + label_gap     # room for the temperature labels above the line
     plot_bottom = height - bottom_labels - rain_band - 8
     temps = [h["temp"] for h in hours]
     lo, hi = min(temps), max(temps)
@@ -34,7 +36,7 @@ def temp_curve(hours: list[dict], width: int = 700, height: int = 250, every: in
         "labels": [{"x": pts[i][0], "y": pts[i][1] - 12, "text": f'{hours[i]["temp"]}°',
                     "neg": hours[i]["temp"] < 0} for i in marks],
         "dots": [{"x": pts[i][0], "y": pts[i][1]} for i in marks],
-        "icons": [{"x": pts[i][0] - 21, "y": top, "kind": hours[i]["icon"]} for i in marks],
+        "icons": [] if compact else [{"x": pts[i][0] - 21, "y": top, "kind": hours[i]["icon"]} for i in marks],
         "hours": [{"x": pts[i][0], "y": height - 4, "text": hours[i]["time"]} for i in marks],
         "bars": [{"x": round(step * i + step * 0.2, 1), "w": round(step * 0.6, 1),
                   "h": round(h["precip"] / rain_max * rain_band, 1), "base": rain_base}

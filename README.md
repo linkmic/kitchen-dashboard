@@ -9,11 +9,22 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 - **Home**: front door lock (Yale Doorman via Verisure), room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
 
-## One screen
+## Two layouts
 
-The frame shows the same screen at any time of day, with everything in a fixed place:
+**The e-ink frame (reTerminal E1001, 7.5", black and white, 800×480)** gets a compact screen with
+only what matters at a glance. Tunnel and E18 only appear, in the black alert line, when there is
+news (closed, convoy, a closure tonight, or a queue):
 
-![frame](docs/frame.png)
+![compact](docs/frame-e1001.png)
+
+**The web page (phone, iPad, browser)** gets the full layout, the same at any time of day:
+
+![full](docs/frame.png)
+
+`frame.panel` in `config.yaml` chooses the frame: `e1001` (compact, black and white) or `e1004`
+(13.3" colour, full layout). `http://<nuc>:8080/compact` previews the compact screen in a browser.
+
+The full layout:
 
 - **Top:** date and weather (measured on the veranda), Stue's temperature and CO₂.
 - **Status bar:** front door, Tesla and EX30 (charge, and charging / plugged in / disconnected).
@@ -43,11 +54,12 @@ prices, tunnel, E18 and waste).
 NUC (docker compose)
 └── dashboard  ─ polls Entur, MET, RSS, Tibber, Vegvesen and Home Assistant
     ├── /           live page for phone/tablet (refreshes every minute)
-    ├── /frame      1600×1200 layout for the panel
-    ├── /frame.bin  that layout as a panel-ready 6-colour image (re-rendered every 5 minutes)
+    ├── /frame      what the frame shows (compact 800×480 for the E1001; ?layout=rich for the full one)
+    ├── /compact    the compact screen, for checking in a browser
+    ├── /frame.bin  that screen as a panel-ready image (1-bit for the E1001, 6-colour for the E1004)
     └── /frame.png  the same as a PNG  (?preview=1 shows how it will look on e-ink)
 
-reTerminal E1004 ─ wakes every 10 minutes, downloads /frame.bin if it changed, sleeps
+reTerminal E1001 ─ wakes every 10 minutes, downloads /frame.bin (48 KB) if it changed, sleeps
 ```
 
 Home Assistant only holds the logins for Netatmo, Tibber, Tesla, Volvo, Verisure (door lock), Sensibo,
@@ -95,7 +107,8 @@ live power and the three inverters' lifetime energy counters for today's product
 
 ## The frame
 
-See [frame-client/e1004/README.md](frame-client/e1004/README.md) for flashing the reTerminal E1004.
+See [frame-client/e1001/README.md](frame-client/e1001/README.md) for flashing the reTerminal E1001
+(or [frame-client/e1004](frame-client/e1004/README.md) for the 13.3" colour E1004).
 
 ## Adjusting
 

@@ -11,8 +11,9 @@ refresh:
   render_seconds: 300      # how often the e-ink image is re-rendered
 
 frame:
-  width: 1600              # Seeed reTerminal E1004: 13.3" E Ink Spectra 6, hung landscape
-  height: 1200
+  # e1001: Seeed reTerminal E1001, 7.5" black and white, 800x480 (compact layout)
+  # e1004: Seeed reTerminal E1004, 13.3" Spectra 6 colour, 1600x1200 (full layout)
+  panel: e1001
   wake_minutes: 10         # how often the frame wakes to check for a new picture
   # The frame doesn't wake between these hours (the panel keeps the bedtime picture).
   quiet_hours: [0, 5]

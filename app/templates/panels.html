@@ -137,12 +137,12 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- electricity #}
-{% macro price_chart(p, hours=None, width=700, height=200, highlight=()) -%}
+{% macro price_chart(p, hours=None, width=700, height=200, highlight=(), label_room=30) -%}
 {% set hs = hours if hours is not none else p.hours %}
 {% if hs %}
 {% set top = hs | map(attribute="price") | max %}
 {% set bw = width / (hs | length) %}
-{% set ch = height - 30 %}
+{% set ch = height - label_room %}
 <svg class="pchart" viewBox="0 0 {{ width }} {{ height }}" width="{{ width }}" height="{{ height }}" aria-label="Strømpris">
   {% for h in hs %}
   {% set bh = [(h.price / top * (ch - 6)) | round, 4] | max %}
@@ -208,13 +208,13 @@
   <text x="110" y="68" class="nval">{{ sol.kw | nb if sol.kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
   <text x="110" y="92" class="nnow">nå</text>
   <text x="110" y="148" class="nlabel">SOL</text>
-  <text x="110" y="174" class="nsub">i dag {% if sol.today is not none %}<tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert{% else %}–{% endif %}</text>
+  {% if sol.today is not none %}<text x="110" y="174" class="nsub">i dag <tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert</text>{% endif %}
 
   <circle cx="350" cy="62" r="56" class="node"/>
-  <text x="350" y="68" class="nval">{{ home.house_kw | nb if home and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="350" y="68" class="nval">{{ home.house_kw | nb if home and home.house_kw is defined and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
   <text x="350" y="92" class="nnow">nå</text>
   <text x="350" y="148" class="nlabel">HUSET</text>
-  <text x="350" y="174" class="nsub">i dag {% if home and home.house_today is not none %}<tspan class="b">{{ home.house_today | nb }} kWh</tspan> brukt{% else %}–{% endif %}</text>
+  {% if home and home.house_today is defined and home.house_today is not none %}<text x="350" y="174" class="nsub">i dag <tspan class="b">{{ home.house_today | nb }} kWh</tspan> brukt</text>{% endif %}
 
   <circle cx="590" cy="62" r="56" class="node {{ 'selling' if exp >= 0.05 }}"/>
   <text x="590" y="68" class="nval">{{ (exp if exp >= 0.05 else imp) | nb }}<tspan class="nunit"> kW</tspan></text>
@@ -223,7 +223,7 @@
   <text x="590" y="174" class="nsub">i dag <tspan class="b">{{ g.import_today | nb }}</tspan> inn · <tspan class="b">{{ g.export_today | nb }}</tspan> ut</text>
 </svg>
 <div class="flowfoot">
-  {% if home and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
+  {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
   {% if g.cost_today is not none %}<span>Strøm i dag ca. <b>{{ g.cost_today | int }} kr</b></span>{% endif %}
 </div>
 {%- endmacro %}
@@ -257,9 +257,9 @@
     <div class="pwhen">
       {% if pl.status == "plan" %}
         {% if pl.charging %}Lader nå · {% elif pl.swap_from %}<b class="warnc">Bytt fra {{ pl.swap_from }}</b> · {% elif pl.plugged is sameas false %}<b class="warnc">Ikke koblet til</b> · {% endif %}
-        til {{ pl.target }} %: Tibber lader trolig <b>{{ pl.when }}</b> · ca. {{ pl.cost }} kr
+        Lad <b>{{ pl.when }}</b> · ca. {{ pl.cost }} kr · til {{ pl.target }} %
         {% if pl.short %}<span class="warnc"> · rekker ikke helt til {{ pl.ready_by }}</span>{% endif %}
-      {% elif pl.status == "wait" %}Kan vente · {{ pl.hours }} t lading til {{ pl.target }} % en annen natt
+      {% elif pl.status == "wait" %}Kan vente ({{ pl.hours }} t til {{ pl.target }} %)
       {% elif pl.status == "full" %}Nok strøm til i morgen ✓
       {% elif pl.status == "no_prices" %}Venter på strømpriser
       {% else %}Ingen data{% endif %}

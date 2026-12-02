@@ -297,3 +297,67 @@ body.live { padding: 0 16px 32px; }
 .live .flowfoot, .live .pricerow { font-size: 15px; } .live .pricerow .pnow b { font-size: 22px; }
 .flow .nnow { font-size: 15px; text-anchor: middle; fill: var(--ink); font-family: inherit; letter-spacing: .06em; }
 .flow .nsub .b, .flow tspan.b { font-weight: 700; }
+
+/* ======================================================================
+   Compact screen for the reTerminal E1001: 800x480, pure black and white.
+   No colour can carry meaning here: alerts are inverted blocks, emphasis is bold.
+   ====================================================================== */
+body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: #000; --green: #000; --rule: #000;
+  width: 800px; height: 480px; overflow: hidden; background: #fff; color: #000; }
+.c-sheet { width: 800px; height: 480px; padding: 10px 16px 6px; display: flex; flex-direction: column; gap: 6px; }
+.c-head { display: flex; justify-content: space-between; align-items: center; height: 50px; }
+.c-date { font-family: "Inter Display", "Inter", sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+.c-weather { display: flex; align-items: center; gap: 8px; }
+.c-temp { font-family: "Inter Display", "Inter", sans-serif; font-size: 40px; font-weight: 700; letter-spacing: -.03em; }
+.c-wtext { font-size: 14px; line-height: 1.25; }
+.c-status { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-top: 3px solid #000; border-bottom: 2px solid #000; }
+.c-cell-s { display: flex; align-items: center; gap: 6px; font-size: 16px; padding: 5px 8px; border-left: 2px solid #000; white-space: nowrap; }
+.c-cell-s:first-child { border-left: 0; padding-left: 0; }
+.c-cell-s b { font-size: 18px; }
+.c-cell-s.bad { background: #000; color: #fff; padding-left: 8px; }
+.c-note { font-size: 14px; display: inline-flex; align-items: center; }
+.c-batt { width: 26px; height: 13px; border: 2px solid #000; padding: 1px; flex: none; }
+.c-batt span { display: block; height: 100%; background: #000; }
+.c-alert { background: #000; color: #fff; font-size: 16px; font-weight: 700; padding: 2px 10px; }
+.c-alert div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.35; }
+.c-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; column-gap: 24px; row-gap: 6px; }
+.c-box { min-width: 0; overflow: hidden; }
+.c-box h4 { margin: 0 0 4px; font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; border-bottom: 2px solid #000; padding-bottom: 2px; }
+.c-box h4.c-h2 { margin-top: 6px; }
+.c-bus { width: 100%; border-collapse: collapse; font-size: 16px; }
+.c-bus td { padding: 2px 0; white-space: nowrap; }
+.c-bus .t { font-size: 22px; font-weight: 600; width: 92px; }
+.c-bus tr.first .t { font-weight: 800; }
+.c-bus .t small { font-size: 11px; font-weight: 600; margin-right: 2px; vertical-align: super; }
+.c-bus .t sup { font-size: 12px; font-weight: 800; }
+.c-bus .stop { padding-left: 8px; }
+.c-bus .leave { text-align: right; font-weight: 700; }
+.c-bus tr.first .leave { background: #000; color: #fff; padding: 0 6px; }
+.c-bus tr.cancel .t { text-decoration: line-through; }
+.c-line { border: 2px solid #000; border-radius: 4px; padding: 0 4px; font-size: 13px; font-weight: 700; }
+.c-price { display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
+.c-price b { font-size: 24px; }
+.c-chip { border: 2px solid #000; border-radius: 99px; padding: 0 7px; font-size: 12px; font-weight: 700; }
+.c-win { margin-left: auto; font-size: 13px; font-weight: 600; }
+.compact .pchart { margin: 2px 0 2px; }
+.compact .pchart text { font-size: 11px; }
+.compact .pchart .bar.normal, .compact .pchart .bar.expensive { fill: #000; }
+.compact .pchart .bar.cheap { fill: #fff; stroke: #000; stroke-width: 1.5; }
+.compact .pchart .bar.now { fill: #fff; stroke: #000; stroke-width: 3; }
+.c-line2 { font-size: 15px; line-height: 1.35; }
+.c-curve .tlabel { font-size: 14px; }
+.c-curve .hlabel { font-size: 12px; }
+.c-curve .line { stroke-width: 3; }
+.c-curve .rain { fill: #000; }
+.c-days { display: flex; justify-content: space-between; font-size: 14px; margin-top: 2px; }
+.c-days span { display: inline-flex; align-items: center; gap: 4px; }
+.c-days b { text-transform: capitalize; }
+.c-plan { font-size: 16px; line-height: 1.3; }
+.c-warn { display: inline-block; background: #000; color: #fff; font-weight: 700; padding: 0 6px; margin-top: 2px; }
+.c-sub { font-size: 14px; }
+.c-waste { font-size: 14px; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-waste.soon b { background: #000; color: #fff; padding: 0 4px; }
+.c-foot { font-size: 11px; text-align: right; }
+.c-bus td { padding: 0; }
+.c-bus .t { font-size: 21px; }
+.c-line2 { line-height: 1.28; }

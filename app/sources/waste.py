@@ -24,6 +24,9 @@ APP_KEY = "AE13DEEC-804F-4615-A74E-B4FAC11F0A30"
 REFRESH = 6 * 3600
 
 _cache: dict = {"address": None, "types": {}, "calendar": [], "at": 0.0}
+# Long Min Renovasjon names shortened for the screen.
+SHORT_NAMES = {"Glass- og metallemballasje": "Glass/metall", "Plastemballasje": "Plast",
+               "Hvitevarer/EE-avfall": "EE-avfall", "Mobil minigjenvinningsstasjon": "Minigjenvinning"}
 WEEKDAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
 
 
@@ -61,6 +64,7 @@ def shape(calendar: list[dict], types: dict, today: date, days: int = 21) -> lis
     by_day: dict[date, list[str]] = {}
     for entry in calendar:
         name = types.get(entry.get("FraksjonId"), "Avfall")
+        name = SHORT_NAMES.get(name, name)
         for d in entry.get("Tommedatoer") or []:
             day = datetime.fromisoformat(d).date()
             if today <= day <= today + timedelta(days=days):

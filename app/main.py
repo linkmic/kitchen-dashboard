@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import charts, modes, render
-from .config import CONFIG, DEMO, TZ
+from .config import CONFIG, DEMO, PANEL, TZ
 from .sources import buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -82,6 +82,35 @@ MONTHS = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august",
 DAYS = ["Mandag", "Tirsdag", "Onsdag", "Torsdag", "Fredag", "Lørdag", "Søndag"]
 
 
+SHORT_DAYS = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
+SHORT_MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"]
+
+
+def merged_buses(rows: list[dict] | None, n: int = 4) -> list[dict]:
+    """The next departures across all stops, in time order, labelled with their stop."""
+    out = []
+    for row in rows or []:
+        stop = row["label"].split("→")[0].strip()
+        out += [{**d, "stop": stop} for d in row.get("departures", [])]
+    return sorted(out, key=lambda d: d["minutes"])[:n]
+
+
+def road_news(data: dict) -> list[dict]:
+    """Tunnel and E18 only when there is something to tell (for the compact screen)."""
+    out = []
+    t = data.get("tunnel")
+    if t and t.get("status") == "closed":
+        out.append({"level": "alert", "text": f"Oslofjordtunnelen stengt {t.get('detail', '')}".strip()})
+    elif t and t.get("status") == "convoy":
+        out.append({"level": "warn", "text": "Kolonnekjøring i Oslofjordtunnelen"})
+    elif t and t.get("status") == "planned":
+        out.append({"level": "warn", "text": f"Oslofjordtunnelen {t['detail'].lower()}"})
+    for r in data.get("travel") or []:
+        if r.get("delay") is not None and r["delay"] >= 5:
+            out.append({"level": "warn", "text": f"{r['label']}: {r['minutes']} min (+{r['delay']} kø)"})
+    return out
+
+
 def context(request: Request, view: str) -> dict:
     now = datetime.now(TZ)
     state = with_demo(now)
@@ -101,7 +130,12 @@ def context(request: Request, view: str) -> dict:
         "mode_label": modes.LABEL,
         "auto_mode": modes.current_mode(now),
         "greeting": modes.GREETING.get(mode, ""),
-        "tips": modes.tips(mode, data, plans, now),
+        "tips": (tips := modes.tips(mode, data, plans, now)),
+        # Compact screen: one alert line with the tips and any tunnel/E18 news (alerts first).
+        "alerts": sorted(tips + [n for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
+                         key=lambda a: a["level"] != "alert")[:3],
+        "next_buses": merged_buses(data.get("buses_morning") or data.get("buses")),
+        "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,
         "plan_starts": sorted({st for pl in plans for st in pl.get("starts", [])}),
         "night_hours": night_hours,
@@ -140,8 +174,18 @@ async def live(request: Request):
 
 
 @app.get("/frame", response_class=HTMLResponse)
-async def frame(request: Request):
+async def frame(request: Request, layout: str = ""):
+    """What the e-ink frame shows: the compact layout for the E1001, the full one for the E1004.
+    ?layout=compact or ?layout=rich previews the other."""
+    if (layout or PANEL["layout"]) == "compact":
+        return templates.TemplateResponse(request, "compact.html", context(request, "frame"))
     return templates.TemplateResponse(request, "dashboard.html", context(request, "frame"))
+
+
+@app.get("/compact", response_class=HTMLResponse)
+async def compact(request: Request):
+    """The E1001 layout at its real size, for checking in a browser."""
+    return templates.TemplateResponse(request, "compact.html", context(request, "frame"))
 
 
 @app.get("/frame.png")

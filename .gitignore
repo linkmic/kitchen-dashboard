@@ -2,7 +2,7 @@
 config.yaml
 data/
 homeassistant/
-frame-client/e1004/secrets.h
+frame-client/*/secrets.h
 __pycache__/
 *.pyc
 .venv/
