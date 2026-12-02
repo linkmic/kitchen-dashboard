@@ -361,3 +361,5 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 .c-bus td { padding: 0; }
 .c-bus .t { font-size: 21px; }
 .c-line2 { line-height: 1.28; }
+.tnote2 { font-size: .8em; }
+.screen .road span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

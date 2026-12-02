@@ -15,6 +15,11 @@
         <b>{{ r.minutes }} min</b>{% if r.delay and r.delay >= 2 %} <span class="warnc">+{{ r.delay }} min kø</span>{% endif %}</span>
       </div>
       {% endfor %}
+      {% for it in ((s.traffic or {})["items"] or [])[:1] %}
+      <div class="trow-tunnel road slow">
+        <span class="dot"></span><span>{{ s.traffic.name }}: <b>{{ it.title }}</b> <span class="tnote2">{{ it.time }}</span></span>
+      </div>
+      {% endfor %}
     </div>
   </div>
   <div class="col">

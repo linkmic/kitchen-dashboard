@@ -96,11 +96,14 @@ news:
 
 # Budstikka's live traffic updates (budstikka.no/trafikkoppdateringer), shown on the morning screen.
 # The feed is the Norkon Livecenter channel that page embeds.
+# Only posts that mention these roads are shown (in the alert line on the frame, and under the
+# roads on the web page). "rv165" also matches "Rv. 165", "rv 165" and "riksvei 165".
 traffic:
-  name: Trafikk fra Budstikka
+  name: Rv165
   feed: https://livecentercdn.norkon.net/BulletinFeed/budstikka/25122/Latest/
-  items: 3                 # how many of the latest posts to show
-  max_age_hours: 12        # older posts are left out
+  match: ["rv165", "Slemmestadveien"]
+  items: 1                 # how many matching posts to show
+  max_age_hours: 3         # older posts are left out
 
 # Waste collection days from Min Renovasjon. Your street address goes in .env as WASTE_ADDRESS
 # (kept out of git); it is looked up in Kartverket's address register.

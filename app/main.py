@@ -108,6 +108,9 @@ def road_news(data: dict) -> list[dict]:
     for r in data.get("travel") or []:
         if r.get("delay") is not None and r["delay"] >= 5:
             out.append({"level": "warn", "text": f"{r['label']}: {r['minutes']} min (+{r['delay']} kø)"})
+    tr = data.get("traffic") or {}
+    for it in (tr.get("items") or [])[:1]:
+        out.append({"level": "warn", "text": f"{tr.get('name', 'Trafikk')}: {it['title']} ({it['time']})"})
     return out
 
 
@@ -132,8 +135,9 @@ def context(request: Request, view: str) -> dict:
         "greeting": modes.GREETING.get(mode, ""),
         "tips": (tips := modes.tips(mode, data, plans, now)),
         # Compact screen: one alert line with the tips and any tunnel/E18 news (alerts first).
-        "alerts": sorted(tips + [n for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
-                         key=lambda a: a["level"] != "alert")[:3],
+        # Order: urgent tips, then road news (Rv165, tunnel, E18), then ordinary tips like the bins.
+        "alerts": sorted(tips + [{**n, "road": True} for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
+                         key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
         "next_buses": merged_buses(data.get("buses_morning") or data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,
