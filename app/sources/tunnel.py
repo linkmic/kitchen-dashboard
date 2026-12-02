@@ -80,8 +80,10 @@ def classify(xml_bytes: bytes, now: datetime) -> dict:
         live = [e for e in events if e["kind"] == kind and active(e)]
         if live:
             e = live[0]
+            # detail stays short for the screen; Vegvesen's full message is kept as comment
             return {"status": kind, "title": status_text,
-                    "detail": (f"til {fmt(e['end'])}. " if e["end"] else "") + e["comment"][:140]}
+                    "detail": f"til {fmt(e['end'])}" if e["end"] else "",
+                    "comment": e["comment"][:200]}
     upcoming = sorted((e for e in events if e["kind"] == "closed" and e["start"]
                        and e["start"] < now + timedelta(hours=18)), key=lambda e: e["start"])
     if upcoming:

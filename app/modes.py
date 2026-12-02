@@ -146,11 +146,8 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
     w, home, p, t = s.get("weather"), s.get("home"), s.get("prices"), s.get("tunnel")
     out = []
 
-    # The tunnel matters in every mode when it's closed or under convoy.
-    if t and t.get("status") == "closed":
-        out.append(_tip(f"Oslofjordtunnelen er stengt {t.get('detail', '')}".strip(), "alert"))
-    elif t and t.get("status") == "convoy":
-        out.append(_tip("Kolonnekjøring i Oslofjordtunnelen", "warn"))
+    # The tunnel is not a tip: the web page shows it in the roads section, and the compact frame
+    # puts it in its alert line as road news (see road_news in main.py).
 
     if home and home.get("alarm", {}).get("triggered"):
         out.append(_tip("Alarmen er utløst!", "alert"))
