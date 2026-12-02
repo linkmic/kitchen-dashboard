@@ -107,11 +107,12 @@ traffic:
 waste:
   kommunenummer: 3203      # Asker
 
-# Driving times from Statens vegvesen (same login as the tunnel). Routes are picked by words in
-# their names; open http://<nuc>:8080/api/debug/routes to see all route names and ids.
+# Driving times from Statens vegvesen (same login as the tunnel). A route is given by ids (added
+# up in order), one id, or words in its name (match:). http://<nuc>:8080/api/debug/routes lists them.
 travel_time:
   routes:
-    - {label: "E18 Asker → Oslo", match: ["E18", "Asker", "Oslo"]}
+    # Several route ids are added up: Holmen–Sandvika + Sandvika–Strand (nearest to Lysaker).
+    - {label: "E18 Holmen → Strand", ids: ["100159", "100160"]}
 
 # Electricity prices. "homeassistant" asks Home Assistant's Tibber integration (needs HA_TOKEN),
 # so only Home Assistant talks to Tibber. "tibber" calls Tibber directly with TIBBER_TOKEN.

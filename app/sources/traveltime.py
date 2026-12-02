@@ -98,6 +98,20 @@ async def fetch(client: httpx.AsyncClient) -> list[dict] | None:
     data = parse_data(r.content)
     out = []
     for route in routes:
+        if route.get("ids"):
+            # A trip made of consecutive Vegvesen routes, e.g. Holmen–Sandvika + Sandvika–Strand.
+            parts = [data.get(str(i)) for i in route["ids"]]
+            if not all(parts):
+                out.append({"label": route["label"], "minutes": None})
+                continue
+            now_s = sum(p["now"] for p in parts)
+            normal_s = sum(p["normal"] for p in parts) if all(p["normal"] for p in parts) else None
+            minutes = round(now_s / 60)
+            normal = round(normal_s / 60) if normal_s else None
+            out.append({"label": route["label"], "minutes": minutes, "normal": normal,
+                        "delay": (minutes - normal) if normal else None,
+                        "name": " + ".join(names.get(str(i), str(i)) for i in route["ids"])})
+            continue
         ids = [route["id"]] if route.get("id") else [
             i for i, n in names.items() if all(w.lower() in n.lower() for w in route.get("match", []))]
         hit = next((i for i in ids if i in data), None)

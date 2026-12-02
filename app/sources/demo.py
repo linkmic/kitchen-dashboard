@@ -43,7 +43,7 @@ def tunnel() -> dict:
 
 
 def travel() -> list[dict]:
-    return [{"label": "E18 Asker → Oslo", "minutes": 31, "normal": 22, "delay": 9, "name": "E18 Asker - Oslo"}]
+    return [{"label": "E18 Holmen → Strand", "minutes": 24, "normal": 15, "delay": 9, "name": "Holmen - Sandvika + Sandvika - Strand"}]
 
 
 def waste(now: datetime) -> dict:
