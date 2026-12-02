@@ -17,7 +17,8 @@ news (closed, convoy, a closure tonight, or a queue):
 
 ![compact](docs/frame-e1001.png)
 
-**The web page (phone, iPad, browser)** gets the full layout, the same at any time of day:
+**The web page (phone, iPad, browser)** gets the full layout, built on the same rules as the compact
+one (same blocks, road news only in the alert row), plus colour, the energy flow and battery bars:
 
 ![full](docs/frame.png)
 

@@ -250,16 +250,15 @@
       <span class="cname">{{ pl.label }}</span>
       <span class="ppct">{{ pl.battery if pl.battery is not none else "–" }} %</span>
       {% if pl.range %}<span class="prange">{{ pl.range }} km</span>{% endif %}
-      {% if pl.role == "pick" %}<span class="tag">Laderen i natt</span>{% endif %}
     </div>
     <div class="battery"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span>
       <i class="target" style="left: {{ pl.target }}%"></i></div>
     <div class="pwhen">
       {% if pl.status == "plan" %}
-        {% if pl.charging %}Lader nå · {% elif pl.swap_from %}<b class="warnc">Bytt fra {{ pl.swap_from }}</b> · {% elif pl.plugged is sameas false %}<b class="warnc">Ikke koblet til</b> · {% endif %}
-        Lad <b>{{ pl.when }}</b> · ca. {{ pl.cost }} kr · til {{ pl.target }} %
+        <b>Lad {{ pl.label }}</b> {{ pl.when }} · ca. {{ pl.cost }} kr
+        {% if pl.charging %}<span class="okc"> · lader nå</span>{% elif pl.swap_from %} <span class="flag">Bytt fra {{ pl.swap_from }}</span>{% elif pl.plugged is sameas false %} <span class="flag">Ikke koblet til</span>{% endif %}
         {% if pl.short %}<span class="warnc"> · rekker ikke helt til {{ pl.ready_by }}</span>{% endif %}
-      {% elif pl.status == "wait" %}Kan vente ({{ pl.hours }} t til {{ pl.target }} %)
+      {% elif pl.status == "wait" %}{{ pl.label }} kan vente
       {% elif pl.status == "full" %}Nok strøm til i morgen ✓
       {% elif pl.status == "no_prices" %}Venter på strømpriser
       {% else %}Ingen data{% endif %}

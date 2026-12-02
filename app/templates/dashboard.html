@@ -17,7 +17,7 @@
   {# Header: the same on every screen. Date on the left, weather on the right, same height. #}
   <header class="head">
     <div class="date">
-      <div class="kicker">{{ weekday }}{% if greeting %} · <span>{{ greeting }}</span>{% endif %}</div>
+      <div class="kicker">{{ weekday }}</div>
       <div class="day">{{ date }}</div>
     </div>
     {% if w %}
@@ -36,7 +36,7 @@
   </header>
 
   {{ P.status_bar(t, home) }}
-  {{ P.tips(tips) }}
+  {{ P.tips(alerts[:2]) }}
 
   {% include "screen.html" %}
 
