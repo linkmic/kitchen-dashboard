@@ -6,13 +6,15 @@ from . import tibber
 
 
 def home() -> dict:
-    return {
+    from .homeassistant import add_energy_balance
+    return add_energy_balance({
         "outdoor": 2.8, "outdoor_label": "Veranda", "outdoor_humidity": 88,
         "rooms": [{"label": "Stue", "temp": 21.4, "co2": 640, "humidity": 41},
                   {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
                   {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],
         "climate": [{"label": "Varmepumpe", "mode": "Varme", "target": 21, "current": 21.2}],
-        "grid": {"import_kw": 2.3, "export_kw": 0.0, "import_today": 14.2, "export_today": 3.1, "cost_today": 38},
+        "grid": {"import_kw": 0.0, "export_kw": 0.8, "import_today": 6.4, "export_today": 4.1, "cost_today": 17},
+        "solar": {"kw": 2.6, "today": 9.3},
         "alarm": {"state": "disarmed", "text": "Av", "armed": False, "triggered": False},
         "cars": [{"label": "Tesla", "battery": 52, "range": 241, "charging": False, "plugged": True,
                   "capacity_kwh": 75, "charge_kw": 7, "target": 80},
@@ -22,7 +24,7 @@ def home() -> dict:
         "media": [{"label": "Bluesound", "state": "playing", "title": "Röyksopp – Eple"},
                   {"label": "Samsung TV", "state": "off", "title": ""},
                   {"label": "TCL TV", "state": "off", "title": ""}],
-    }
+    })
 
 
 def prices(now: datetime) -> dict:

@@ -19,9 +19,16 @@
     </div>
   </div>
   <div class="col">
-    <h2>{{ i.bolt(26) }} Strøm</h2>
-    {% if p %}{{ P.price_now(p) }}{{ P.price_chart(p, width=700, height=124) }}{{ P.price_notes(p, home) }}{% endif %}
-    {{ P.energy(home) }}
+    <h2>{{ i.bolt(26) }} Strøm og sol</h2>
+    {{ P.energy_flow(home) }}
+    {% if p %}
+    <div class="pricerow">
+      <span class="pnow"><b>{{ p.now | nb(2) }}</b> kr/kWh nå</span>
+      <span class="chip {{ 'good' if p.level in ['CHEAP','VERY_CHEAP'] else 'bad' if p.level in ['EXPENSIVE','VERY_EXPENSIVE'] else 'plain' }}">{{ p.level_text }}</span>
+      <span class="pwin"><i class="dot good"></i>{{ p.cheapest.window }} <i class="dot bad"></i>{{ p.dearest.window }}</span>
+    </div>
+    {{ P.price_chart(p, width=700, height=84) }}
+    {% endif %}
   </div>
   <div class="col">
     <h2>{{ i.bus(26) }} Buss – gå senest</h2>

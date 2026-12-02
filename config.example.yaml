@@ -142,6 +142,13 @@ home_assistant:
   # _accumulated_consumption and _accumulated_production). To pick them yourself, uncomment:
   energy:
     integration: tibber
+    # Solar: live power, and the inverters' lifetime counters (added up; today's production is
+    # the increase since midnight, taken from Home Assistant's history).
+    solar_power: sensor.solaredge_total_power
+    solar_energy:
+      - sensor.solaredge_1_energy
+      - sensor.solaredge_2_energy
+      - sensor.solaredge_3_energy
     # import_power: sensor.hjem_power
     # export_power: sensor.hjem_power_production
     # import_today: sensor.hjem_accumulated_consumption

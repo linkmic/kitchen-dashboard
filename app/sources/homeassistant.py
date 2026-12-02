@@ -10,6 +10,7 @@ import time
 import httpx
 
 from ..config import CONFIG, SECRETS
+from . import solar
 
 log = logging.getLogger(__name__)
 
@@ -299,6 +300,7 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "export_today": _kwh1(states, energy.get("export_today")),
             "cost_today": _num(states, energy.get("cost_today"), 0),
         },
+        "solar": {"kw": _kw(states, (ha.get("energy") or {}).get("solar_power")), "today": None},
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
                   "armed": bool(alarm_state and alarm_state.startswith("armed")),
                   "triggered": alarm_state == "triggered"},
@@ -328,4 +330,24 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
     except httpx.HTTPError as e:
         log.warning("could not look up Tibber sensors: %s", e)
         energy = _energy
-    return shape(states, devices, energy)
+    data = shape(states, devices, energy)
+    try:
+        data["solar"]["today"] = await solar.today(client, states)
+    except Exception as e:                      # solar is a nice-to-have; never break the page
+        log.warning("solar today failed: %r", e)
+    return add_energy_balance(data)
+
+
+def add_energy_balance(data: dict) -> dict:
+    """House use and self-sufficiency from grid (Tibber Pulse) and solar figures."""
+    g, sol = data.get("grid") or {}, data.get("solar") or {}
+    imp, exp, pv = g.get("import_kw"), g.get("export_kw"), sol.get("kw")
+    if imp is not None:
+        data["house_kw"] = round(max(0.0, imp + (pv or 0) - (exp or 0)), 1)
+    bought, sold, made = g.get("import_today"), g.get("export_today"), sol.get("today")
+    if bought is not None:
+        used = bought + (made or 0) - (sold or 0)
+        data["house_today"] = round(max(0.0, used), 1)
+        if made is not None and used > 0:
+            data["self_sufficiency"] = round(max(0.0, min(100.0, (made - (sold or 0)) / used * 100)))
+    return data

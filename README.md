@@ -22,7 +22,12 @@ The frame shows the same screen at any time of day, with everything in a fixed p
   decides which of these are relevant (e.g. bins only in the afternoon and evening).
 - **Weather:** today's temperature curve with rain, the next 3 days, then the Oslofjord tunnel
   and the E18 Asker → Oslo driving time.
-- **Electricity:** price now, the next 24 hours, cheapest and dearest hours, today's use and cost.
+- **Electricity and solar:** a flow diagram like Home Assistant's energy card: solar → house ↔ grid,
+  each with power now (kW) and energy today (kWh), the arrow showing whether you're buying or
+  selling. Below it: how self-sufficient the house has been today, today's cost, the price now and
+  the next 24 hours. Solar today is the increase in the three SolarEdge lifetime counters since
+  midnight (taken from Home Assistant's history); grid figures come from Tibber Pulse; house use
+  is worked out from both.
 - **Buses:** the next 250E and 255E toward Oslo from Slemmestad and Odalsveien, with "leave by"
   times ("ca." means timetable, otherwise live from Entur). In the evening these are simply
   tomorrow's first departures.
@@ -84,10 +89,9 @@ The daily summary costs well under 1 kr a day. Without a key the frame shows pla
 
 ## Solar
 
-SolarEdge's old API key no longer works, so solar comes from Tibber Pulse at the meter: it sees
-what is sold to the grid (the surplus), not the panels' total production or the house's total
-use. If the SolarEdge inverter has Modbus TCP enabled, Home Assistant's SolarEdge Modbus
-integration can read real production on the local network without any API key.
+Solar production comes from Home Assistant's SolarEdge sensors: `sensor.solaredge_total_power` for
+live power and the three inverters' lifetime energy counters for today's production (set under
+`home_assistant.energy` in `config.yaml`).
 
 ## The frame
 

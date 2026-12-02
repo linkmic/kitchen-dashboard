@@ -271,3 +271,27 @@ body.live { padding: 0 16px 32px; }
 }
 .live .screen .times { font-size: 26px; gap: 16px; flex-wrap: wrap; }
 .live .screen .dep .leave { font-size: 15px; }
+
+/* ---------- energy flow ---------- */
+.flow { display: block; width: 100%; height: auto; }
+.flow .node { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
+.flow .node.sol.on { fill: var(--yellow); }
+.flow .node.selling { stroke: var(--green); stroke-width: 6; }
+.flow .nval { font-size: 30px; font-weight: 700; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.body.live .flow .nval, .live .flow .nval { fill: var(--ink); }
+.flow .node.sol.on + .nval { fill: #000; }
+.flow .nunit { font-size: 18px; font-weight: 500; }
+.flow .nlabel { font-size: 16px; font-weight: 700; letter-spacing: .12em; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.flow .nsub { font-size: 18px; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.flow line { stroke-width: 5; }
+.flow line.idle { stroke: var(--rule); stroke-dasharray: 6 8; stroke-width: 3; }
+.flow line.flowing { stroke: var(--ink); }
+.flow line.flowing.sun { stroke: var(--green); }
+.flowfoot { display: flex; justify-content: space-between; font-size: 20px; margin: 4px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--rule); }
+.pricerow { display: flex; align-items: center; gap: 14px; font-size: 20px; }
+.pricerow .pnow b { font-size: 30px; }
+.pricerow .chip { margin-left: 0; font-size: 16px; padding: 1px 10px; }
+.pricerow .pwin { margin-left: auto; font-weight: 600; }
+.pricerow .pwin .dot { margin-left: 10px; }
+.screen .pricerow + .pchart { margin-top: 6px; }
+.live .flowfoot, .live .pricerow { font-size: 15px; } .live .pricerow .pnow b { font-size: 22px; }
