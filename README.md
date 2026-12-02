@@ -25,9 +25,9 @@ The frame shows the same screen at any time of day, with everything in a fixed p
 - **Electricity and solar:** a flow diagram like Home Assistant's energy card: solar → house ↔ grid,
   each with power now (kW) and energy today (kWh), the arrow showing whether you're buying or
   selling. Below it: how self-sufficient the house has been today, today's cost, the price now and
-  the next 24 hours. Solar today is the increase in the three SolarEdge lifetime counters since
-  midnight (taken from Home Assistant's history); grid figures come from Tibber Pulse; house use
-  is worked out from both.
+  the next 24 hours. Solar today = the three SolarEdge lifetime counters now minus their values at
+  midnight, both from Home Assistant (the midnight values from its history; nothing is stored by
+  the dashboard). Grid figures come from Tibber Pulse; house use is worked out from both.
 - **Buses:** the next 250E and 255E toward Oslo from Slemmestad and Odalsveien, with "leave by"
   times ("ca." means timetable, otherwise live from Entur). In the evening these are simply
   tomorrow's first departures.

@@ -1,23 +1,27 @@
 """Today's solar production from the inverters' lifetime energy counters.
 
-The counters only ever grow, so production today = (sum of counters now) - (sum at midnight).
-The midnight value comes from Home Assistant's history, so it is right even if the dashboard
-was restarted during the day. If history isn't available, the first reading seen today is used
-and kept on disk, which can undercount the hours before that first reading.
+    produced today = (sum of the counters now) − (sum of the counters at midnight)
+
+Both numbers come from Home Assistant: the current states, and the states in force at midnight
+from its history. Nothing is stored by this app; the midnight values are only kept in memory
+until the next midnight so Home Assistant isn't asked every minute. If Home Assistant can't
+provide them, today's production is shown as unknown rather than guessed.
 """
-import json
 import logging
 import time
 from datetime import datetime, timedelta
-
 from urllib.parse import quote
 
 import httpx
 
-from ..config import CONFIG, DATA_DIR, SECRETS, TZ
+from ..config import CONFIG, SECRETS, TZ
 
 log = logging.getLogger(__name__)
-BASELINE_FILE = DATA_DIR / "solar_baseline.json"
+RETRY_SECONDS = 300
+
+# Midnight values for the current day, as Home Assistant reported them: {"date": ..., "kwh": {...}}
+_midnight: dict = {}
+_last_try = 0.0
 # The last calculation, shown on /api/debug/solar.
 DEBUG: dict = {}
 
@@ -31,46 +35,27 @@ def _to_kwh(value, unit: str | None) -> float | None:
     return v / 1000 if unit == "wh" else v * 1000 if unit == "mwh" else v
 
 
-def counters_now(states: dict, entities: list[str]) -> tuple[float | None, dict]:
-    """Sum of the counters in kWh (None if any is unavailable), and each one's unit."""
-    total, units = 0.0, {}
-    for e in entities:
-        s = states.get(e)
-        if not s:
-            return None, units
-        units[e] = s.get("attributes", {}).get("unit_of_measurement")
-        v = _to_kwh(s.get("state"), units[e])
-        if v is None:
-            return None, units
-        total += v
-    return total, units
+def _entities() -> list[str]:
+    return (CONFIG.get("home_assistant", {}).get("energy") or {}).get("solar_energy") or []
 
 
-def _load() -> dict:
-    try:
-        return json.loads(BASELINE_FILE.read_text())
-    except (OSError, ValueError):
-        return {}
+async def midnight_values(client: httpx.AsyncClient, entities: list[str], units: dict,
+                          midnight: datetime) -> dict[str, float]:
+    """Each counter's state in force at midnight, from Home Assistant's history.
 
-
-def _save(d: dict) -> None:
-    BASELINE_FILE.write_text(json.dumps(d))
-
-
-async def _midnight_from_history(client: httpx.AsyncClient, entities: list[str], units: dict,
-                                 midnight: datetime, now: datetime) -> float | None:
-    """Each counter's first value of the day from Home Assistant's history (midnight up to now).
-    That is the state in force at midnight, or, if Home Assistant leaves that out, the first
-    change after it; the counters don't move at night, so both give the night-time value."""
+    Home Assistant returns the state at the start of the period first (its timestamp is the
+    start time). Should a counter have no recorded state before midnight, the first change
+    after it is used instead; the counters don't move at night, so that is the same value."""
     base = CONFIG["home_assistant"]["url"].rstrip("/")
     r = await client.get(
         f"{base}/api/history/period/{quote(midnight.isoformat())}",
-        params={"filter_entity_id": ",".join(entities), "end_time": now.isoformat(),
-                "minimal_response": "", "no_attributes": ""},
+        params={"filter_entity_id": ",".join(entities),
+                "end_time": (midnight + timedelta(hours=12)).isoformat(),
+                "significant_changes_only": "0", "minimal_response": "", "no_attributes": ""},
         headers={"Authorization": f"Bearer {SECRETS['ha_token']}"},
     )
     r.raise_for_status()
-    firsts = {}
+    out = {}
     for series in r.json():
         if not series:
             continue
@@ -78,39 +63,47 @@ async def _midnight_from_history(client: httpx.AsyncClient, entities: list[str],
         for point in series:
             v = _to_kwh(point.get("state"), units.get(eid))
             if v is not None:
-                firsts[eid] = v
+                out[eid] = v
+                DEBUG.setdefault("midnight_points", {})[eid] = {
+                    "state": point.get("state"), "at": point.get("last_changed") or point.get("last_updated")}
                 break
-    DEBUG["history_firsts"] = firsts
-    return sum(firsts.values()) if all(e in firsts for e in entities) else None
+    return out
 
 
 async def today(client: httpx.AsyncClient, states: dict) -> float | None:
-    entities = (CONFIG.get("home_assistant", {}).get("energy") or {}).get("solar_energy") or []
+    global _midnight, _last_try
+    entities = _entities()
     if not entities:
         return None
-    now_kwh, units = counters_now(states, entities)
-    if now_kwh is None:
-        return None
+    units = {e: states.get(e, {}).get("attributes", {}).get("unit_of_measurement") for e in entities}
+    now_vals = {e: _to_kwh(states.get(e, {}).get("state"), units[e]) for e in entities}
     now = datetime.now(TZ)
     day = now.date().isoformat()
-    saved = _load()
-    retry_due = time.time() - saved.get("tried", 0) > 1800
-    if saved.get("date") != day or (saved.get("source") != "history" and retry_due):
-        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    DEBUG.update({"date": day, "counters_now_kwh": now_vals, "units": units})
+    if any(v is None for v in now_vals.values()):
+        DEBUG["problem"] = "a counter is unavailable right now"
+        return None
+
+    complete = _midnight.get("date") == day and all(e in _midnight.get("kwh", {}) for e in entities)
+    if not complete and time.time() - _last_try >= RETRY_SECONDS:
+        _last_try = time.time()
+        DEBUG.pop("midnight_points", None)
         try:
-            base = await _midnight_from_history(client, entities, units, midnight, now)
+            vals = await midnight_values(client, entities, units,
+                                         now.replace(hour=0, minute=0, second=0, microsecond=0))
+            _midnight = {"date": day, "kwh": vals}
+            DEBUG.pop("problem", None)
         except httpx.HTTPError as e:
-            log.warning("solar: no history for midnight (%s)", e)
-            DEBUG["history_error"] = str(e)[:200]
-            base = None
-        if base is not None:
-            saved = {"date": day, "baseline": base, "source": "history"}
-        elif saved.get("date") != day:
-            saved = {"date": day, "baseline": now_kwh, "source": "first reading"}
-        saved["tried"] = time.time()
-        _save(saved)
-    result = round(max(0.0, now_kwh - saved["baseline"]), 1)
-    DEBUG.update({"counters_now_kwh": round(now_kwh, 3), "units": units, "baseline_kwh": round(saved["baseline"], 3),
-                  "baseline_source": saved["source"], "baseline_date": saved["date"], "today_kwh": result})
-    # A counter can be reset or replaced; never show a negative production.
+            log.warning("solar: could not read midnight values from Home Assistant (%s)", e)
+            DEBUG["problem"] = f"history request failed: {str(e)[:160]}"
+        complete = _midnight.get("date") == day and all(e in _midnight.get("kwh", {}) for e in entities)
+
+    DEBUG["midnight_kwh"] = _midnight.get("kwh") if _midnight.get("date") == day else None
+    if not complete:
+        DEBUG.setdefault("problem", "Home Assistant has no midnight value for every counter")
+        DEBUG["today_kwh"] = None
+        return None
+    per_inverter = {e: round(now_vals[e] - _midnight["kwh"][e], 3) for e in entities}
+    result = round(max(0.0, sum(per_inverter.values())), 1)
+    DEBUG.update({"per_inverter_today_kwh": per_inverter, "today_kwh": result})
     return result
