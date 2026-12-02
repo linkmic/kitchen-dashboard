@@ -206,13 +206,8 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
             elif plan.get("role") == "wait" and plan.get("battery") is not None and plan["battery"] < 25:
                 out.append(_tip(f"{plan['label']} har {plan['battery']} % – lad den neste natt"))
 
-    # Door locks: jammed is always worth knowing; unlocked matters when the house may be empty
-    # (weekday daytime) and in the evening and at night.
-    for lock in (home or {}).get("locks", []):
-        if lock["state"] == "jammed":
-            out.append(_tip(f"{lock['label']}: låsen har kilt seg", "alert"))
-        elif lock["state"] in ("unlocked", "open") and mode in ("day", "evening", "bedtime"):
-            out.append(_tip(f"{lock['label']} er ikke låst", "alert" if mode == "bedtime" else "warn"))
+    # Door locks are not repeated here: the status bar already shows an unlocked or jammed door
+    # (a black cell on the frame, red on the web page).
 
     # Waste collection: put the bins out the evening before; a reminder on the morning itself.
     nxt = ((s.get("waste") or {}).get("next") or [None])[0]
