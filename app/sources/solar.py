@@ -10,12 +10,16 @@ import logging
 import time
 from datetime import datetime, timedelta
 
+from urllib.parse import quote
+
 import httpx
 
 from ..config import CONFIG, DATA_DIR, SECRETS, TZ
 
 log = logging.getLogger(__name__)
 BASELINE_FILE = DATA_DIR / "solar_baseline.json"
+# The last calculation, shown on /api/debug/solar.
+DEBUG: dict = {}
 
 
 def _to_kwh(value, unit: str | None) -> float | None:
@@ -54,27 +58,30 @@ def _save(d: dict) -> None:
 
 
 async def _midnight_from_history(client: httpx.AsyncClient, entities: list[str], units: dict,
-                                 midnight: datetime) -> float | None:
-    """Each counter's value at midnight from Home Assistant's history (the state in force then)."""
+                                 midnight: datetime, now: datetime) -> float | None:
+    """Each counter's first value of the day from Home Assistant's history (midnight up to now).
+    That is the state in force at midnight, or, if Home Assistant leaves that out, the first
+    change after it; the counters don't move at night, so both give the night-time value."""
     base = CONFIG["home_assistant"]["url"].rstrip("/")
     r = await client.get(
-        f"{base}/api/history/period/{midnight.isoformat()}",
-        params={"filter_entity_id": ",".join(entities),
-                "end_time": (midnight + timedelta(minutes=10)).isoformat(),
+        f"{base}/api/history/period/{quote(midnight.isoformat())}",
+        params={"filter_entity_id": ",".join(entities), "end_time": now.isoformat(),
                 "minimal_response": "", "no_attributes": ""},
         headers={"Authorization": f"Bearer {SECRETS['ha_token']}"},
     )
     r.raise_for_status()
-    total, seen = 0.0, set()
+    firsts = {}
     for series in r.json():
+        if not series:
+            continue
+        eid = series[0].get("entity_id")
         for point in series:
-            eid = point.get("entity_id") or (series[0].get("entity_id") if series else None)
             v = _to_kwh(point.get("state"), units.get(eid))
-            if eid in entities and eid not in seen and v is not None:
-                total += v
-                seen.add(eid)
+            if v is not None:
+                firsts[eid] = v
                 break
-    return total if seen == set(entities) else None
+    DEBUG["history_firsts"] = firsts
+    return sum(firsts.values()) if all(e in firsts for e in entities) else None
 
 
 async def today(client: httpx.AsyncClient, states: dict) -> float | None:
@@ -91,9 +98,10 @@ async def today(client: httpx.AsyncClient, states: dict) -> float | None:
     if saved.get("date") != day or (saved.get("source") != "history" and retry_due):
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
         try:
-            base = await _midnight_from_history(client, entities, units, midnight)
+            base = await _midnight_from_history(client, entities, units, midnight, now)
         except httpx.HTTPError as e:
             log.warning("solar: no history for midnight (%s)", e)
+            DEBUG["history_error"] = str(e)[:200]
             base = None
         if base is not None:
             saved = {"date": day, "baseline": base, "source": "history"}
@@ -101,5 +109,8 @@ async def today(client: httpx.AsyncClient, states: dict) -> float | None:
             saved = {"date": day, "baseline": now_kwh, "source": "first reading"}
         saved["tried"] = time.time()
         _save(saved)
+    result = round(max(0.0, now_kwh - saved["baseline"]), 1)
+    DEBUG.update({"counters_now_kwh": round(now_kwh, 3), "units": units, "baseline_kwh": round(saved["baseline"], 3),
+                  "baseline_source": saved["source"], "baseline_date": saved["date"], "today_kwh": result})
     # A counter can be reset or replaced; never show a negative production.
-    return round(max(0.0, now_kwh - saved["baseline"]), 1)
+    return result

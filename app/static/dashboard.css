@@ -295,3 +295,5 @@ body.live { padding: 0 16px 32px; }
 .pricerow .pwin .dot { margin-left: 10px; }
 .screen .pricerow + .pchart { margin-top: 6px; }
 .live .flowfoot, .live .pricerow { font-size: 15px; } .live .pricerow .pnow b { font-size: 22px; }
+.flow .nnow { font-size: 15px; text-anchor: middle; fill: var(--ink); font-family: inherit; letter-spacing: .06em; }
+.flow .nsub .b, .flow tspan.b { font-weight: 700; }

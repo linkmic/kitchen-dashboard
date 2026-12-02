@@ -205,19 +205,22 @@
   {% else %}<line x1="414" y1="62" x2="530" y2="62" class="idle"/>{% endif %}
 
   <circle cx="110" cy="62" r="56" class="node sol {{ 'on' if pv >= 0.05 }}"/>
-  <text x="110" y="72" class="nval">{{ sol.kw | nb if sol.kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="110" y="68" class="nval">{{ sol.kw | nb if sol.kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="110" y="92" class="nnow">nå</text>
   <text x="110" y="148" class="nlabel">SOL</text>
-  <text x="110" y="174" class="nsub">{% if sol.today is not none %}{{ sol.today | nb }} kWh i dag{% else %}–{% endif %}</text>
+  <text x="110" y="174" class="nsub">i dag {% if sol.today is not none %}<tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert{% else %}–{% endif %}</text>
 
   <circle cx="350" cy="62" r="56" class="node"/>
-  <text x="350" y="72" class="nval">{{ home.house_kw | nb if home and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="350" y="68" class="nval">{{ home.house_kw | nb if home and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="350" y="92" class="nnow">nå</text>
   <text x="350" y="148" class="nlabel">HUSET</text>
-  <text x="350" y="174" class="nsub">{% if home and home.house_today is not none %}{{ home.house_today | nb }} kWh i dag{% else %}–{% endif %}</text>
+  <text x="350" y="174" class="nsub">i dag {% if home and home.house_today is not none %}<tspan class="b">{{ home.house_today | nb }} kWh</tspan> brukt{% else %}–{% endif %}</text>
 
   <circle cx="590" cy="62" r="56" class="node {{ 'selling' if exp >= 0.05 }}"/>
-  <text x="590" y="72" class="nval">{{ (exp if exp >= 0.05 else imp) | nb }}<tspan class="nunit"> kW</tspan></text>
-  <text x="590" y="148" class="nlabel">{{ "SELGER" if exp >= 0.05 else "KJØPER" }}</text>
-  <text x="590" y="174" class="nsub">{{ g.import_today | nb }} kjøpt · {{ g.export_today | nb }} solgt</text>
+  <text x="590" y="68" class="nval">{{ (exp if exp >= 0.05 else imp) | nb }}<tspan class="nunit"> kW</tspan></text>
+  <text x="590" y="92" class="nnow">nå</text>
+  <text x="590" y="148" class="nlabel">NETT</text>
+  <text x="590" y="174" class="nsub">i dag <tspan class="b">{{ g.import_today | nb }}</tspan> inn · <tspan class="b">{{ g.export_today | nb }}</tspan> ut</text>
 </svg>
 <div class="flowfoot">
   {% if home and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}

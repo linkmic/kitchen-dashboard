@@ -217,6 +217,13 @@ async def debug_routes():
     return JSONResponse(dict(sorted(names.items(), key=lambda kv: kv[1])))
 
 
+@app.get("/api/debug/solar")
+async def debug_solar():
+    """How today's solar production was worked out: counters now, the midnight baseline and its source."""
+    from .sources.solar import DEBUG
+    return JSONResponse(DEBUG or {"note": "no solar calculation yet (HA_TOKEN and energy.solar_energy set?)"})
+
+
 @app.get("/api/debug/sources")
 async def debug_sources():
     """Status of every data source: real data, sample data (no credentials yet), or the last error."""
