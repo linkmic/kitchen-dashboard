@@ -206,6 +206,12 @@ def find_car_entities(states: dict, term: str) -> dict[str, str]:
                          and any(o.startswith("connected") for o in options(e))])
     if not plugged:
         plugged = first([e for e in sensors if e.endswith(("_charging_connection_status", "_charge_connection_status"))])
+    if not plugged:
+        # Tesla: no cable sensor, but the charging-state sensor (charging / stopped / complete /
+        # disconnected …) tells plugged from unplugged.
+        plugged = first([e for e in sensors if "disconnected" in options(e) and "charging" in options(e)]) \
+            or first([e for e in sensors if e.endswith("_charging") and states[e].get("state") in
+                      ("charging", "stopped", "complete", "starting", "no_power", "disconnected")])
 
     charging = first([e for e in sensors if e != plugged and "charging" in options(e)
                       and any(o in options(e) for o in ("done", "idle", "complete", "stopped", "scheduled"))])
@@ -256,8 +262,10 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "charging": is_charging,
             # None = unknown (no entity configured)
             "plugged": True if is_charging else (
-                (plugged_state in ("on", "true", "connected", "plugged", "plugged_in") or plugged_state.startswith("connected"))
-                if plugged_state and plugged_state != "unavailable"
+                (False if plugged_state in ("disconnected", "off", "false", "unplugged")
+                 else plugged_state in ("on", "true", "connected", "plugged", "plugged_in")
+                 or plugged_state.startswith("connected") or plugged_state in PLUGGED_CHARGING_STATES)
+                if plugged_state and plugged_state not in ("unavailable", "unknown")
                 # no cable sensor: tell from the charging state ("disconnected" = not plugged in);
                 # a binary charging sensor that is off says nothing about the cable
                 else None if str(car.get("charging", "")).startswith("binary_sensor.")

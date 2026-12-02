@@ -97,9 +97,9 @@
       <h4>Laderen i natt</h4>
       {% set pick = plans | selectattr("role", "equalto", "pick") | list %}
       {% if pick %}{% set pl = pick[0] %}
-      <div class="c-plan"><b>{{ pl.label }}</b>{% if pl.status == "plan" %} · lad {{ pl.when }} · ca. {{ pl.cost }} kr{% endif %}
+      <div class="c-plan">{% if pl.status == "plan" %}<b>Lad {{ pl.label }}</b> {{ pl.when }} · ca. {{ pl.cost }} kr{% else %}<b>{{ pl.label }}</b>{% endif %}
         {% if pl.swap_from %}<div class="c-warn">Bytt fra {{ pl.swap_from }}</div>{% elif pl.plugged is sameas false %}<div class="c-warn">Ikke koblet til</div>{% endif %}</div>
-      {% for o in plans if o.role == "wait" %}<div class="c-sub">{{ o.label }} kan vente</div>{% endfor %}
+      {% for o in plans if o.role == "wait" %}<div class="c-sub">{{ o.label }} kan vente ({{ o.battery }} %)</div>{% endfor %}
       {% elif plans %}<div class="c-plan">Begge bilene har nok strøm</div>{% endif %}
       {% if s.waste and s.waste.next %}
       <h4 class="c-h2">Søppel</h4>
