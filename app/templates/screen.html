@@ -20,7 +20,7 @@
     {% endif %}
   </div>
   <div class="col">
-    <h2>{{ i.bus(26) }} Buss – gå senest</h2>
+    <h2>{{ i.bus(26) }} Buss</h2>
     <table class="r-bus">
       {% for d in next_buses %}
       <tr class="{{ 'first' if loop.first }} {{ 'cancel' if d.cancelled }}">
