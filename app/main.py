@@ -264,6 +264,14 @@ async def debug_routes():
     return JSONResponse(dict(sorted(names.items(), key=lambda kv: kv[1])))
 
 
+@app.get("/api/debug/tunnel")
+async def debug_tunnel():
+    """What was read from Vegvesen's messages about the tunnel, and the result shown."""
+    from .sources.tunnel import DEBUG
+    return JSONResponse({**DEBUG, "shown": STATE["tunnel"]["data"]} if DEBUG else
+                        {"note": "no tunnel data yet (VEGVESEN_USER / VEGVESEN_PASSWORD set?)"})
+
+
 @app.get("/api/debug/solar")
 async def debug_solar():
     """How today's solar production was worked out: counters now, the midnight baseline and its source."""

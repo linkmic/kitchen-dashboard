@@ -113,6 +113,14 @@ def _merge(periods: list[tuple]) -> list[tuple]:
     return merged
 
 
+# What the last classification read from Vegvesen's messages, shown on /api/debug/tunnel.
+DEBUG: dict = {}
+
+
+def _situation_id(rec) -> str | None:
+    return rec.get("id") or next((v for k, v in rec.attrib.items() if _local(k) == "id"), None)
+
+
 def classify(xml_bytes: bytes, now: datetime) -> dict:
     words = [w.lower() for w in CONFIG["tunnel"]["match"]]
     events = []
@@ -131,7 +139,17 @@ def classify(xml_bytes: bytes, now: datetime) -> dict:
         kind = "closed" if any(w in text for w in CLOSED_WORDS) else \
                "convoy" if any(w in text for w in CONVOY_WORDS) else "info"
         events.append({"kind": kind, "start": start, "end": end, "comment": comment,
-                       "windows": _daily_windows(rec, comment)})
+                       "windows": _daily_windows(rec, comment), "id": _situation_id(rec)})
+    DEBUG.clear()
+    DEBUG["read_at"] = now.isoformat()
+    DEBUG["messages"] = [{
+        "id": e["id"], "kind": e["kind"],
+        "valid_from": e["start"].isoformat() if e["start"] else None,
+        "valid_to": e["end"].isoformat() if e["end"] else None,
+        "daily_hours": [f"{st:%H:%M}–{en:%H:%M}" + (f" (days {sorted(d)})" if d else "") for st, en, d in e["windows"]],
+        "text": e["comment"],
+        "periods_around_now": [f"{b:%a %d.%m %H:%M} – {f:%a %d.%m %H:%M}" for b, f in _occurrences(e, now)],
+    } for e in events]
 
     def fmt(t):
         return t.strftime("%H:%M") if t else "?"
