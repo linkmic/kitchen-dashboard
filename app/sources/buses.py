@@ -25,11 +25,6 @@ query ($id: String!) {
 """
 
 
-async def fetch_morning(client: httpx.AsyncClient) -> list[dict]:
-    """The morning screen's own rows (morning_buses in config), e.g. only the lines to work."""
-    return await fetch(client, CONFIG.get("morning_buses") or CONFIG.get("buses", []))
-
-
 async def fetch(client: httpx.AsyncClient, rows: list[dict] | None = None) -> list[dict]:
     rows = CONFIG.get("buses", []) if rows is None else rows
     per_row = CONFIG.get("bus_departures_per_row", 4)
@@ -53,6 +48,9 @@ async def fetch(client: httpx.AsyncClient, rows: list[dict] | None = None) -> li
                 continue
             code = c["serviceJourney"]["line"]["publicCode"]
             if lines and code not in lines:
+                continue
+            towards = (row.get("towards") or "").lower()
+            if towards and towards not in (c["destinationDisplay"]["frontText"] or "").lower():
                 continue
             expected = datetime.fromisoformat(c["expectedDepartureTime"]).astimezone(TZ)
             aimed = datetime.fromisoformat(c["aimedDepartureTime"]).astimezone(TZ)

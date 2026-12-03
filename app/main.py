@@ -32,7 +32,6 @@ templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".",
 # name -> (fetch function, seconds between polls)
 SOURCES = {
     "buses": (buses.fetch, 60),
-    "buses_morning": (buses.fetch_morning, 60),
     "home": (homeassistant.fetch, 60),
     "weather": (weather.fetch, 600),
     "prices": (tibber.fetch, 900),
@@ -138,7 +137,7 @@ def context(request: Request, view: str) -> dict:
         # Order: urgent tips, then road news (Rv165, tunnel, E18), then ordinary tips like the bins.
         "alerts": sorted(tips + [{**n, "road": True} for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
                          key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
-        "next_buses": merged_buses(data.get("buses_morning") or data.get("buses")),
+        "next_buses": merged_buses(data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,
         "plan_starts": sorted({st for pl in plans for st in pl.get("starts", [])}),

@@ -7,8 +7,9 @@ The feed covers all of Norway, so we only keep situation records that mention th
 then decide whether any of them closes it now or later today.
 """
 import logging
+import re
 import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta
+from datetime import datetime, time, timedelta
 
 import httpx
 
@@ -52,6 +53,52 @@ def _comment(el) -> str:
     return ""
 
 
+DAY_NAMES = {"monday": 0, "tuesday": 1, "wednesday": 2, "thursday": 3, "friday": 4, "saturday": 5, "sunday": 6}
+# "mellom 23:00 og 05:00", "fra kl. 23.00 til 05.00", "23:00-05:00"
+WINDOW_TEXT = re.compile(r"(?:mellom|fra)?\s*(?:kl\.?\s*)?(\d{1,2})[:.](\d{2})\s*(?:og|til|-|–)\s*(?:kl\.?\s*)?(\d{1,2})[:.](\d{2})")
+
+
+def _daily_window(rec, comment: str):
+    """The hours a recurring closure applies each day, e.g. (23:00, 05:00), and which weekdays.
+    From the structured recurring period if Vegvesen sends one, otherwise from the message text."""
+    starts = [n.text for n in rec.iter() if _local(n.tag) == "startTimeOfPeriod" and n.text]
+    ends = [n.text for n in rec.iter() if _local(n.tag) == "endTimeOfPeriod" and n.text]
+    days = {DAY_NAMES[n.text.strip().lower()] for n in rec.iter()
+            if _local(n.tag) == "applicableDay" and n.text and n.text.strip().lower() in DAY_NAMES}
+    if starts and ends:
+        try:
+            st, en = time.fromisoformat(starts[0][:8]), time.fromisoformat(ends[0][:8])
+            return st, en, days
+        except ValueError:
+            pass
+    m = WINDOW_TEXT.search(comment or "")
+    if m:
+        h1, m1, h2, m2 = (int(x) for x in m.groups())
+        if h1 < 24 and h2 < 24:
+            return time(h1, m1), time(h2, m2), days
+    return None
+
+
+def _occurrences(e, now: datetime):
+    """The concrete closure periods around now: one per day for a recurring window, or the whole
+    validity period for a one-off closure."""
+    if not e["window"]:
+        yield (e["start"] or now - timedelta(days=1)), (e["end"] or now + timedelta(days=365))
+        return
+    st, en, days = e["window"]
+    for offset in (-1, 0, 1):
+        day = (now + timedelta(days=offset)).date()
+        if days and day.weekday() not in days:
+            continue
+        begin = datetime.combine(day, st, now.tzinfo)
+        finish = datetime.combine(day + timedelta(days=1) if en <= st else day, en, now.tzinfo)
+        if e["start"] and finish <= e["start"]:
+            continue
+        if e["end"] and begin >= e["end"]:
+            continue
+        yield max(begin, e["start"]) if e["start"] else begin, min(finish, e["end"]) if e["end"] else finish
+
+
 def classify(xml_bytes: bytes, now: datetime) -> dict:
     words = [w.lower() for w in CONFIG["tunnel"]["match"]]
     events = []
@@ -66,30 +113,30 @@ def classify(xml_bytes: bytes, now: datetime) -> dict:
         end = _time(rec, "overallEndTime")
         if end and end < now:
             continue
+        comment = _comment(rec)
         kind = "closed" if any(w in text for w in CLOSED_WORDS) else \
                "convoy" if any(w in text for w in CONVOY_WORDS) else "info"
-        events.append({"kind": kind, "start": start, "end": end, "comment": _comment(rec)})
-
-    def active(e):
-        return (e["start"] is None or e["start"] <= now)
+        events.append({"kind": kind, "start": start, "end": end, "comment": comment,
+                       "window": _daily_window(rec, comment)})
 
     def fmt(t):
         return t.strftime("%H:%M") if t else "?"
 
     for kind, status_text in (("closed", "STENGT"), ("convoy", "KOLONNE")):
-        live = [e for e in events if e["kind"] == kind and active(e)]
-        if live:
-            e = live[0]
-            # detail stays short for the screen; Vegvesen's full message is kept as comment
-            return {"status": kind, "title": status_text,
-                    "detail": f"til {fmt(e['end'])}" if e["end"] else "",
-                    "comment": e["comment"][:200]}
-    upcoming = sorted((e for e in events if e["kind"] == "closed" and e["start"]
-                       and e["start"] < now + timedelta(hours=18)), key=lambda e: e["start"])
+        for e in (e for e in events if e["kind"] == kind):
+            for begin, finish in _occurrences(e, now):
+                if begin <= now < finish:
+                    # detail stays short for the screen; Vegvesen's full message is kept as comment
+                    return {"status": kind, "title": status_text,
+                            "detail": f"til {fmt(finish)}" if finish - now < timedelta(days=2) else "",
+                            "comment": e["comment"][:200]}
+    upcoming = sorted((b, f) for e in events if e["kind"] == "closed"
+                      for b, f in _occurrences(e, now) if now < b < now + timedelta(hours=18))
     if upcoming:
-        e = upcoming[0]
+        begin, finish = upcoming[0]
+        tonight = begin.date() == now.date() or (begin.hour < 6 and begin.date() == now.date() + timedelta(days=1))
         return {"status": "planned", "title": "ÅPEN",
-                "detail": f"Stengt {fmt(e['start'])}–{fmt(e['end'])}"}
+                "detail": f"{'Stengt i natt' if tonight and begin.hour >= 18 or begin.hour < 6 else 'Stengt'} {fmt(begin)}–{fmt(finish)}"}
     return {"status": "open", "title": "ÅPEN", "detail": "Ingen meldte stengninger"}
 
 

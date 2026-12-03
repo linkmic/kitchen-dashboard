@@ -41,46 +41,24 @@ charging:
   chargers: 1
   ready_by: {weekdays: "07:00", weekend: "09:00"}
 
-# Bus departures from Entur. Each row shows the next departures from one platform (quay).
-# Quay ids decide the direction; remove `lines` to show every line from that platform.
+# Bus departures from Entur, shown at any time of day: the next departures from these stops,
+# merged into one list in time order. quay = platform (sets the direction), lines = which lines,
+# towards = a word in the destination. walk_minutes: time from the door to the stop ("leave by").
 # Find ids at https://stoppested.entur.org
 buses:
-# walk_minutes: time from the door to the stop. The morning screen shows "leave by" times from it.
-buses:
   - label: Slemmestad → Oslo
     stop: NSR:StopPlace:14944
     quay: NSR:Quay:25813
-    lines: ["250"]
-    walk_minutes: 8
-  - label: Slemmestad → Asker
-    stop: NSR:StopPlace:14944
-    quay: NSR:Quay:25813
-    lines: ["260", "260E"]
-    walk_minutes: 8
-  - label: Odalsveien → Oslo
-    stop: NSR:StopPlace:16339
-    quay: NSR:Quay:28444
-    lines: ["250", "255", "255E"]
-    walk_minutes: 8
-  - label: Prestenga → Asker
-    stop: NSR:StopPlace:16336
-    quay: NSR:Quay:28438
-    lines: ["260", "260E"]
-    walk_minutes: 6
-bus_departures_per_row: 4
-
-# The morning screen shows only the buses to work: the 250E and 255E toward Oslo.
-morning_buses:
-  - label: Slemmestad → Oslo
-    stop: NSR:StopPlace:14944
-    quay: NSR:Quay:25813
-    lines: ["250E", "255E"]
+    lines: ["250", "250E"]
+    towards: Nationaltheatret
     walk_minutes: 8
   - label: Odalsveien → Oslo
     stop: NSR:StopPlace:16339
     quay: NSR:Quay:28444
     lines: ["255E"]
+    towards: Nationaltheatret
     walk_minutes: 8
+bus_departures_per_row: 4
 
 news:
   feeds:
