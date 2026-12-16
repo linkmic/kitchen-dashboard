@@ -176,6 +176,12 @@ async def live(request: Request):
     return templates.TemplateResponse(request, "dashboard.html", context(request, "live"))
 
 
+@app.get("/tablet", response_class=HTMLResponse)
+async def tablet(request: Request):
+    """Full-screen landscape layout for a wall tablet (e.g. Galaxy Tab A7 in Fully Kiosk)."""
+    return templates.TemplateResponse(request, "dashboard.html", context(request, "tablet"))
+
+
 @app.get("/frame", response_class=HTMLResponse)
 async def frame(request: Request, layout: str = ""):
     """What the e-ink frame shows: the compact layout for the E1001, the full one for the E1004.
@@ -270,6 +276,13 @@ async def debug_tunnel():
     from .sources.tunnel import DEBUG
     return JSONResponse({**DEBUG, "shown": STATE["tunnel"]["data"]} if DEBUG else
                         {"note": "no tunnel data yet (VEGVESEN_USER / VEGVESEN_PASSWORD set?)"})
+
+
+@app.get("/api/debug/vacuum")
+async def debug_vacuum():
+    """Which Home Assistant entities were picked for the robot vacuum."""
+    home = STATE["home"]["data"] or {}
+    return JSONResponse(home.get("vacuum") or {"note": "no vacuum data (home_assistant.vacuum set in config.yaml?)"})
 
 
 @app.get("/api/debug/solar")

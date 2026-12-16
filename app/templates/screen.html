@@ -5,7 +5,7 @@
 <section class="body screen">
   <div class="col">
     <h2>Været i dag</h2>
-    {% if w %}{{ P.curve(w.hours, 700, 250) }}{{ P.days(w.days) }}{% endif %}
+    {% if w %}{{ P.curve(w.hours, 700, 210 if view == 'tablet' else 250) }}{{ P.days(w.days) }}{% endif %}
   </div>
   <div class="col">
     <h2>{{ i.bolt(26) }} Strøm og sol</h2>

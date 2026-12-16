@@ -9,6 +9,15 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 - **Home**: front door lock (Yale Doorman via Verisure), room temperature and CO₂, Tesla and EX30 battery, heat pump, what's playing
 - **Local news** from RHA, Budstikka and NRK, optionally summarised once a day by Claude
 
+## Wall tablet
+
+A landscape tablet (e.g. a used Samsung Galaxy Tab A7) in Fully Kiosk Browser shows
+**`http://<nuc>:8080/tablet`**: the colour layout scaled to fill the screen, with the front door,
+Stue (temperature and CO₂), both cars and the Roborock in the status bar. Setup guide:
+[docs/tablet.md](docs/tablet.md).
+
+![tablet](docs/tablet.png)
+
 ## Two layouts
 
 **The e-ink frame (reTerminal E1001, 7.5", black and white, 800×480)** gets a compact screen with

@@ -380,3 +380,43 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 .okc { color: var(--green); font-weight: 700; }
 .live .r-bus { font-size: 16px; } .live .r-bus .t { font-size: 26px; width: 92px; } .live .r-bus .t small { font-size: 11px; }
 .r-bus td:nth-child(2) { padding-left: 14px; width: 80px; }
+
+/* ---------- status bar: room and vacuum cells ---------- */
+.cell.room .cval { gap: 12px; }
+.cell.room.co2bad .cval { color: var(--red); }
+.cell.vacuum .cval { font-size: 22px; gap: 6px; }
+.cell.vacuum .cnote { font-size: 16px; }
+.cell.vacuum.cleaning .cval { color: var(--green); }
+.cell.vacuum.error .cval { color: var(--red); }
+
+/* ======================================================================
+   Wall tablet (Galaxy Tab A7, landscape): a fixed 1600x1000 canvas scaled to the screen,
+   frame geometry with the softer LCD colours.
+   ====================================================================== */
+body.tablet { --ink: #1f1d24; --paper: #f7f4ee; --red: #c23b2e; --yellow: #f0c541; --blue: #2f5aa8; --green: #3d7c52; --muted: #6c6873; --rule: #d9d4ca;
+  width: 100vw; height: 100vh; overflow: hidden; background: var(--paper); }
+.tablet .sheet { position: absolute; transform-origin: top left; width: 1600px; height: 1000px; padding: 26px 44px 14px; gap: 14px; }
+.tablet .day { font-size: 60px; }
+.tablet .kicker { font-size: 19px; }
+.tablet .wnow .temp { font-size: 88px; }
+.tablet .wnow > .icon { width: 80px; height: 80px; }
+.tablet .cell { padding: 8px 14px 10px; }
+.tablet .cval { font-size: 24px; }
+.tablet .tip { font-size: 20px; padding: 5px 14px; }
+.tablet .body.screen { row-gap: 12px; }
+.tablet h2 { font-size: 18px; margin-bottom: 8px; padding-bottom: 6px; }
+.tablet .flow { max-height: 158px; }
+.tablet .r-bus .t { font-size: 34px; }
+.tablet .r-bus td { padding: 3px 0; }
+.tablet .foot { font-size: 13px; }
+.tablet .flowfoot { font-size: 18px; margin: 0 0 6px; padding-bottom: 6px; }
+.tablet .pricerow { font-size: 18px; } .tablet .pricerow .pnow b { font-size: 26px; }
+.tablet .plans { gap: 6px; }
+.tablet .plan { padding-bottom: 6px; }
+.tablet .cname, .tablet .ppct { font-size: 22px; }
+.tablet .prange { font-size: 17px; }
+.tablet .battery { height: 18px; margin: 4px 8px 3px 0; }
+.tablet .pwhen { font-size: 19px; }
+.tablet .waste h3 { margin: 8px 0 4px; }
+.tablet .wrow { font-size: 19px; padding: 1px 0; }
+.tablet .days { margin-top: 6px; padding-top: 6px; }

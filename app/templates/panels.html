@@ -10,6 +10,12 @@
     <div class="cval"><span class="dot"></span>{{ lock.text | capitalize }}</div>
   </div>
   {% endfor %}
+  {% if home and home.rooms and home.rooms[0].temp is not none %}{% set r0 = home.rooms[0] %}
+  <div class="cell room {{ 'co2bad' if r0.co2 and r0.co2 > 1000 }}">
+    <div class="clabel">{{ r0.label }}</div>
+    <div class="cval">{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}</div>
+  </div>
+  {% endif %}
   {% for c in (home.cars if home else []) %}
   {% set b = c.battery or 0 %}
   <div class="cell car {{ 'charging' if c.charging else 'plugged' if c.plugged else 'off' if c.plugged is sameas false else '' }}">
@@ -23,6 +29,13 @@
     </div>
   </div>
   {% endfor %}
+  {% if home and home.vacuum %}{% set v = home.vacuum %}
+  <div class="cell vacuum {{ v.state or '' }}">
+    <div class="clabel">{{ v.label }}</div>
+    <div class="cval">{% if v.state in ["cleaning", "returning", "error", "paused"] or not (v.next or v.last) %}{{ v.text }}
+      {% elif v.next %}<span class="cnote">neste</span> {{ v.next }}{% else %}<span class="cnote">sist</span> {{ v.last }}{% endif %}</div>
+  </div>
+  {% endif %}
 </section>
 {%- endmacro %}
 

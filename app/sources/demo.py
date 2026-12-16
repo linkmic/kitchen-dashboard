@@ -21,6 +21,7 @@ def home() -> dict:
                  {"label": "EX30", "battery": 34, "range": 142, "charging": False, "plugged": False,
                   "capacity_kwh": 64, "charge_kw": 7, "target": 80}],
         "locks": [{"label": "Hoveddøra", "state": "locked", "text": "låst"}],
+        "vacuum": {"label": "Roborock", "state": "docked", "text": "I dokken", "next": "i morgen 10:00", "last": "i går 10:42"},
         "media": [{"label": "Bluesound", "state": "playing", "title": "Röyksopp – Eple"},
                   {"label": "Samsung TV", "state": "off", "title": ""},
                   {"label": "TCL TV", "state": "off", "title": ""}],

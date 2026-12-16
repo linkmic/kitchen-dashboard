@@ -136,6 +136,13 @@ home_assistant:
     # export_power: sensor.hjem_power_production
     # import_today: sensor.hjem_accumulated_consumption
     # export_today: sensor.hjem_accumulated_production
+  # Robot vacuum, shown in the status bar: the next scheduled clean if Home Assistant has it
+  # (otherwise when it last cleaned), or that it is cleaning now. match: a word in its entity ids.
+  # If the schedule isn't found, name its sensor with next: (see /api/debug/vacuum).
+  vacuum:
+    label: Roborock
+    match: roborock
+    # next: sensor.roborock_next_scheduled_clean
   # Door locks, shown in the header on every screen (green = locked, red = unlocked).
   locks:
     - {label: Hoveddøra, entity: lock.hoveddor}       # Yale Doorman via Verisure
