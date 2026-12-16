@@ -1,15 +1,17 @@
 /* Kitchen dashboard. One stylesheet, two views:
    .frame  fixed 1600x1200 for the e-ink panel, using only the six pure Spectra 6 colours
-   .live   responsive page for phones and tablets, softer colours and dark mode
+   .live   responsive page for phones and tablets, a soft Scandinavian palette and dark mode
+   .tablet the wall tablet: frame geometry, the same soft palette
 
    Layout (every screen): header (date | weather) · status bar · tips · two equal columns · footer.
    Type scale: hero numbers (.big ~64px), body (~22–26px), labels (small caps ~16–20px). */
 
-:root { --ink: #000; --paper: #fff; --red: #f00; --yellow: #ff0; --blue: #00f; --green: #0a0; --muted: #000; --rule: #000; }
+:root { --ink: #000; --paper: #fff; --red: #f00; --yellow: #ff0; --blue: #00f; --green: #0a0; --muted: #000; --rule: #000; --on-accent: #000; }
 body.frame { --green: #0f0; }
-body.live { --ink: #1f1d24; --paper: #f7f4ee; --red: #c23b2e; --yellow: #f0c541; --blue: #2f5aa8; --green: #3d7c52; --muted: #6c6873; --rule: #d9d4ca; }
+/* Scandinavian living room: washed linen walls, dark grey sofa, light oak, cognac leather, moss, fjord blue. */
+body.live, body.tablet { --ink: #2e2f31; --paper: #efe9df; --red: #a8572f; --yellow: #d9b886; --blue: #56728c; --green: #6c8565; --muted: #7d766c; --rule: #d6cbbb; --on-accent: #2e2f31; }
 @media (prefers-color-scheme: dark) {
-  body.live { --ink: #ece8e1; --paper: #1b1a1f; --red: #e2675a; --yellow: #e9c25a; --blue: #7aa2e6; --green: #6fb487; --muted: #a19ca8; --rule: #3a3840; }
+  body.live { --ink: #ebe4d8; --paper: #26272a; --red: #d08a5c; --yellow: #c9a874; --blue: #8fa9c0; --green: #93ab8a; --muted: #a39b8f; --rule: #3d3e41; --on-accent: #232427; }
 }
 
 * { box-sizing: border-box; }
@@ -65,7 +67,7 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .tips { display: flex; flex-wrap: wrap; gap: 12px; }
 .tip { font-size: 22px; font-weight: 600; padding: 7px 16px; border-radius: 8px; border: 3px solid var(--ink); }
 .tip.alert { background: var(--red); border-color: var(--red); color: var(--paper); }
-.tip.warn { background: var(--yellow); color: #000; }
+.tip.warn { background: var(--yellow); color: var(--on-accent); }
 
 /* ---------- weather ---------- */
 .curve { display: block; width: 100%; height: auto; }
@@ -99,7 +101,7 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .dep sup { color: var(--red); font-size: 17px; font-weight: 700; margin-left: 2px; }
 .dep.cancel { color: var(--red); text-decoration: line-through; }
 .dep .leave { font-size: 19px; font-weight: 600; color: var(--red); }
-.dep.first .leave { background: var(--yellow); color: #000; padding: 0 6px; border-radius: 4px; align-self: flex-start; }
+.dep.first .leave { background: var(--yellow); color: var(--on-accent); padding: 0 6px; border-radius: 4px; align-self: flex-start; }
 .buses.hero .busrow { padding: 12px 0 16px; }
 .buses.hero .busl { font-size: 26px; }
 .buses.hero .times { font-size: 64px; gap: 56px; letter-spacing: -.01em; }
@@ -142,7 +144,7 @@ i.dot.good { background: var(--green); } i.dot.bad { background: var(--red); }
 /* ---------- waste ---------- */
 .wrow { display: flex; gap: 14px; align-items: baseline; font-size: 22px; padding: 3px 0; }
 .wwhen { font-weight: 700; min-width: 170px; }
-.wrow.soon .wwhen { background: var(--yellow); color: #000; padding: 0 8px; border-radius: 4px; min-width: 0; margin-right: 8px; }
+.wrow.soon .wwhen { background: var(--yellow); color: var(--on-accent); padding: 0 8px; border-radius: 4px; min-width: 0; margin-right: 8px; }
 
 /* ---------- charging ---------- */
 .plans { display: grid; gap: 14px; }
@@ -152,7 +154,7 @@ i.dot.good { background: var(--green); } i.dot.bad { background: var(--red); }
 .cname { font-size: 26px; font-weight: 800; }
 .ppct { font-size: 26px; font-weight: 700; }
 .prange { font-size: 20px; }
-.tag { margin-left: auto; align-self: center; font-size: 17px; font-weight: 700; padding: 2px 12px; border-radius: 99px; background: var(--yellow); color: #000; border: 2px solid var(--ink); }
+.tag { margin-left: auto; align-self: center; font-size: 17px; font-weight: 700; padding: 2px 12px; border-radius: 99px; background: var(--yellow); color: var(--on-accent); border: 2px solid var(--ink); }
 .battery { height: 26px; border: 2.5px solid var(--ink); border-radius: 5px; padding: 2px; position: relative; margin: 8px 8px 6px 0; }
 .battery::after { content: ""; position: absolute; right: -7px; top: 6px; width: 4px; height: 9px; background: var(--ink); border-radius: 0 2px 2px 0; }
 .battery span { display: block; height: 100%; border-radius: 2px; }
@@ -279,7 +281,7 @@ body.live { padding: 0 16px 32px; }
 .flow .node.selling { stroke: var(--green); stroke-width: 6; }
 .flow .nval { font-size: 30px; font-weight: 700; text-anchor: middle; fill: var(--ink); font-family: inherit; }
 .body.live .flow .nval, .live .flow .nval { fill: var(--ink); }
-.flow .node.sol.on + .nval { fill: #000; }
+.flow .node.sol.on + .nval { fill: var(--on-accent); }
 .flow .nunit { font-size: 18px; font-weight: 500; }
 .flow .nlabel { font-size: 16px; font-weight: 700; letter-spacing: .12em; text-anchor: middle; fill: var(--ink); font-family: inherit; }
 .flow .nsub { font-size: 18px; text-anchor: middle; fill: var(--ink); font-family: inherit; }
@@ -375,7 +377,7 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 .r-bus tr.cancel .t { color: var(--red); text-decoration: line-through; }
 .r-bus .stop { padding-left: 14px; }
 .r-bus .leave { text-align: right; font-weight: 700; color: var(--red); }
-.r-bus tr.first .leave span { background: var(--yellow); color: #000; padding: 1px 10px; border-radius: 5px; }
+.r-bus tr.first .leave span { background: var(--yellow); color: var(--on-accent); padding: 1px 10px; border-radius: 5px; }
 .flag { display: inline-block; background: var(--red); color: var(--paper); font-weight: 700; font-size: .85em; padding: 1px 10px; border-radius: 5px; }
 .okc { color: var(--green); font-weight: 700; }
 .live .r-bus { font-size: 16px; } .live .r-bus .t { font-size: 26px; width: 92px; } .live .r-bus .t small { font-size: 11px; }
@@ -393,7 +395,7 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
    Wall tablet (Galaxy Tab A7, landscape): a fixed 1600x1000 canvas scaled to the screen,
    frame geometry with the softer LCD colours.
    ====================================================================== */
-body.tablet { --ink: #1f1d24; --paper: #f7f4ee; --red: #c23b2e; --yellow: #f0c541; --blue: #2f5aa8; --green: #3d7c52; --muted: #6c6873; --rule: #d9d4ca;
+body.tablet {
   width: 100vw; height: 100vh; overflow: hidden; background: var(--paper); }
 .tablet .sheet { position: absolute; transform-origin: top left; width: 1600px; height: 1000px; padding: 26px 44px 14px; gap: 14px; }
 .tablet .day { font-size: 60px; }
