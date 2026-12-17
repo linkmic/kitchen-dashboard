@@ -13,7 +13,7 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 
 A landscape tablet (e.g. a used Samsung Galaxy Tab A7) in Fully Kiosk Browser shows
 **`http://<nuc>:8080/tablet`**: the colour layout scaled to fill the screen, with the front door,
-Stue (temperature and CO₂), both cars and the Roborock in the status bar. Setup guide:
+Stue (temperature and CO₂) and both cars in the status bar. Setup guide:
 [docs/tablet.md](docs/tablet.md).
 
 ![tablet](docs/tablet.png)

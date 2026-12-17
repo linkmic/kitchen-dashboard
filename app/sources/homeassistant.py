@@ -242,50 +242,6 @@ PLUGGED_CHARGING_STATES = {"charging", "stopped", "complete", "starting", "no_po
                            "done", "scheduled", "discharging"}
 
 
-VACUUM_TEXT = {"cleaning": "Støvsuger nå", "returning": "På vei til dokken", "docked": "I dokken",
-               "idle": "Venter", "paused": "Pause", "error": "Feil"}
-WEEKDAYS_SHORT = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
-
-
-def _when(ts: datetime, now: datetime) -> str:
-    days = (ts.date() - now.date()).days
-    day = "i dag" if days == 0 else "i morgen" if days == 1 else "i går" if days == -1 else WEEKDAYS_SHORT[ts.weekday()]
-    return f"{day} {ts:%H:%M}"
-
-
-def vacuum_status(states: dict, cfg: dict | None, now: datetime) -> dict | None:
-    """The robot vacuum: its state, and the next scheduled clean if Home Assistant has it
-    (otherwise when it last cleaned). Entities are found from a word in their ids (cfg.match,
-    e.g. "roborock"); cfg.next can name the schedule sensor explicitly."""
-    if not cfg:
-        return None
-    term = str(cfg.get("match", "")).lower()
-    ids = [e for e in states if term and term in e.lower()]
-    vac = cfg.get("entity") or next((e for e in sorted(ids) if e.startswith("vacuum.")), None)
-
-    def stamp(entity):
-        try:
-            return datetime.fromisoformat(states[entity]["state"].replace("Z", "+00:00")).astimezone(TZ)
-        except (KeyError, ValueError, AttributeError):
-            return None
-
-    timestamps = [e for e in ids if e.startswith("sensor.")
-                  and states[e].get("attributes", {}).get("device_class") == "timestamp"]
-    nxt_entity = cfg.get("next") or next((e for e in sorted(timestamps)
-                                          if any(w in e for w in ("next", "schedule", "timer", "neste"))), None)
-    last_entity = next((e for e in sorted(timestamps) if "last" in e and ("end" in e or "clean" in e)), None)
-    nxt, last = stamp(nxt_entity) if nxt_entity else None, stamp(last_entity) if last_entity else None
-    state = states.get(vac, {}).get("state") if vac else None
-    return {
-        "label": cfg.get("label", "Støvsuger"),
-        "state": state,
-        "text": VACUUM_TEXT.get(state, state or "–"),
-        "next": _when(nxt, now) if nxt and nxt > now else None,
-        "last": _when(last, now) if last and last <= now else None,
-        "entities": {"vacuum": vac, "next": nxt_entity, "last": last_entity},
-    }
-
-
 def shape(states: dict, devices: dict | None = None, energy: dict | None = None) -> dict:
     devices = devices or {}
     energy = energy or {}
@@ -360,7 +316,6 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
                   "triggered": alarm_state == "triggered"},
         "cars": cars,
         "media": media,
-        "vacuum": vacuum_status(states, ha.get("vacuum"), datetime.now(TZ)),
         "locks": [{"label": lk["label"],
                    "state": states.get(lk["entity"], {}).get("state", "unavailable"),
                    "text": LOCK_TEXT.get(states.get(lk["entity"], {}).get("state"), "–")}

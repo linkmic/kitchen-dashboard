@@ -29,13 +29,6 @@
     </div>
   </div>
   {% endfor %}
-  {% if home and home.vacuum %}{% set v = home.vacuum %}
-  <div class="cell vacuum {{ v.state or '' }}">
-    <div class="clabel">{{ v.label }}</div>
-    <div class="cval">{% if v.state in ["cleaning", "returning", "error", "paused"] or not (v.next or v.last) %}{{ v.text }}
-      {% elif v.next %}<span class="cnote">neste</span> {{ v.next }}{% else %}<span class="cnote">sist</span> {{ v.last }}{% endif %}</div>
-  </div>
-  {% endif %}
 </section>
 {%- endmacro %}
 

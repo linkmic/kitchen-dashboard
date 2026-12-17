@@ -383,13 +383,9 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 .live .r-bus { font-size: 16px; } .live .r-bus .t { font-size: 26px; width: 92px; } .live .r-bus .t small { font-size: 11px; }
 .r-bus td:nth-child(2) { padding-left: 14px; width: 80px; }
 
-/* ---------- status bar: room and vacuum cells ---------- */
+/* ---------- status bar: room cell ---------- */
 .cell.room .cval { gap: 12px; }
 .cell.room.co2bad .cval { color: var(--red); }
-.cell.vacuum .cval { font-size: 22px; gap: 6px; }
-.cell.vacuum .cnote { font-size: 16px; }
-.cell.vacuum.cleaning .cval { color: var(--green); }
-.cell.vacuum.error .cval { color: var(--red); }
 
 /* ======================================================================
    Wall tablet (Galaxy Tab A7, landscape): a fixed 1600x1000 canvas scaled to the screen,

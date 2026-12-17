@@ -278,13 +278,6 @@ async def debug_tunnel():
                         {"note": "no tunnel data yet (VEGVESEN_USER / VEGVESEN_PASSWORD set?)"})
 
 
-@app.get("/api/debug/vacuum")
-async def debug_vacuum():
-    """Which Home Assistant entities were picked for the robot vacuum."""
-    home = STATE["home"]["data"] or {}
-    return JSONResponse(home.get("vacuum") or {"note": "no vacuum data (home_assistant.vacuum set in config.yaml?)"})
-
-
 @app.get("/api/debug/solar")
 async def debug_solar():
     """How today's solar production was worked out: counters now, the midnight baseline and its source."""
