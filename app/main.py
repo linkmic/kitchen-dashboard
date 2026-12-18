@@ -14,7 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import charts, modes, render
-from .config import CONFIG, DEMO, PANEL, TZ
+from .config import CONFIG, DEMO, NORGESPRIS, PANEL, TZ
 from .sources import buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -24,6 +24,7 @@ PORT = int(os.environ.get("PORT", "8080"))
 HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["temp_curve"] = charts.temp_curve
+templates.env.globals["norgespris"] = NORGESPRIS
 # Cache-busting: the stylesheet URL changes whenever its content does, so browsers never
 # combine new pages with an old cached stylesheet after an update.
 templates.env.globals["css_version"] = hashlib.sha1((HERE / "static" / "dashboard.css").read_bytes()).hexdigest()[:10]

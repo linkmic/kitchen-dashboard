@@ -291,6 +291,8 @@ body.live { padding: 0 16px 32px; }
 .pricerow .chip { margin-left: 0; font-size: 16px; padding: 1px 10px; }
 .pricerow .pwin { margin-left: auto; font-weight: 600; }
 .pricerow .pwin .dot { margin-left: 10px; }
+.pricerow .plabel { font-size: .8em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pricerow .ppay { white-space: nowrap; }
 .screen .pricerow + .pchart { margin-top: 6px; }
 .live .flowfoot, .live .pricerow { font-size: 15px; } .live .pricerow .pnow b { font-size: 22px; }
 .flow .nnow { font-size: 15px; text-anchor: middle; fill: var(--ink); font-family: inherit; letter-spacing: .06em; }

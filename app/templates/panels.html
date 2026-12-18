@@ -169,7 +169,7 @@
 
 {% macro price_now(p) -%}
 <div class="pricenow">
-  <span class="big">{{ p.now | nb(2) }}</span><span class="unit">kr/kWh nå</span>
+  {% if norgespris %}<span class="unit">Spot</span>{% endif %}<span class="big">{{ p.now | nb(2) }}</span><span class="unit">kr/kWh nå{% if norgespris %} · du betaler {{ norgespris | nb(2) }}{% endif %}</span>
   <span class="chip {{ 'good' if p.level in ['CHEAP','VERY_CHEAP'] else 'bad' if p.level in ['EXPENSIVE','VERY_EXPENSIVE'] else 'plain' }}">{{ p.level_text }}</span>
 </div>
 {%- endmacro %}

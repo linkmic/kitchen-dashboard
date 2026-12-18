@@ -64,8 +64,8 @@
     <div class="c-box">
       <h4>Strøm</h4>
       {% if p %}
-      <div class="c-price"><b>{{ p.now | nb(2) }}</b> kr/kWh nå <span class="c-chip">{{ p.level_text }}</span>
-        <span class="c-win">billigst {{ p.cheapest.window }}</span></div>
+      <div class="c-price">{% if norgespris %}Spot {% endif %}<b>{{ p.now | nb(2) }}</b> kr/kWh nå <span class="c-chip">{{ p.level_text }}</span>
+        <span class="c-win">{% if norgespris %}du betaler {{ norgespris | nb(2) }}{% else %}billigst {{ p.cheapest.window }}{% endif %}</span></div>
       {{ P.price_chart(p, width=370, height=47, label_room=15) }}
       {% endif %}
       {% set parts = [] %}
