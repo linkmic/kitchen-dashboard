@@ -58,7 +58,7 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .cell.tunnel.closed .dot, .cell.lock.unlocked .dot, .cell.lock.open .dot, .cell.lock.jammed .dot { background: var(--red); border-color: var(--red); }
 .cell.lock.unlocked .cval, .cell.lock.open .cval, .cell.lock.jammed .cval { color: var(--red); }
 .cell.tunnel.convoy .dot, .cell.lock.locking .dot, .cell.lock.unlocking .dot { background: var(--yellow); }
-.ok { background: var(--green); } .mid { background: var(--yellow); } .low { background: var(--red); }
+.battery .ok { background: var(--green); } .battery .mid { background: var(--yellow); } .battery .low { background: var(--red); }
 
 /* ---------- tips: exceptions only ---------- */
 .tips { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -383,7 +383,7 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 
 /* ---------- status bar: room cell ---------- */
 .cell.room .cval { gap: 12px; }
-.cell.road.ok .dot { background: var(--green); border-color: var(--green); }
+.cell.road.normal .dot { background: var(--green); border-color: var(--green); }
 .cell.road.slow .dot { background: var(--red); border-color: var(--red); }
 .cell.tunnel.unknown .dot, .cell.road.unknown .dot { border-color: var(--muted); }
 .cell.room.co2bad .cval { color: var(--red); }

@@ -28,7 +28,7 @@
   </div>
   {% set r = (travel or [none])[0] %}
   {% set slow = r and r.delay is not none and r.delay >= 5 %}
-  <div class="cell road {{ 'slow' if slow else 'ok' if r and r.minutes else 'unknown' }}">
+  <div class="cell road {{ 'slow' if slow else 'normal' if r and r.minutes else 'unknown' }}">
     <div class="clabel">{{ r.label if r else "E18" }}</div>
     <div class="cval"><span class="dot"></span>
       {%- if not r or not r.minutes %}–<span class="cnote">ingen data</span>
