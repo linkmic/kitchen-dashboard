@@ -30,7 +30,14 @@ templates.env.globals["month_name"] = lambda: MONTHS[datetime.now(TZ).month - 1]
 # Cache-busting: the stylesheet URL changes whenever its content does, so browsers never
 # combine new pages with an old cached stylesheet after an update.
 templates.env.globals["css_version"] = hashlib.sha1((HERE / "static" / "dashboard.css").read_bytes()).hexdigest()[:10]
-templates.env.filters["nb"] = lambda v, digits=1: f"{v:.{digits}f}".replace(".", ",") if v is not None else "–"
+def nb(v, digits=1) -> str:
+    """A number the Norwegian way (1,5); "–" for anything that isn't a number (missing data)."""
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        return "–"
+    return f"{v:.{digits}f}".replace(".", ",")
+
+
+templates.env.filters["nb"] = nb
 
 # name -> (fetch function, seconds between polls)
 SOURCES = {

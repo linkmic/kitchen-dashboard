@@ -45,6 +45,14 @@ PANELS = {
 # The panel type decides the size (old width/height settings are ignored).
 # Norgespris: a fixed energy price (kr/kWh incl. VAT) for what the house buys from the grid,
 # up to 5000 kWh a month. None = pay the spot price. Sold solar power is still paid at spot price.
-NORGESPRIS = (CONFIG.get("prices") or {}).get("norgespris")
+def _price(v) -> float | None:
+    """0.50, "0.50" or "0,50" (a Norwegian decimal comma) all mean 50 øre."""
+    try:
+        return float(str(v).replace(",", ".")) if v not in (None, "", False) else None
+    except ValueError:
+        return None
+
+
+NORGESPRIS = _price((CONFIG.get("prices") or {}).get("norgespris"))
 
 PANEL = PANELS.get(CONFIG.get("frame", {}).get("panel", "e1001"), PANELS["e1001"])

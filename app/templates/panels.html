@@ -179,7 +179,7 @@
 <div class="pnotes">
   <span><i class="dot good"></i>Billigst <b>{{ p.cheapest.window }}</b> · {{ p.cheapest.price | nb(2) }} kr</span>
   <span><i class="dot bad"></i>Dyrest <b>{{ p.dearest.window }}</b> · {{ p.dearest.price | nb(2) }} kr</span>
-  {% if g.import_today is not none %}<span class="today">I dag: <b>{{ g.import_today | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | round | int }} kr</b>{% endif %}</span>{% endif %}
+  {% if g.import_today is number %}<span class="today">I dag: <b>{{ g.import_today | nb }} kWh</b>{% if g.cost_today is number %} · ca. <b>{{ g.cost_today | round | int }} kr</b>{% endif %}</span>{% endif %}
 </div>
 {%- endmacro %}
 
@@ -217,10 +217,10 @@
   {% else %}<line x1="414" y1="62" x2="530" y2="62" class="idle"/>{% endif %}
 
   <circle cx="110" cy="62" r="56" class="node sol {{ 'on' if pv >= 0.05 }}"/>
-  <text x="110" y="68" class="nval">{{ sol.kw | nb if sol.kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  <text x="110" y="68" class="nval">{{ sol.kw | nb if sol.kw is number else "–" }}<tspan class="nunit"> kW</tspan></text>
   <text x="110" y="92" class="nnow">nå</text>
   <text x="110" y="148" class="nlabel">SOL</text>
-  {% if sol.today is not none %}<text x="110" y="174" class="nsub">i dag <tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert</text>{% endif %}
+  {% if sol.today is number %}<text x="110" y="174" class="nsub">i dag <tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert</text>{% endif %}
 
   <circle cx="350" cy="62" r="56" class="node"/>
   <text x="350" y="68" class="nval">{{ home.house_kw | nb if home and home.house_kw is defined and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
@@ -236,9 +236,9 @@
 </svg>
 <div class="flowfoot">
   {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
-  {% if g.cost_today is not none %}<span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span>{% endif %}
+  {% if g.cost_today is number %}<span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span>{% endif %}
   {# This month's highest hour of grid import: what the capacity part of the grid rent is based on. #}
-  {% if g.peak_hour is not none %}<span class="peak">Høyeste time i {{ month_name() }} <b>{{ g.peak_hour | nb }} kW</b>{% if g.peak_hour_when %} · {{ g.peak_hour_when }}{% endif %}</span>{% endif %}
+  {% if g.peak_hour is number %}<span class="peak">Høyeste time i {{ month_name() }} <b>{{ g.peak_hour | nb }} kW</b>{% if g.peak_hour_when %} · {{ g.peak_hour_when }}{% endif %}</span>{% endif %}
 </div>
 {%- endmacro %}
 
