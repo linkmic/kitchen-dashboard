@@ -45,14 +45,18 @@
 </main>
 {% if view == "tablet" %}
 <script>
-  // The tablet layout is drawn on a fixed 1600x1000 (16:10) canvas and scaled to fill the screen,
-  // whatever size the tablet's browser reports.
+  // The tablet layout is drawn on a canvas 1000px high and at least 1600px wide (16:10), scaled to
+  // fill the screen. A wider screen (the Tab A7 is 1334x800, 5:3) widens the canvas instead of
+  // leaving bands at the sides.
   function fit() {
-    var s = Math.min(window.innerWidth / 1600, window.innerHeight / 1000);
+    var w = window.innerWidth, h = window.innerHeight;
+    var cw = Math.min(1800, Math.max(1600, 1000 * w / h));
+    var s = Math.min(w / cw, h / 1000);
     var sheet = document.querySelector('.sheet');
+    sheet.style.width = cw + 'px';
     sheet.style.transform = 'scale(' + s + ')';
-    sheet.style.left = Math.max(0, (window.innerWidth - 1600 * s) / 2) + 'px';
-    sheet.style.top = Math.max(0, (window.innerHeight - 1000 * s) / 2) + 'px';
+    sheet.style.left = Math.max(0, (w - cw * s) / 2) + 'px';
+    sheet.style.top = Math.max(0, (h - 1000 * s) / 2) + 'px';
   }
   window.addEventListener('resize', fit); fit();
 </script>

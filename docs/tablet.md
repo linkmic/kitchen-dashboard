@@ -1,7 +1,11 @@
 # Wall tablet (Samsung Galaxy Tab A7, landscape) with Fully Kiosk Browser
 
-The dashboard has its own tablet page: **`http://<nuc>:8080/tablet`**. It is drawn on a 16:10
-canvas and scaled to fill the screen exactly in landscape, and it reloads itself every minute.
+The dashboard has its own tablet page: **`http://<nuc>:8080/tablet`**. It is drawn on a canvas
+1000 px high, widened to the screen's shape (the Tab A7 in Fully's full screen is 1334 × 800 CSS
+pixels at DPR 1.5) and scaled to fill it edge to edge. It reloads itself every minute.
+
+In Chrome the address bar and Android's bars take about 170 px (viewport 1334 × 632), so the
+page shows with bands at the sides there; in Fully with full screen on it fills the screen.
 
 Menu names below can differ slightly between Fully Kiosk versions.
 
