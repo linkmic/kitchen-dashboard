@@ -29,7 +29,7 @@
           <b>{% if hd.flag %}{{ i.flag(30) }}{% endif %}{{ hd.name }}</b>
           <span>{% if day_info.today %}i dag{% if hd.holiday %} · fri{% elif hd.flag %} · flaggdag{% endif %}
             {%- elif hd.in_days == 1 %}i morgen{% if hd.holiday %} · fri{% endif %}
-            {%- else %}{{ hd.weekday }}{% if hd.holiday %} · fri{% endif %}{% endif %}</span>
+            {%- else %}om {{ hd.in_days }} dager · {{ hd.weekday }} {{ hd.date.day }}.{{ hd.date.month }}.{% endif %}</span>
         </div>
         {% endif %}
       </div>

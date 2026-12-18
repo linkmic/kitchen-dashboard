@@ -337,6 +337,21 @@ async def debug_solar():
     return JSONResponse(DEBUG or {"note": "no solar calculation yet (HA_TOKEN and energy.solar_energy set?)"})
 
 
+@app.get("/api/debug/waste")
+async def debug_waste():
+    """Which address Kartverket matched WASTE_ADDRESS to, and the raw collection dates per type from
+    Min Renovasjon, to compare with the Min Renovasjon app. Only reachable on your own network."""
+    from .sources.waste import _cache
+    if not _cache["calendar"]:
+        return JSONResponse({"note": "no waste calendar yet (WASTE_ADDRESS set?)"})
+    a = _cache["address"] or {}
+    return JSONResponse({
+        "matched_address": f'{a.get("street", "")} {a.get("number", "")}{a.get("letter", "")}'.strip(),
+        "dates": {_cache["types"].get(e.get("FraksjonId"), e.get("FraksjonId")):
+                  [d[:10] for d in e.get("Tommedatoer") or []] for e in _cache["calendar"]},
+    })
+
+
 @app.get("/api/debug/sources")
 async def debug_sources():
     """Status of every data source: real data, sample data (no credentials yet), or the last error."""
