@@ -77,6 +77,22 @@ def _reading(states, devices, spec, key, device_class, digits=1):
     return None
 
 
+def _reading_time(states, devices, spec, device_class) -> str | None:
+    """When the sensor behind a reading last reported, as HH:MM local time."""
+    entity = spec.get(device_class)
+    if not entity and spec.get("device"):
+        entity = next((e for e in sorted(devices.get(spec["device"], []),
+                                         key=lambda e: not e.endswith("_" + device_class))
+                       if states.get(e, {}).get("attributes", {}).get("device_class") == device_class
+                       and _num(states, e) is not None), None)
+    s = states.get(entity or "", {})
+    stamp = s.get("last_reported") or s.get("last_updated")
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00")).astimezone(TZ).strftime("%H:%M")
+    except (AttributeError, ValueError):
+        return None
+
+
 def _device_ids() -> list[str]:
     ha = CONFIG.get("home_assistant", {})
     specs = [ha.get("outdoor") or {}] + list(ha.get("rooms", []))
@@ -296,6 +312,7 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
     return {
         "outdoor": _reading(states, devices, outdoor, "temperature", "temperature"),
         "outdoor_label": outdoor.get("label", "Ute"),
+        "outdoor_at": _reading_time(states, devices, outdoor, "temperature"),
         "outdoor_humidity": _reading(states, devices, outdoor, "humidity", "humidity", 0),
         "rooms": [{"label": r["label"],
                    "temp": _reading(states, devices, r, "temperature", "temperature"),

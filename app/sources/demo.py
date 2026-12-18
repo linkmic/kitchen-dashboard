@@ -3,12 +3,13 @@ import math
 from datetime import datetime, timedelta
 
 from . import tibber
+from ..config import TZ
 
 
 def home() -> dict:
     from .homeassistant import add_energy_balance
     return add_energy_balance({
-        "outdoor": 2.8, "outdoor_label": "Veranda", "outdoor_humidity": 88,
+        "outdoor": 2.8, "outdoor_label": "Veranda", "outdoor_at": (datetime.now(TZ) - timedelta(minutes=4)).strftime("%H:%M"), "outdoor_humidity": 88,
         "rooms": [{"label": "Stue", "temp": 21.4, "co2": 640, "humidity": 41},
                   {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
                   {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],

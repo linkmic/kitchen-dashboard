@@ -16,19 +16,6 @@
     <div class="cval">{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}</div>
   </div>
   {% endif %}
-  {% for c in (home.cars if home else []) %}
-  {% set b = c.battery or 0 %}
-  <div class="cell car {{ 'charging' if c.charging else 'plugged' if c.plugged else 'off' if c.plugged is sameas false else '' }}">
-    <div class="clabel">{{ c.label }}</div>
-    <div class="cval">
-      <span class="mini-batt"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span></span>
-      <b>{{ c.battery if c.battery is not none else "–" }} %</b>
-      {% if c.charging %}<span class="cnote chg">{{ i.bolt(18) }}lader</span>
-      {% elif c.plugged %}<span class="cnote">tilkoblet</span>
-      {% elif c.plugged is sameas false %}<span class="cnote">frakoblet</span>{% endif %}
-    </div>
-  </div>
-  {% endfor %}
 </section>
 {%- endmacro %}
 

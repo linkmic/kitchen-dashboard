@@ -16,10 +16,18 @@
 
   {# Header: the same on every screen. Date on the left, weather on the right, same height. #}
   <header class="head">
+    {% if view in ["tablet", "live"] %}
+    {# Screens that stay on: a clock that ticks in the browser between page reloads. #}
+    <div class="date">
+      <div class="kicker">{{ weekday }} {{ date }}</div>
+      <div class="day clock" id="clock">{{ time }}</div>
+    </div>
+    {% else %}
     <div class="date">
       <div class="kicker">{{ weekday }}</div>
       <div class="day">{{ date }}</div>
     </div>
+    {% endif %}
     {% if w %}
     {% set measured = home and home.outdoor is not none %}
     <div class="wnow">
@@ -27,7 +35,7 @@
       <div class="temp">{{ (home.outdoor | round | int) if measured else w.now.temp }}°</div>
       <div class="wtext">
         <strong>{{ w.now.text }} · {{ w.now.wind }} m/s</strong>
-        <span>{% if measured %}Målt på {{ home.outdoor_label | lower }}{% else %}Yr{% endif %}{% if w.sun.rise %} · sol {{ w.sun.rise }}–{{ w.sun.set }}{% endif %}</span>
+        <span>{% if measured %}{{ ("målt " ~ home.outdoor_at) if home.outdoor_at else "målt" }}{% else %}Yr{% endif %}{% if w.sun.rise %} · sol {{ w.sun.rise }}–{{ w.sun.set }}{% endif %}</span>
       </div>
     </div>
     {% endif %}
@@ -43,6 +51,16 @@
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
   </footer>
 </main>
+{% if view in ["tablet", "live"] %}
+<script>
+  // The clock follows the device's own time, so it stays right between the server's updates.
+  (function tick() {
+    var now = new Date(), el = document.getElementById('clock');
+    if (el) el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
+  })();
+</script>
+{% endif %}
 {% if view == "tablet" %}
 <script>
   // The tablet layout is drawn on a canvas 1000px high and at least 1600px wide (16:10), scaled to
