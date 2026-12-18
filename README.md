@@ -49,6 +49,10 @@ The full layout:
   the next 24 hours. Solar today = the three SolarEdge lifetime counters now minus their values at
   midnight, both from Home Assistant (the midnight values from its history; nothing is stored by
   the dashboard). Grid figures come from Tibber Pulse; house use is worked out from both.
+  With `prices.norgespris` set (0.50 kr/kWh in 2026), today's cost is the kWh bought × Norgespris,
+  and sold power is shown at what Tibber paid for it (spot price). The charging estimate uses
+  Norgespris too, and the "cheap/expensive power now" tips are off, since they save nothing then.
+  Grid rent and monthly fees are not included.
 - **Buses:** the next 250E and 255E toward Oslo from Slemmestad and Odalsveien, with "leave by"
   times ("ca." means timetable, otherwise live from Entur). In the evening these are simply
   tomorrow's first departures.

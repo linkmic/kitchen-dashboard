@@ -73,7 +73,7 @@
       {% if (g.import_kw or 0) >= 0.05 or ((sol.kw or 0) < 0.05 and (g.export_kw or 0) < 0.05) %}{% set _ = parts.append("<b>" ~ (g.import_kw | nb) ~ " kW</b> fra nett") %}{% endif %}
       {% if (g.export_kw or 0) >= 0.05 %}{% set _ = parts.append("<b>" ~ (g.export_kw | nb) ~ " kW</b> til nett") %}{% endif %}
       <div class="c-line2">Nå {{ parts | join(" · ") | safe }}</div>
-      <div class="c-line2">I dag <b>{{ (home.house_today if home and home.house_today is defined and home.house_today is not none else g.import_today) | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | int }} kr</b>{% endif %}{% if sol.today %} · sol {{ sol.today | nb }} kWh{% endif %}</div>
+      <div class="c-line2">I dag <b>{{ (home.house_today if home and home.house_today is defined and home.house_today is not none else g.import_today) | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | round | int }} kr</b>{% endif %}{% if sol.today %} · sol {{ sol.today | nb }} kWh{% endif %}</div>
     </div>
 
     <div class="c-box">

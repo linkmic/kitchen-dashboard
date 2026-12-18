@@ -11,7 +11,7 @@ from datetime import datetime
 
 import httpx
 
-from ..config import CONFIG, SECRETS, TZ
+from ..config import CONFIG, NORGESPRIS, SECRETS, TZ
 from . import solar
 
 log = logging.getLogger(__name__)
@@ -106,7 +106,8 @@ ENERGY_SUFFIXES = {
     "export_power": "_power_production",           # W sold to the grid right now (solar surplus)
     "import_today": "_accumulated_consumption",    # kWh bought since midnight
     "export_today": "_accumulated_production",     # kWh sold since midnight
-    "cost_today": "_accumulated_cost",             # kr spent since midnight
+    "cost_today": "_accumulated_cost",             # kr spent since midnight (at spot price)
+    "reward_today": "_accumulated_reward",         # kr earned since midnight for sold power
 }
 _energy: dict[str, str] = {}
 _energy_at = 0.0
@@ -325,7 +326,8 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "export_kw": _kw(states, energy.get("export_power")),
             "import_today": _kwh1(states, energy.get("import_today")),
             "export_today": _kwh1(states, energy.get("export_today")),
-            "cost_today": _num(states, energy.get("cost_today"), 0),
+            "cost_today": _num(states, energy.get("cost_today"), 1),
+            "reward_today": _num(states, energy.get("reward_today"), 1),
         },
         "solar": {"kw": _kw(states, (ha.get("energy") or {}).get("solar_power")), "today": None},
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
@@ -368,6 +370,12 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
 def add_energy_balance(data: dict) -> dict:
     """House use and self-sufficiency from grid (Tibber Pulse) and solar figures."""
     g, sol = data.get("grid") or {}, data.get("solar") or {}
+    # With Norgespris the bought energy costs a fixed price, whatever Tibber's spot-based
+    # accumulated cost says. (Grid rent and monthly fees are not included either way.)
+    if NORGESPRIS and g.get("import_today") is not None:
+        g.setdefault("spot_cost_today", g.get("cost_today"))
+        g["cost_today"] = round(g["import_today"] * NORGESPRIS, 1)
+        g["norgespris"] = NORGESPRIS
     imp, exp, pv = g.get("import_kw"), g.get("export_kw"), sol.get("kw")
     if imp is not None:
         data["house_kw"] = round(max(0.0, imp + (pv or 0) - (exp or 0)), 1)

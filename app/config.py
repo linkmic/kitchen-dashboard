@@ -43,4 +43,8 @@ PANELS = {
     "e1004": {"width": 1600, "height": 1200, "mono": False, "layout": "rich"},
 }
 # The panel type decides the size (old width/height settings are ignored).
+# Norgespris: a fixed energy price (kr/kWh incl. VAT) for what the house buys from the grid,
+# up to 5000 kWh a month. None = pay the spot price. Sold solar power is still paid at spot price.
+NORGESPRIS = (CONFIG.get("prices") or {}).get("norgespris")
+
 PANEL = PANELS.get(CONFIG.get("frame", {}).get("panel", "e1001"), PANELS["e1001"])

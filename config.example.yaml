@@ -100,6 +100,10 @@ travel_time:
 # Either way prices are kept on disk and fetched only a few times a day.
 prices:
   source: homeassistant
+  # Norgespris (fixed price for power bought from the grid, kr/kWh incl. VAT; 0.50 in 2026).
+  # Used for "Strøm i dag" and the charging cost. Remove the line to use the spot price.
+  # Sold solar power is still paid at spot price (Tibber's accumulated reward).
+  norgespris: 0.50
   # home: "Hjem"           # Tibber home name, if the account has more than one
 
 # Oslofjord tunnel status from Statens vegvesen DATEX II (needs VEGVESEN_USER / VEGVESEN_PASSWORD in .env).

@@ -179,7 +179,7 @@
 <div class="pnotes">
   <span><i class="dot good"></i>Billigst <b>{{ p.cheapest.window }}</b> · {{ p.cheapest.price | nb(2) }} kr</span>
   <span><i class="dot bad"></i>Dyrest <b>{{ p.dearest.window }}</b> · {{ p.dearest.price | nb(2) }} kr</span>
-  {% if g.import_today is not none %}<span class="today">I dag: <b>{{ g.import_today | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | int }} kr</b>{% endif %}</span>{% endif %}
+  {% if g.import_today is not none %}<span class="today">I dag: <b>{{ g.import_today | nb }} kWh</b>{% if g.cost_today is not none %} · ca. <b>{{ g.cost_today | round | int }} kr</b>{% endif %}</span>{% endif %}
 </div>
 {%- endmacro %}
 
@@ -236,7 +236,7 @@
 </svg>
 <div class="flowfoot">
   {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
-  {% if g.cost_today is not none %}<span>Strøm i dag ca. <b>{{ g.cost_today | int }} kr</b></span>{% endif %}
+  {% if g.cost_today is not none %}<span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span>{% endif %}
 </div>
 {%- endmacro %}
 

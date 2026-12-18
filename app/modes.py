@@ -2,7 +2,7 @@
 import math
 from datetime import datetime, time, timedelta
 
-from .config import CONFIG
+from .config import CONFIG, NORGESPRIS
 
 MODES = ["morning", "day", "dinner", "evening", "bedtime", "weekend"]
 GREETING = {"morning": "God morgen", "day": "", "dinner": "God ettermiddag", "evening": "God kveld",
@@ -121,7 +121,9 @@ def charge_plans(home: dict | None, prices: dict | None, now: datetime) -> list[
             when=_ranges([h["dt"] for h in chosen]),
             starts=[h["start"] for h in chosen],
             price=round(avg, 2),
-            cost=round(p["need_kwh"] * avg),
+            # The hours are still picked by spot price (night hours, cheaper grid rent too),
+            # but with Norgespris the energy itself costs the fixed price.
+            cost=round(p["need_kwh"] * (NORGESPRIS or avg)),
             short=p["hours"] > len(slots),     # not enough hours before the morning
         )
 
@@ -170,7 +172,7 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
                 out.append(_tip(f"{car['label']} har bare {car['battery']} % – lad før langtur", "warn"))
 
     elif mode in ("day", "weekend"):
-        if p and p.get("level") in ("CHEAP", "VERY_CHEAP"):
+        if p and not NORGESPRIS and p.get("level") in ("CHEAP", "VERY_CHEAP"):
             out.append(_tip("Billig strøm nå – fint for vaskemaskin og oppvask"))
         export = ((home or {}).get("grid") or {}).get("export_kw") or 0
         if export >= 1:
@@ -181,7 +183,7 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
                 out.append(_tip(f"Fint vær i morgen: tørt og {d['max']}°"))
 
     elif mode == "dinner":
-        if p:
+        if p and not NORGESPRIS:
             if p.get("level") in ("EXPENSIVE", "VERY_EXPENSIVE"):
                 out.append(_tip(f"Dyr strøm nå. Vent med vask og oppvask til {p['cheapest']['window']}", "warn"))
 
