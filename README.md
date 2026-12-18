@@ -12,7 +12,7 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 ## Wall tablet
 
 A landscape tablet (e.g. a used Samsung Galaxy Tab A7) in Fully Kiosk Browser shows
-**`http://<nuc>:8080/tablet`**: the colour layout scaled to fill the screen, with the front door,
+**`http://<nuc>:8080/tablet`**: the colour layout scaled to fill the screen, with
 a clock that ticks on the tablet between updates, and the front door and Stue (temperature and CO₂) in the status bar. Setup guide:
 [docs/tablet.md](docs/tablet.md).
 
