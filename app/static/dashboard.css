@@ -56,7 +56,6 @@ body.frame { width: 1600px; height: 1200px; overflow: hidden; }
 .dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--ink); background: var(--paper); flex: none; }
 .cell.tunnel.open .dot, .cell.tunnel.planned .dot, .cell.lock.locked .dot { background: var(--green); border-color: var(--green); }
 .cell.tunnel.closed .dot, .cell.lock.unlocked .dot, .cell.lock.open .dot, .cell.lock.jammed .dot { background: var(--red); border-color: var(--red); }
-.cell.lock.unlocked .cval, .cell.lock.open .cval, .cell.lock.jammed .cval { color: var(--red); }
 .cell.tunnel.convoy .dot, .cell.lock.locking .dot, .cell.lock.unlocking .dot { background: var(--yellow); }
 .battery .ok { background: var(--green); } .battery .mid { background: var(--yellow); } .battery .low { background: var(--red); }
 
