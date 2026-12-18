@@ -1,6 +1,6 @@
 {% import "icons.html" as i %}
 {% import "panels.html" as P %}
-{% set w = s.weather %}{% set home = s.home %}{% set p = s.prices %}{% set t = s.tunnel %}{% set n = s.news %}
+{% set w = s.weather %}{% set home = s.home %}{% set p = s.prices %}{% set t = s.tunnel %}{% set n = s.news %}{% set travel = s.travel %}
 <!doctype html>
 <html lang="nb">
 <head>
@@ -41,8 +41,8 @@
     {% endif %}
   </header>
 
-  {{ P.status_bar(t, home) }}
-  {{ P.tips(alerts[:2]) }}
+  {{ P.status_bar(t, home, travel) }}
+  {{ P.tips(screen_alerts[:2]) }}
 
   {% include "screen.html" %}
 

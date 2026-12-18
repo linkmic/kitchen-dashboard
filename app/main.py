@@ -94,17 +94,19 @@ def merged_buses(rows: list[dict] | None, n: int = 4) -> list[dict]:
     return sorted(out, key=lambda d: d["minutes"])[:n]
 
 
-def road_news(data: dict) -> list[dict]:
-    """Tunnel and E18 only when there is something to tell (for the compact screen)."""
+def road_news(data: dict, tunnel_and_e18: bool = True) -> list[dict]:
+    """Road news for the alert row: the tunnel and E18 only when there is something to tell, and
+    the latest Rv165 traffic note. The colour screens show the tunnel and E18 in the status bar
+    instead (tunnel_and_e18=False); the compact screen has no room for that, so it keeps them here."""
     out = []
-    t = data.get("tunnel")
+    t = data.get("tunnel") if tunnel_and_e18 else None
     if t and t.get("status") == "closed":
         out.append({"level": "alert", "text": f"Oslofjordtunnelen stengt {t.get('detail', '')}".strip()})
     elif t and t.get("status") == "convoy":
         out.append({"level": "warn", "text": "Kolonnekjøring i Oslofjordtunnelen"})
     elif t and t.get("status") == "planned":
         out.append({"level": "warn", "text": f"Oslofjordtunnelen {t['detail'].lower()}"})
-    for r in data.get("travel") or []:
+    for r in (data.get("travel") or []) if tunnel_and_e18 else []:
         if r.get("delay") is not None and r["delay"] >= 5:
             out.append({"level": "warn", "text": f"{r['label']}: {r['minutes']} min (+{r['delay']} kø)"})
     tr = data.get("traffic") or {}
@@ -137,6 +139,10 @@ def context(request: Request, view: str) -> dict:
         # Order: urgent tips, then road news (Rv165, tunnel, E18), then ordinary tips like the bins.
         "alerts": sorted(tips + [{**n, "road": True} for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
                          key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
+        # Colour screens: the same, without the tunnel and E18 (they have their own status cells).
+        "screen_alerts": sorted(tips + [{**n, "road": True} for n in road_news(data, False)
+                                        if n["text"] not in {t["text"] for t in tips}],
+                                key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
         "next_buses": merged_buses(data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,

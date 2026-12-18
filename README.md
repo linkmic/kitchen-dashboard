@@ -13,7 +13,7 @@ A calm, picture-frame dashboard for the house in Slemmestad. It runs on the NUC 
 
 A landscape tablet (e.g. a used Samsung Galaxy Tab A7) in Fully Kiosk Browser shows
 **`http://<nuc>:8080/tablet`**: the colour layout scaled to fill the screen, with
-a clock that ticks on the tablet between updates, and the front door and Stue (temperature and CO₂) in the status bar. Setup guide:
+a clock that ticks on the tablet between updates, and the front door, Stue, the tunnel and E18 in the status bar. Setup guide:
 [docs/tablet.md](docs/tablet.md).
 
 ![tablet](docs/tablet.png)
@@ -37,7 +37,7 @@ one (same blocks, road news only in the alert row), plus colour, the energy flow
 The full layout:
 
 - **Top:** date and weather (measured on the veranda), Stue's temperature and CO₂.
-- **Status bar:** front door and Stue (temperature and CO₂). The cars are in "Laderen i natt" (on the e-ink compact screen they stay in the status bar).
+- **Status bar:** front door, Stue (temperature and CO₂), Oslofjordtunnelen (open, closed, convoy, or tonight's planned closure) and E18 (Normal, or the delay when it is 5 min or more). The cars are in "Laderen i natt" (on the e-ink compact screen they stay in the status bar).
 - **Tips:** at most two, only when something needs attention: the wrong car in the charger,
   bins out tonight, rain, frost, an unlocked door at night, the tunnel closed. The time of day
   decides which of these are relevant (e.g. bins only in the afternoon and evening).

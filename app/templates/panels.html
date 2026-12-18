@@ -2,7 +2,7 @@
 {# Building blocks for the screens. Type scale: hero numbers (.big), body text, small caps labels. #}
 
 {# ---------------------------------------------------------------- status bar (every screen) #}
-{% macro status_bar(t, home) -%}
+{% macro status_bar(t, home, travel=None) -%}
 <section class="statusbar">
   {% for lock in (home.locks if home else []) %}
   <div class="cell lock {{ lock.state }}">
@@ -16,6 +16,25 @@
     <div class="cval">{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}</div>
   </div>
   {% endif %}
+  {# The tunnel and E18 always have their place here, so they don't jump around as alerts. #}
+  <div class="cell tunnel {{ t.status if t else 'unknown' }}">
+    <div class="clabel">Oslofjordtunnelen</div>
+    <div class="cval"><span class="dot"></span>
+      {%- if not t %}–<span class="cnote">ingen data</span>
+      {%- elif t.status == "closed" %}Stengt{% if t.detail %}<span class="cnote">{{ t.detail }}</span>{% endif %}
+      {%- elif t.status == "convoy" %}Kolonnekjøring{% if t.detail %}<span class="cnote">{{ t.detail }}</span>{% endif %}
+      {%- elif t.status == "planned" %}Åpen<span class="cnote">{{ t.detail | lower }}</span>
+      {%- else %}Åpen{% endif %}</div>
+  </div>
+  {% set r = (travel or [none])[0] %}
+  {% set slow = r and r.delay is not none and r.delay >= 5 %}
+  <div class="cell road {{ 'slow' if slow else 'ok' if r and r.minutes else 'unknown' }}">
+    <div class="clabel">{{ r.label if r else "E18" }}</div>
+    <div class="cval"><span class="dot"></span>
+      {%- if not r or not r.minutes %}–<span class="cnote">ingen data</span>
+      {%- elif slow %}+{{ r.delay }} min kø<span class="cnote">{{ r.minutes }} min</span>
+      {%- else %}Normal<span class="cnote">{{ r.minutes }} min</span>{% endif %}</div>
+  </div>
 </section>
 {%- endmacro %}
 
