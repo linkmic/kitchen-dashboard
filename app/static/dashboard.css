@@ -385,8 +385,7 @@ body.compact { --ink: #000; --paper: #fff; --red: #000; --yellow: #fff; --blue: 
 .cell.room .cval { gap: 12px; }
 .cell.road.ok .dot { background: var(--green); border-color: var(--green); }
 .cell.road.slow .dot { background: var(--red); border-color: var(--red); }
-.cell.road.slow .cval { color: var(--red); }
-.cell.road.slow .cnote, .cell.tunnel.closed .cnote { color: var(--ink); }
+.cell.tunnel.closed .cnote { color: var(--ink); }
 .cell.tunnel.unknown .dot, .cell.road.unknown .dot { border-color: var(--muted); }
 .cell.room.co2bad .cval { color: var(--red); }
 
