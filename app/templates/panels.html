@@ -27,7 +27,7 @@
       {%- else %}Åpen{% endif %}</div>
   </div>
   {% set r = (travel or [none])[0] %}
-  {% set slow = r and r.delay is not none and r.delay >= 5 %}
+  {% set slow = r and r.delay is number and r.delay >= 5 %}
   <div class="cell road {{ 'slow' if slow else 'normal' if r and r.minutes else 'unknown' }}">
     <div class="clabel">{{ r.label if r else "E18" }}</div>
     <div class="cval"><span class="dot"></span>
@@ -122,11 +122,11 @@
 {# ---------------------------------------------------------------- roads #}
 {% macro travel(routes) -%}
 {% for r in routes or [] %}
-<div class="travel {{ 'slow' if r.delay and r.delay >= 5 else '' }}">
+<div class="travel {{ 'slow' if r.delay is number and r.delay >= 5 else '' }}">
   <div class="clabel">{{ r.label }}</div>
-  {% if r.minutes is not none %}
+  {% if r.minutes is number %}
   <div class="trow"><span class="big">{{ r.minutes }}</span><span class="unit">min</span>
-    {% if r.delay is not none %}<span class="tdelay">{% if r.delay >= 5 %}+{{ r.delay }} min kø{% elif r.delay > 0 %}+{{ r.delay }} min{% else %}normal trafikk{% endif %}</span>{% endif %}
+    {% if r.delay is number %}<span class="tdelay">{% if r.delay >= 5 %}+{{ r.delay }} min kø{% elif r.delay > 0 %}+{{ r.delay }} min{% else %}normal trafikk{% endif %}</span>{% endif %}
   </div>
   {% else %}<div class="none">Ingen reisetid fra Vegvesen</div>{% endif %}
 </div>

@@ -201,19 +201,37 @@ async def lifespan(app: FastAPI):
         t.cancel()
 
 
+_last_good: dict[tuple, str] = {}
+
+
+def page(request: Request, template: str, view: str) -> HTMLResponse:
+    """Render a page. If a template error slips through (usually odd data from one source),
+    log it and serve the last page that rendered, so the wall display never shows a 500."""
+    key = (template, view, request.url.query)
+    try:
+        html = templates.get_template(template).render(context(request, view))
+    except Exception:
+        log.exception("rendering %s (%s) failed", template, view)
+        fallback = _last_good.get(key) or ('<!doctype html><meta charset="utf-8">'
+                                           '<meta http-equiv="refresh" content="30"><p>Henter data …</p>')
+        return HTMLResponse(fallback)
+    _last_good[key] = html
+    return HTMLResponse(html)
+
+
 app = FastAPI(lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 
 @app.get("/", response_class=HTMLResponse)
 async def live(request: Request):
-    return templates.TemplateResponse(request, "dashboard.html", context(request, "live"))
+    return page(request, "dashboard.html", "live")
 
 
 @app.get("/tablet", response_class=HTMLResponse)
 async def tablet(request: Request):
     """Full-screen landscape layout for a wall tablet (e.g. Galaxy Tab A7 in Fully Kiosk)."""
-    return templates.TemplateResponse(request, "dashboard.html", context(request, "tablet"))
+    return page(request, "dashboard.html", "tablet")
 
 
 @app.get("/frame", response_class=HTMLResponse)
@@ -221,14 +239,14 @@ async def frame(request: Request, layout: str = ""):
     """What the e-ink frame shows: the compact layout for the E1001, the full one for the E1004.
     ?layout=compact or ?layout=rich previews the other."""
     if (layout or PANEL["layout"]) == "compact":
-        return templates.TemplateResponse(request, "compact.html", context(request, "frame"))
-    return templates.TemplateResponse(request, "dashboard.html", context(request, "frame"))
+        return page(request, "compact.html", "frame")
+    return page(request, "dashboard.html", "frame")
 
 
 @app.get("/compact", response_class=HTMLResponse)
 async def compact(request: Request):
     """The E1001 layout at its real size, for checking in a browser."""
-    return templates.TemplateResponse(request, "compact.html", context(request, "frame"))
+    return page(request, "compact.html", "frame")
 
 
 @app.get("/frame.png")

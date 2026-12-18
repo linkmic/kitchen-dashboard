@@ -107,7 +107,7 @@ async def fetch(client: httpx.AsyncClient) -> list[dict] | None:
             measured = [p for p in parts if p and p["now"] is not None]
             # Every part needs at least a normal time, and at least one part a live measurement.
             if not all(p and (p["now"] is not None or p["normal"]) for p in parts) or not measured:
-                out.append({"label": route["label"], "minutes": None})
+                out.append({"label": route["label"], "minutes": None, "delay": None})
                 continue
             # A part without a live measurement counts with its normal time; the delay comes only
             # from the parts that are measured.
@@ -122,7 +122,7 @@ async def fetch(client: httpx.AsyncClient) -> list[dict] | None:
             i for i, n in names.items() if all(w.lower() in n.lower() for w in route.get("match", []))]
         hit = next((i for i in ids if i in data and data[i]["now"] is not None), None)
         if not hit:
-            out.append({"label": route["label"], "minutes": None})
+            out.append({"label": route["label"], "minutes": None, "delay": None})
             continue
         d = data[hit]
         minutes = round(d["now"] / 60)
