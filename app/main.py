@@ -172,7 +172,7 @@ def context(request: Request, view: str) -> dict:
         "alerts": alert_row(tips, data, tunnel_and_e18=True),
         # Colour screens: the same, without the tunnel and E18 (they have their own status cells).
         "screen_alerts": alert_row(tips, data, tunnel_and_e18=False),
-        "day_info": holidays.today_and_next(now.date()),
+        "holiday": holidays.today(now.date()),
         "next_buses": merged_buses(data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,

@@ -7,9 +7,6 @@ date is set separately every four years.
 from datetime import date, timedelta
 
 
-WEEKDAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
-
-
 def easter(year: int) -> date:
     """Easter Sunday (Gregorian), the anonymous algorithm."""
     a, b, c = year % 19, year // 100, year % 100
@@ -61,21 +58,9 @@ def days(year: int) -> dict[date, dict]:
     add(date(year, 7, 20), "Kronprins Haakons fødselsdag", flag=True)
     add(date(year, 7, 29), "Olsokdagen", flag=True)
     add(date(year, 8, 19), "Kronprinsesse Mette-Marits fødselsdag", flag=True)
-    # not holidays, but days everyone asks about
-    add(date(year, 12, 24), "Julaften")
-    add(date(year, 12, 31), "Nyttårsaften")
     return out
 
 
-def today_and_next(today: date) -> dict:
-    """What today is (if anything), and the next holiday or flag day in the coming six days
-    (julaften and nyttårsaften only when they are at most two days away)."""
-    cal = {**days(today.year), **days(today.year + 1)}
-    now = cal.get(today)
-    upcoming = None
-    for n in range(1, 7):   # within the coming week (a weekday name is still unambiguous)
-        d = today + timedelta(days=n)
-        if d in cal and (cal[d]["holiday"] or cal[d]["flag"] or n <= 2):
-            upcoming = {**cal[d], "date": d, "in_days": n, "weekday": WEEKDAYS[d.weekday()]}
-            break
-    return {"today": now, "next": upcoming}
+def today(d: date) -> dict | None:
+    """Today's public holiday or official flag day, if it is one."""
+    return days(d.year).get(d)

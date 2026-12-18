@@ -18,26 +18,21 @@
   <header class="head">
     {% if view in ["tablet", "live"] %}
     {# Screens that stay on: a clock that ticks in the browser between page reloads. #}
-    {% set hd = day_info.today or day_info.next %}
+    {% set hd = holiday %}
     <div class="date">
       <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span></div>
       <div class="dayrow">
         <div class="day clock" id="clock">{{ time }}</div>
         {% if hd %}
-        {# Today's flag day or holiday, or the next one this week. #}
-        <div class="hday {{ 'now' if day_info.today else 'soon' }}">
-          <b>{% if hd.flag %}{{ i.flag(30) }}{% endif %}{{ hd.name }}</b>
-          <span>{% if day_info.today %}i dag{% if hd.holiday %} · fri{% elif hd.flag %} · flaggdag{% endif %}
-            {%- elif hd.in_days == 1 %}i morgen{% if hd.holiday %} · fri{% endif %}
-            {%- else %}om {{ hd.in_days }} dager · {{ hd.weekday }} {{ hd.date.day }}.{{ hd.date.month }}.{% endif %}</span>
-        </div>
+        {# Only on the day itself: public holidays and official flag days (flag on flag days). #}
+        <div class="hday"><b>{% if hd.flag %}{{ i.flag(30) }}{% endif %}{{ hd.name }}</b></div>
         {% endif %}
       </div>
     </div>
     {% else %}
     <div class="date">
       <div class="kicker">{{ weekday }} <span class="week">Uke {{ week }}</span>
-        {%- if day_info.today %} <span class="hday-k">{% if day_info.today.flag %}{{ i.flag(24) }}{% endif %}{{ day_info.today.name }}</span>{% endif %}</div>
+        {%- if holiday %} <span class="hday-k">{% if holiday.flag %}{{ i.flag(24) }}{% endif %}{{ holiday.name }}</span>{% endif %}</div>
       <div class="day">{{ date }}</div>
     </div>
     {% endif %}

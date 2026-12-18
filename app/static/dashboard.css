@@ -405,8 +405,6 @@ body.tablet {
 .dayrow { display: flex; align-items: center; gap: 26px; }
 .hday { display: flex; flex-direction: column; gap: 2px; font-size: 22px; line-height: 1.2; min-width: 0; }
 .hday b { display: flex; align-items: center; font-weight: 700; white-space: nowrap; }
-.hday span { color: var(--muted); }
-.hday.soon b { font-weight: 600; }
 .hday-k { margin-left: 10px; color: var(--ink); letter-spacing: .08em; }
 .c-week { font-size: 18px; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
 .tablet .day.clock { font-size: 76px; line-height: .95; }
