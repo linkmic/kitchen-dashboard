@@ -76,13 +76,15 @@ async def collector():
 
 
 def with_demo(now: datetime) -> dict:
-    """Current state, with sample data filling in sources that have no credentials (DEMO=1)."""
+    """Current state, with sample data filling in sources that are not configured (DEMO=1)."""
     view = {n: dict(s) for n, s in STATE.items()}
     if DEMO:
         fillers = {"home": demo.home, "prices": lambda: demo.prices(now), "tunnel": demo.tunnel,
                    "travel": demo.travel, "waste": lambda: demo.waste(now)}
         for name, make in fillers.items():
-            if view[name]["data"] is None:
+            # Only sources that are not set up get sample data: one that is set up but failing
+            # shows as missing, so made-up bins or prices are never mistaken for real ones.
+            if view[name]["data"] is None and not view[name]["error"]:
                 view[name].update(data=make(), demo=True)
     return view
 
@@ -342,11 +344,13 @@ async def debug_waste():
     """Which address Kartverket matched WASTE_ADDRESS to, and the raw collection dates per type from
     Min Renovasjon, to compare with the Min Renovasjon app. Only reachable on your own network."""
     from .sources.waste import _cache
-    if not _cache["calendar"]:
-        return JSONResponse({"note": "no waste calendar yet (WASTE_ADDRESS set?)"})
-    a = _cache["address"] or {}
+    a = _cache["address"]
+    if not a:
+        return JSONResponse({"note": "no address matched yet (WASTE_ADDRESS set?)",
+                             "error": STATE["waste"]["error"]})
     return JSONResponse({
         "matched_address": f'{a.get("street", "")} {a.get("number", "")}{a.get("letter", "")}'.strip(),
+        "error": STATE["waste"]["error"],
         "dates": {_cache["types"].get(e.get("FraksjonId"), e.get("FraksjonId")):
                   [d[:10] for d in e.get("Tommedatoer") or []] for e in _cache["calendar"]},
     })

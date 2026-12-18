@@ -6,6 +6,7 @@ calendar is fetched. Both lookups are cached; the calendar is refreshed a few ti
 """
 import logging
 import os
+import re
 import time
 from datetime import date, datetime, timedelta
 from urllib.parse import urlencode
@@ -17,7 +18,8 @@ from ..config import CONFIG, TZ, USER_AGENT
 log = logging.getLogger(__name__)
 
 GEONORGE = "https://ws.geonorge.no/adresser/v1/sok"
-API = ("https://norkartrenovasjon.azurewebsites.net/proxyserver.ashx?server="
+# Norkart moved the app's proxy here in 2026 (the old norkartrenovasjon.azurewebsites.net redirects).
+API = ("https://minrenovasjonweb.api.nkprod.no/proxyserver.ashx?server="
        "https://komteksky.norkart.no/MinRenovasjon.Api/api/")
 # The public app key used by the Min Renovasjon app and Home Assistant's waste integrations.
 APP_KEY = "AE13DEEC-804F-4615-A74E-B4FAC11F0A30"
@@ -30,13 +32,29 @@ SHORT_NAMES = {"Glass- og metallemballasje": "Glass/metall", "Plastemballasje": 
 WEEKDAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
 
 
+def parse_address(text: str) -> dict:
+    """'Storgata 12B, 3470 Slemmestad' -> street, number, letter and postcode. Kartverket's free-text
+    search finds nothing when the postcode is included, and matches 'Storgata 1' to 'Storgata 117',
+    so the parts are sent as separate fields."""
+    m = re.match(r"\s*(.+?)\s+(\d+)\s*([A-Za-zÆØÅæøå]?)\s*(?:,\s*(\d{4})?.*)?$", text)
+    if not m:
+        raise RuntimeError("WASTE_ADDRESS should look like 'Gatenavn 12B, 1234 Sted'")
+    street, number, letter, postcode = m.groups()
+    return {"adressenavn": street, "nummer": number, "bokstav": letter.upper(), "postnummer": postcode or ""}
+
+
 async def _lookup_address(client: httpx.AsyncClient, text: str, kommune: str) -> dict:
-    r = await client.get(GEONORGE, params={"sok": text, "kommunenummer": kommune, "treffPerSide": 1},
-                         headers={"User-Agent": USER_AGENT})
+    parts = parse_address(text)
+    params = {k: v for k, v in parts.items() if v}
+    params.update(kommunenummer=kommune, treffPerSide=10)
+    r = await client.get(GEONORGE, params=params, headers={"User-Agent": USER_AGENT})
     r.raise_for_status()
-    hits = r.json().get("adresser", [])
+    # Exact house number and letter only: no letter means the address without one.
+    hits = [a for a in r.json().get("adresser", [])
+            if str(a.get("nummer")) == parts["nummer"] and (a.get("bokstav") or "").upper() == parts["bokstav"]]
     if not hits:
-        raise RuntimeError("WASTE_ADDRESS was not found in Kartverket's address register")
+        raise RuntimeError("WASTE_ADDRESS was not found in Kartverket's address register "
+                           "(check the street name, number and kommunenummer in config.yaml)")
     a = hits[0]
     return {"street": a["adressenavn"], "number": a["nummer"], "letter": a.get("bokstav") or "",
             "code": a["adressekode"], "kommune": a["kommunenummer"]}
@@ -49,12 +67,12 @@ async def _refresh(client: httpx.AsyncClient, text: str) -> None:
     a = _cache["address"]
     headers = {"Kommunenr": str(a["kommune"]), "RenovasjonAppKey": APP_KEY, "User-Agent": USER_AGENT}
     if not _cache["types"]:
-        r = await client.get(API + "fraksjoner", headers=headers)
+        r = await client.get(API + "fraksjoner", headers=headers, follow_redirects=True)
         r.raise_for_status()
         _cache["types"] = {f["Id"]: f["Navn"] for f in r.json()}
     # The query string must sit inside the proxied URL, so it is built by hand.
     query = urlencode({"gatenavn": a["street"], "husnr": f'{a["number"]}{a["letter"]}', "gatekode": a["code"]})
-    r = await client.get(API + "tommekalender?" + query, headers=headers)
+    r = await client.get(API + "tommekalender?" + query, headers=headers, follow_redirects=True)
     r.raise_for_status()
     _cache["calendar"] = r.json()
     _cache["at"] = time.time()
