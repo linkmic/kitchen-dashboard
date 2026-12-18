@@ -56,7 +56,7 @@ The full layout:
   "Høyeste time i desember" is this month's highest hour of grid import (Tibber's monthly peak
   sensors in Home Assistant), the figure the capacity part of the grid rent is based on.
 - **Header:** the clock, the weekday and date with the week number, and on the day itself the name of
-  a public holiday or official flag day (with a Norwegian flag on flag days). Holidays
+  a public holiday, official flag day, julaften or nyttårsaften (with a Norwegian flag on flag days). Holidays
   and flag days are worked out from the date (Easter included), nothing to fetch.
 - **Weather warnings:** MET's farevarsler for the location (land only by default), first in the
   alert row: orange and red as alerts, yellow as warnings.

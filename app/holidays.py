@@ -58,9 +58,12 @@ def days(year: int) -> dict[date, dict]:
     add(date(year, 7, 20), "Kronprins Haakons fødselsdag", flag=True)
     add(date(year, 7, 29), "Olsokdagen", flag=True)
     add(date(year, 8, 19), "Kronprinsesse Mette-Marits fødselsdag", flag=True)
+    # not public holidays, but days everyone asks about
+    add(date(year, 12, 24), "Julaften")
+    add(date(year, 12, 31), "Nyttårsaften")
     return out
 
 
 def today(d: date) -> dict | None:
-    """Today's public holiday or official flag day, if it is one."""
+    """Today's public holiday, official flag day, julaften or nyttårsaften, if it is one."""
     return days(d.year).get(d)

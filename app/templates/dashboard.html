@@ -24,7 +24,7 @@
       <div class="dayrow">
         <div class="day clock" id="clock">{{ time }}</div>
         {% if hd %}
-        {# Only on the day itself: public holidays and official flag days (flag on flag days). #}
+        {# Only on the day itself: public holidays, official flag days, julaften and nyttårsaften. #}
         <div class="hday"><b>{% if hd.flag %}{{ i.flag(30) }}{% endif %}{{ hd.name }}</b></div>
         {% endif %}
       </div>
