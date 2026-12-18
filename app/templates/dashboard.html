@@ -18,13 +18,26 @@
   <header class="head">
     {% if view in ["tablet", "live"] %}
     {# Screens that stay on: a clock that ticks in the browser between page reloads. #}
+    {% set hd = day_info.today or day_info.next %}
     <div class="date">
-      <div class="kicker">{{ weekday }} {{ date }}</div>
-      <div class="day clock" id="clock">{{ time }}</div>
+      <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span></div>
+      <div class="dayrow">
+        <div class="day clock" id="clock">{{ time }}</div>
+        {% if hd %}
+        {# Today's flag day or holiday, or the next one this week. #}
+        <div class="hday {{ 'now' if day_info.today else 'soon' }}">
+          <b>{% if hd.flag %}{{ i.flag(30) }}{% endif %}{{ hd.name }}</b>
+          <span>{% if day_info.today %}i dag{% if hd.holiday %} · fri{% elif hd.flag %} · flaggdag{% endif %}
+            {%- elif hd.in_days == 1 %}i morgen{% if hd.holiday %} · fri{% endif %}
+            {%- else %}{{ hd.weekday }}{% if hd.holiday %} · fri{% endif %}{% endif %}</span>
+        </div>
+        {% endif %}
+      </div>
     </div>
     {% else %}
     <div class="date">
-      <div class="kicker">{{ weekday }}</div>
+      <div class="kicker">{{ weekday }} <span class="week">Uke {{ week }}</span>
+        {%- if day_info.today %} <span class="hday-k">{% if day_info.today.flag %}{{ i.flag(24) }}{% endif %}{{ day_info.today.name }}</span>{% endif %}</div>
       <div class="day">{{ date }}</div>
     </div>
     {% endif %}
@@ -47,7 +60,7 @@
   {% include "screen.html" %}
 
   <footer class="foot">
-    <span>Uke {{ week }} · oppdatert {{ time }}</span>
+    <span>Oppdatert {{ time }}</span>
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
   </footer>
 </main>

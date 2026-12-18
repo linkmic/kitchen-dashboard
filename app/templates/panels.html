@@ -237,6 +237,8 @@
 <div class="flowfoot">
   {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
   {% if g.cost_today is not none %}<span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span>{% endif %}
+  {# This month's highest hour of grid import: what the capacity part of the grid rent is based on. #}
+  {% if g.peak_hour is not none %}<span class="peak">Høyeste time i {{ month_name() }} <b>{{ g.peak_hour | nb }} kW</b>{% if g.peak_hour_when %} · {{ g.peak_hour_when }}{% endif %}</span>{% endif %}
 </div>
 {%- endmacro %}
 

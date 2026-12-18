@@ -285,7 +285,7 @@ body.live { padding: 0 16px 32px; }
 .flow line.idle { stroke: var(--rule); stroke-dasharray: 6 8; stroke-width: 3; }
 .flow line.flowing { stroke: var(--ink); }
 .flow line.flowing.sun { stroke: var(--green); }
-.flowfoot { display: flex; justify-content: space-between; font-size: 20px; margin: 4px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--rule); }
+.flowfoot { display: flex; flex-wrap: wrap; row-gap: 2px; justify-content: space-between; font-size: 20px; margin: 4px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--rule); }
 .pricerow { display: flex; align-items: center; gap: 14px; font-size: 20px; }
 .pricerow .pnow b { font-size: 30px; }
 .pricerow .chip { margin-left: 0; font-size: 16px; padding: 1px 10px; }
@@ -294,6 +294,8 @@ body.live { padding: 0 16px 32px; }
 .pricerow .plabel { font-size: .8em; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .pricerow .ppay { white-space: nowrap; }
 .screen .pricerow + .pchart { margin-top: 6px; }
+.flowfoot span { white-space: nowrap; }
+.flowfoot .peak { flex-basis: 100%; }
 .live .flowfoot, .live .pricerow { font-size: 15px; } .live .pricerow .pnow b { font-size: 22px; }
 .flow .nnow { font-size: 15px; text-anchor: middle; fill: var(--ink); font-family: inherit; letter-spacing: .06em; }
 .flow .nsub .b, .flow tspan.b { font-weight: 700; }
@@ -397,6 +399,17 @@ body.tablet {
 .tablet .sheet { position: absolute; transform-origin: top left; width: 1600px; height: 1000px; padding: 26px 44px 14px; gap: 14px; }
 .tablet .day { font-size: 60px; }
 .day.clock { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+/* ---------- header: week number, flag days and holidays ---------- */
+.kicker .week { display: inline-block; margin-left: 10px; padding: 1px 9px 0; border-radius: 5px; background: var(--ink); color: var(--paper); letter-spacing: .12em; }
+.flag { display: inline-block; vertical-align: -5px; margin-right: 10px; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0,0,0,.12); }
+.dayrow { display: flex; align-items: center; gap: 26px; }
+.hday { display: flex; flex-direction: column; gap: 2px; font-size: 22px; line-height: 1.2; min-width: 0; }
+.hday b { display: flex; align-items: center; font-weight: 700; white-space: nowrap; }
+.hday span { color: var(--muted); }
+.hday.soon b { font-weight: 600; }
+.hday-k { margin-left: 10px; color: var(--ink); letter-spacing: .08em; }
+.c-week { font-size: 18px; font-weight: 600; letter-spacing: 0; margin-left: 6px; }
 .tablet .day.clock { font-size: 76px; line-height: .95; }
 .tablet .kicker { font-size: 19px; }
 .tablet .wnow .temp { font-size: 88px; }

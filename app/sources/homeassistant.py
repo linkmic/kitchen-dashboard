@@ -29,6 +29,9 @@ LOCK_TEXT = {"locked": "låst", "unlocked": "ulåst", "open": "åpen", "locking"
 CLIMATE_TEXT = {"heat": "Varme", "cool": "Kjøling", "auto": "Auto", "dry": "Tørk", "fan_only": "Vifte", "off": "Av"}
 
 
+SHORT_MONTHS = ["jan", "feb", "mar", "apr", "mai", "jun", "jul", "aug", "sep", "okt", "nov", "des"]
+
+
 def _num(states, entity, digits=1):
     s = states.get(entity or "")
     try:
@@ -77,6 +80,14 @@ def _reading(states, devices, spec, key, device_class, digits=1):
     return None
 
 
+def _local_time(states, entity) -> str | None:
+    """A timestamp sensor's value as an ISO string in local time."""
+    try:
+        return datetime.fromisoformat(states[entity]["state"].replace("Z", "+00:00")).astimezone(TZ).isoformat()
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
+
+
 def _reading_time(states, devices, spec, device_class) -> str | None:
     """When the sensor behind a reading last reported, as HH:MM local time."""
     entity = spec.get(device_class)
@@ -108,6 +119,8 @@ ENERGY_SUFFIXES = {
     "export_today": "_accumulated_production",     # kWh sold since midnight
     "cost_today": "_accumulated_cost",             # kr spent since midnight (at spot price)
     "reward_today": "_accumulated_reward",         # kr earned since midnight for sold power
+    "peak_hour": "_monthly_peak_hour_consumption", # kWh in this month's highest hour (= average kW)
+    "peak_hour_time": "_time_of_max_hour_consumption",  # when that hour started
 }
 _energy: dict[str, str] = {}
 _energy_at = 0.0
@@ -119,7 +132,7 @@ def pick_energy(entities: list[str]) -> dict[str, str]:
         # Skip Tibber's statistics sensors (min/max/average power) that share the ending,
         # then take the shortest id: sensor.hjem_power rather than sensor.hjem_max_power.
         matches = [e for e in entities if e.startswith("sensor.") and e.endswith(suffix)
-                   and not any(x in e for x in ("_min_", "_max_", "_average_", "_reactive"))]
+                   and not any(x in e and x not in suffix for x in ("_min_", "_max_", "_average_", "_reactive"))]
         if matches:
             found[key] = min(matches, key=lambda e: (len(e), e))
     return found
@@ -328,6 +341,8 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "export_today": _kwh1(states, energy.get("export_today")),
             "cost_today": _num(states, energy.get("cost_today"), 1),
             "reward_today": _num(states, energy.get("reward_today"), 1),
+            "peak_hour": _num(states, energy.get("peak_hour"), 1),
+            "peak_hour_at": _local_time(states, energy.get("peak_hour_time")),
         },
         "solar": {"kw": _kw(states, (ha.get("energy") or {}).get("solar_power")), "today": None},
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
@@ -370,6 +385,9 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
 def add_energy_balance(data: dict) -> dict:
     """House use and self-sufficiency from grid (Tibber Pulse) and solar figures."""
     g, sol = data.get("grid") or {}, data.get("solar") or {}
+    if g.get("peak_hour_at"):
+        t = datetime.fromisoformat(g["peak_hour_at"])
+        g["peak_hour_when"] = f"{t.day}. {SHORT_MONTHS[t.month - 1]} kl. {t:%H}–{(t.hour + 1) % 24:02d}"
     # With Norgespris the bought energy costs a fixed price, whatever Tibber's spot-based
     # accumulated cost says. (Grid rent and monthly fees are not included either way.)
     if NORGESPRIS and g.get("import_today") is not None:

@@ -16,7 +16,7 @@
 <main class="c-sheet">
 
   <header class="c-head">
-    <div class="c-date">{{ short_date | capitalize }}</div>
+    <div class="c-date">{{ short_date | capitalize }} <span class="c-week">uke {{ week }}</span></div>
     {% if w %}
     {% set measured = home and home.outdoor is not none %}
     <div class="c-weather">

@@ -13,9 +13,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import charts, modes, render
+from . import charts, holidays, modes, render
 from .config import CONFIG, DEMO, NORGESPRIS, PANEL, TZ
-from .sources import buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste, weather
+from .sources import (buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste,
+                      warnings, weather)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("dashboard")
@@ -25,6 +26,7 @@ HERE = Path(__file__).parent
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals["temp_curve"] = charts.temp_curve
 templates.env.globals["norgespris"] = NORGESPRIS
+templates.env.globals["month_name"] = lambda: MONTHS[datetime.now(TZ).month - 1]   # usable inside macros
 # Cache-busting: the stylesheet URL changes whenever its content does, so browsers never
 # combine new pages with an old cached stylesheet after an update.
 templates.env.globals["css_version"] = hashlib.sha1((HERE / "static" / "dashboard.css").read_bytes()).hexdigest()[:10]
@@ -41,6 +43,7 @@ SOURCES = {
     "traffic": (traffic.fetch, 180),
     "travel": (traveltime.fetch, 180),
     "waste": (waste.fetch, 1800),
+    "warnings": (warnings.fetch, 900),
 }
 STATE: dict[str, dict] = {name: {"data": None, "updated": None, "error": None, "demo": False} for name in SOURCES}
 first_pass = asyncio.Event()
@@ -116,6 +119,24 @@ def road_news(data: dict, tunnel_and_e18: bool = True) -> list[dict]:
     return out
 
 
+def alert_row(tips: list[dict], data: dict, tunnel_and_e18: bool) -> list[dict]:
+    """The alert chips, most important first: orange/red weather warnings, urgent tips, yellow
+    weather warnings, road news, then ordinary tips (rain, bins …)."""
+    rank = []
+    for w in data.get("warnings") or []:
+        rank.append((0 if w["level"] == "alert" else 2, {"text": w["text"], "level": w["level"]}))
+    for n in road_news(data, tunnel_and_e18):
+        rank.append((1 if n["level"] == "alert" else 3, {**n, "road": True}))
+    for t in tips:
+        rank.append((1 if t["level"] == "alert" else 4, t))
+    seen, out = set(), []
+    for _, a in sorted(rank, key=lambda r: r[0]):
+        if a["text"] not in seen:
+            seen.add(a["text"])
+            out.append(a)
+    return out[:3]
+
+
 def context(request: Request, view: str) -> dict:
     now = datetime.now(TZ)
     state = with_demo(now)
@@ -136,14 +157,13 @@ def context(request: Request, view: str) -> dict:
         "auto_mode": modes.current_mode(now),
         "greeting": modes.GREETING.get(mode, ""),
         "tips": (tips := modes.tips(mode, data, plans, now)),
-        # Compact screen: one alert line with the tips and any tunnel/E18 news (alerts first).
-        # Order: urgent tips, then road news (Rv165, tunnel, E18), then ordinary tips like the bins.
-        "alerts": sorted(tips + [{**n, "road": True} for n in road_news(data) if n["text"] not in {t["text"] for t in tips}],
-                         key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
+        # MET weather warnings for home lead the alert row (orange/red as alerts, yellow as warnings).
+        # Compact screen: one alert line with warnings, tips and any tunnel/E18 news (alerts first).
+        # Order: urgent first; then warnings and road news (Rv165, tunnel, E18); then tips like the bins.
+        "alerts": alert_row(tips, data, tunnel_and_e18=True),
         # Colour screens: the same, without the tunnel and E18 (they have their own status cells).
-        "screen_alerts": sorted(tips + [{**n, "road": True} for n in road_news(data, False)
-                                        if n["text"] not in {t["text"] for t in tips}],
-                                key=lambda a: (a["level"] != "alert", not a.get("road")))[:3],
+        "screen_alerts": alert_row(tips, data, tunnel_and_e18=False),
+        "day_info": holidays.today_and_next(now.date()),
         "next_buses": merged_buses(data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,

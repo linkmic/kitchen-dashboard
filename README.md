@@ -53,6 +53,13 @@ The full layout:
   and sold power is shown at what Tibber paid for it (spot price). The charging estimate uses
   Norgespris too, and the "cheap/expensive power now" tips are off, since they save nothing then.
   Grid rent and monthly fees are not included.
+  "Høyeste time i desember" is this month's highest hour of grid import (Tibber's monthly peak
+  sensors in Home Assistant), the figure the capacity part of the grid rent is based on.
+- **Header:** the clock, the weekday and date with the week number, and today's flag day or public
+  holiday (with a Norwegian flag on official flag days), or the next one in the coming days. Holidays
+  and flag days are worked out from the date (Easter included), nothing to fetch.
+- **Weather warnings:** MET's farevarsler for the location (land only by default), first in the
+  alert row: orange and red as alerts, yellow as warnings.
 - **Buses:** the next 250E and 255E toward Oslo from Slemmestad and Odalsveien, with "leave by"
   times ("ca." means timetable, otherwise live from Entur). In the evening these are simply
   tomorrow's first departures.
