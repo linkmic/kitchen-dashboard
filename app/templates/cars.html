@@ -70,24 +70,17 @@
       </div>
       {% endif %}
 
-      {% if d.heater or d.inside is number or d.outside is number %}
+      {# The same block for every car: the heat pumps' on/off switch, nothing else. Volvo reports no
+         status, so its switch shows what was last sent from here (see cars.REQUESTED). #}
+      {% if d.heater %}
+      {% set on = d.heater.on is sameas true %}
       <div class="hcard ccabin" data-car="{{ c.id }}">
         <div class="htop"><div class="hname">Kupé</div>
-          {% if d.heater and d.heater.via %}
-            {# Volvo's buttons give no status: offer both when it isn't known. #}
-            {% set on = d.heater.on %}
-            <div class="hbtns">
-            {% if on is not sameas true %}<button class="hpower" data-on="1">Start varme</button>{% endif %}
-            {% if on is not sameas false and d.heater.can_stop %}<button class="hpower {{ 'on' if on }}" data-on="0">Stopp varme</button>{% endif %}
-            </div>
+          {% if d.heater.via and (d.heater.can_stop or not on) %}
+          <button class="hswitch {{ 'on' if on }}" role="switch" aria-checked="{{ 'true' if on else 'false' }}"
+                  aria-label="{{ c.label }} kupévarme på/av" data-on="{{ '0' if on else '1' }}"><span class="hknob"></span><span class="hsw-on">På</span><span class="hsw-off">Av</span></button>
           {% endif %}</div>
-        <div class="hsmart">
-          {% if d.inside is number %}<div><span class="hk">Inne</span><b>{{ deg(d.inside) }}</b></div>{% endif %}
-          {% if d.outside is number %}<div><span class="hk">Ute</span><b>{{ deg(d.outside) }}</b></div>{% endif %}
-          {% if d.heater and d.heater.on is not none %}<div><span class="hk">Varme</span><b class="hstatus {{ 'varmer' if d.heater.on else 'av' }}">
-            {%- if d.heater.on %}{{ 'Starter' if d.heater.requested else 'På' }}{% elif d.heater.on is sameas false %}Av{% else %}–{% endif %}</b></div>{% endif %}
-        </div>
-        {% if d.heater and not d.heater.via %}<div class="hnote">Kan ikke styres herfra.</div>{% endif %}
+        {% if not d.heater.via %}<div class="hnote">Kan ikke styres herfra.</div>{% endif %}
         <div class="herr"></div>
       </div>
       {% endif %}
@@ -128,6 +121,12 @@
     var b = ev.target.closest('.ccabin button[data-on]');
     if (!b) return;
     var card = b.closest('.ccabin');
+    var turnOn = b.dataset.on === '1';
+    function show(on) {   // the switch moves at once, like the heat pumps'
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+    }
+    show(turnOn);
     card.classList.add('busy'); b.disabled = true;
     card.querySelector('.herr').textContent = '';
     window.holdUpdatesUntil = Date.now() + 60000;
@@ -141,6 +140,7 @@
       window.holdUpdatesUntil = 0;
       return refreshSheet();
     }).catch(function (e) {
+      show(!turnOn);
       card.classList.remove('busy'); b.disabled = false;
       card.querySelector('.herr').textContent = 'Ikke sendt: ' + e.message;
       window.holdUpdatesUntil = 0;

@@ -29,6 +29,14 @@ KINDS = ("limit", "power", "finish", "odometer", "inside", "outside", "climate",
          "climate_stop", "climate_status", "lock", "location")
 
 
+# The last start/stop sent from the page, per car: (on, when). Volvo's buttons report no status, so
+# the switch shows what was last asked for, for as long as the car climatises after a start. A car
+# that reports its status (Tesla's climate entity) uses this only until its own state catches up.
+REQUESTED: dict[str, tuple[bool, datetime]] = {}
+CLIMATE_RUNS = timedelta(minutes=30)
+STATE_CATCHES_UP = timedelta(minutes=2)
+
+
 def car_id(label: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-") or "bil"
 
@@ -150,6 +158,13 @@ def describe(car: dict, states: dict, now: datetime | None = None) -> dict:
         d["heater"] = {"via": "button", "on": on, "can_stop": bool(ents.get("climate_stop"))}
     elif status:
         d["heater"] = {"via": None, "on": str(status["state"]).lower() in CLIMATE_ON, "can_stop": False}
+    if d.get("heater") and d["heater"].get("via") and (req := REQUESTED.get(car_id(car.get("label", "")))):
+        asked_on, at = req
+        age = now - at
+        if d["heater"]["on"] is None:          # no status from the car: what was last asked for
+            d["heater"]["on"] = asked_on and age < CLIMATE_RUNS
+        elif age < STATE_CATCHES_UP:           # the car hasn't caught up with the request yet
+            d["heater"]["on"] = asked_on
 
     if s := _state(states, ents.get("lock")):
         d["locked"] = s["state"] == "locked"
@@ -201,6 +216,7 @@ async def control(client: httpx.AsyncClient, key: str, on: bool) -> dict:
     domain, service, data = call
     r = await client.post(f"{base}/api/services/{domain}/{service}", json=data, headers=auth, timeout=60)
     r.raise_for_status()
+    REQUESTED[key] = (on, datetime.now(TZ))
     # Cars answer slowly (they may be asleep): show the request at once, the next poll corrects it.
     d["heater"] = {**(d.get("heater") or {"via": domain, "can_stop": True}), "on": on, "requested": True}
     return d
