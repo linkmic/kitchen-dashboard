@@ -191,6 +191,11 @@ home_assistant:
 # fills in modes and fan speed. Tibber's own integration gives these as read-only sensors: such a
 # heater is run by Tibber's smart heating (smart varmestyring) and the page shows it without buttons.
 heating:
+  # Buttons on the heat pump cards, in this order (only those the unit offers). Defaults:
+  # modes: heat, cool · fans: low, medium, medium_high, high, strong (Lav, Middels, Middels+, Høy, Maks).
+  # Other modes: auto, heat_cool, dry, fan_only · other fan speeds: quiet, medium_low, auto
+  # modes: [heat, cool]
+  # fans: [low, medium, medium_high, high, strong]
   min_temp: 5
   max_temp: 28
   rooms:

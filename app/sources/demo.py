@@ -14,7 +14,7 @@ def demo_heating() -> list[dict]:
     from .. import heating
     if DEMO_HEAT:
         return heating.read(DEMO_HEAT)
-    pump = {"hvac_modes": ["off", "heat", "cool", "auto", "dry", "fan_only"], "fan_modes": ["auto", "quiet", "low", "medium", "high"],
+    pump = {"hvac_modes": ["off", "heat", "cool", "auto", "dry", "fan_only"], "fan_modes": ["quiet", "low", "medium", "medium_high", "high", "auto", "strong"],
             "min_temp": 10, "max_temp": 30, "target_temp_step": 1}
     mill = {"hvac_modes": ["heat", "off"], "min_temp": 5, "max_temp": 35, "target_temp_step": 0.5}
     pumps = [("heat", {**pump, "temperature": 22, "current_temperature": 21.4, "fan_mode": "auto", "hvac_action": "heating"}),

@@ -468,6 +468,9 @@ body.tablet {
 .hseg { display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; align-items: center; }
 .hseg button { height: 64px; padding: 0 4px; font-size: 19px !important; border-width: 1px !important; white-space: nowrap; }
 .hseg button.sel { background: var(--ink); color: var(--paper); }
+.hseg.fan button { font-size: 17px !important; padding: 0 2px; }
+.hseg .short { display: none; }
+@media (max-width: 560px) { .live .hseg .long { display: none; } .live .hseg .short { display: inline; } .live.heating .hseg.fan button { font-size: 16px !important; } }
 .hseglabel { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); width: 100%; }
 .hnote { font-size: 15px; color: var(--muted); }
 .hbadge { padding: 4px 12px 3px; border-radius: 6px; background: var(--green); color: var(--paper); font-size: 14px;

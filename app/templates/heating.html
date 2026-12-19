@@ -64,10 +64,10 @@
       </div>
       {% if u.tibber_now is number %}<div class="hnote">Tibber varmer nå til {{ deg(u.tibber_now) }}</div>{% endif %}
       {% if u.modes %}
-      <div class="hseg" style="--n: {{ u.modes | length }}">{% for m in u.modes %}<button data-act="mode" data-value="{{ m.key }}" class="{{ 'sel' if u.on and u.mode == m.key }}">{{ m.text }}</button>{% endfor %}</div>
+      <div class="hseg" style="--n: {{ u.modes | length }}"><span class="hseglabel">Modus</span>{% for m in u.modes %}<button data-act="mode" data-value="{{ m.key }}" class="{{ 'sel' if u.on and u.mode == m.key }}">{{ m.text }}</button>{% endfor %}</div>
       {% endif %}
       {% if u.fans %}
-      <div class="hseg fan" style="--n: {{ u.fans | length }}"><span class="hseglabel">Vifte</span>{% for f in u.fans %}<button data-act="fan" data-value="{{ f.key }}" class="{{ 'sel' if u.fan == f.key }}">{{ f.text }}</button>{% endfor %}</div>
+      <div class="hseg fan" style="--n: {{ u.fans | length }}"><span class="hseglabel">Vifte{% if u.fan and u.fan not in (u.fans | map(attribute="key") | list) %} · nå {{ u.fan_text | lower }}{% endif %}</span>{% for f in u.fans %}<button data-act="fan" data-value="{{ f.key }}" class="{{ 'sel' if u.fan == f.key }}" aria-label="{{ f.text }}"><span class="long">{{ f.text }}</span><span class="short">{{ f.short }}</span></button>{% endfor %}</div>
       {% endif %}
       <div class="herr"></div>
       {% endif %}

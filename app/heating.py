@@ -13,7 +13,14 @@ MODE_TEXT = {"heat": "Varme", "cool": "Kjøling", "auto": "Auto", "heat_cool": "
              "fan_only": "Vifte", "off": "Av"}
 MODE_ORDER = ["heat", "cool", "heat_cool", "auto", "dry", "fan_only"]
 FAN_TEXT = {"auto": "Auto", "quiet": "Stille", "low": "Lav", "medium_low": "Lav+", "medium": "Middels",
-            "medium_high": "Høy−", "high": "Høy", "strong": "Maks", "max": "Maks"}
+            "medium_high": "Middels+", "high": "Høy", "strong": "Maks", "max": "Maks"}
+# Short names for narrow screens (a phone), where five fan buttons share one row.
+FAN_SHORT = {"medium_low": "L+", "medium": "M", "medium_high": "M+", "strong": "Maks", "max": "Maks"}
+# The buttons shown by default: only what is used here (heating.modes / heating.fans in config.yaml
+# change it). Anything a unit doesn't offer is left out; the unit's current setting is still named
+# on the card when it is one without a button.
+SHOWN_MODES = ["heat", "cool"]
+SHOWN_FANS = ["low", "medium", "medium_high", "high", "strong"]
 ACTION_TEXT = {"heating": "varmer", "cooling": "kjøler", "idle": "venter", "fan": "vifte", "drying": "tørker",
                "off": "av"}
 
@@ -25,6 +32,13 @@ PARTS = ("comfort", "setpoint", "current", "power")   # Tibber's entities for a 
 
 def _cfg() -> dict:
     return CONFIG.get("heating") or {}
+
+
+def _shown(offered: list[str], key: str, default: list[str]) -> list[str]:
+    """The buttons to show, in the configured order, of those the unit offers (all it offers if
+    none of the configured ones are)."""
+    wanted = [w for w in (_cfg().get(key) or default) if w in offered]
+    return wanted or list(offered)
 
 
 def units() -> list[dict]:
@@ -110,9 +124,10 @@ def describe(u: dict, states: dict) -> dict:
         **u, "available": True,
         "on": on, "mode": mode, "mode_text": MODE_TEXT.get(mode, mode),
         # Heat/off only (Mill): on/off says it all, no mode buttons.
-        "modes": [{"key": m, "text": MODE_TEXT.get(m, m)} for m in modes] if len(modes) > 1 else [],
+        "modes": [{"key": m, "text": MODE_TEXT.get(m, m)} for m in _shown(modes, "modes", SHOWN_MODES)] if len(modes) > 1 else [],
         "fan": a.get("fan_mode"),
-        "fans": [{"key": f, "text": FAN_TEXT.get(f, f.capitalize())} for f in (a.get("fan_modes") or [])],
+        "fans": [{"key": f, "text": FAN_TEXT.get(f, f.capitalize()), "short": FAN_SHORT.get(f, FAN_TEXT.get(f, f.capitalize()))} for f in _shown(a.get("fan_modes") or [], "fans", SHOWN_FANS)],
+        "fan_text": FAN_TEXT.get(a.get("fan_mode") or "", (a.get("fan_mode") or "").capitalize()),
         "current": _num(p.get("current")) if _num(p.get("current")) is not None else a.get("current_temperature"),
         "target": target,
         # What Tibber is heating to right now, when it differs from the comfort temperature.
