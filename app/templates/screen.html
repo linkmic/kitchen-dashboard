@@ -3,12 +3,13 @@
 {% import "panels.html" as P %}
 {% import "icons.html" as i %}
 <section class="body screen">
-  {# The next hours and days, kept short. On screens you can touch, the block opens the weather page
+  {# The next hours, kept short. On screens you can touch, the block opens the weather page
      (48 hours hour by hour, the week ahead). The rain per cell is the sum over its three hours. #}
   {% set weather_href = ('/tablet/vaer' if view == 'tablet' else '/vaer') if view in ['tablet', 'live'] else none %}
   {% if weather_href %}<a href="{{ weather_href }}" class="col wcell elink">{% else %}<div class="col wcell">{% endif %}
     <h2>Været{% if weather_href %}<span class="heatgo ego">Mer ›</span>{% endif %}</h2>
-    {% if w %}{{ P.next_hours(w.hours) }}{{ P.days(w.days) }}{% endif %}
+    {# The days ahead are on the weather page; here only the next hours, centred like the energy block. #}
+    <div class="ebody">{% if w %}{{ P.next_hours(w.hours) }}{% endif %}</div>
   {% if weather_href %}</a>{% else %}</div>{% endif %}
   {# Energy now and today. On screens you can touch, the block opens the Strøm page
      (hour by hour, the month's highest hours and spot prices). #}

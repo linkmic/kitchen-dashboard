@@ -507,8 +507,8 @@ a.cell.heatlink:active { background: var(--rule); }
    Strøm page (/strom, /tablet/strom) and the overview's link to it.
    ====================================================================== */
 a.col.elink { color: inherit; text-decoration: none; border-radius: 10px; }
-.screen .col.ecell { display: flex; flex-direction: column; }
-.screen .ecell .ebody { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+.screen .col.ecell, .screen .col.wcell { display: flex; flex-direction: column; }
+.screen .ecell .ebody, .screen .wcell .ebody { flex: 1; display: flex; flex-direction: column; justify-content: center; }
 /* the "Mer" marker must not make this heading taller than the one beside it */
 .screen .ecell h2 { position: relative; }
 a.col.elink:active { background: var(--rule); }
@@ -582,8 +582,11 @@ h2 > .icon { margin-block: -8px; }
 .nh b.neg, .wday .neg, .wbig .big.neg { color: var(--blue); }
 .nh .mm, .wday .mm { font-size: 16px; color: var(--blue); white-space: nowrap; }
 .nh .mm.dry, .wday .mm.dry { color: var(--muted); }
-.tablet .nh .icon { width: 46px; height: 46px; }
-.tablet .nh b { font-size: 28px; }
+.tablet .nh .icon { width: 64px; height: 64px; }
+.tablet .nh b { font-size: 40px; }
+.tablet .nh .h { font-size: 22px; } .tablet .nh .mm { font-size: 19px; }
+/* The top row takes the free height, with the weather and energy blocks centred in it. */
+.tablet .body.screen { grid-template-rows: 1fr auto; }
 .live .nh b { font-size: 22px; } .live .nh .h, .live .nh .mm { font-size: 14px; }
 @media (max-width: 560px) { .live .nh .icon { width: 34px; height: 34px; } }
 
