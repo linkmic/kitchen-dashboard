@@ -44,7 +44,7 @@
       {% elif u.smart %}
       {# Run by Tibber's smart heating: show what it is doing, no controls. Two temperatures only:
          the room now, and the one wanted (plus what Tibber has lowered it to, while it does). #}
-      {% set lowering = u.setpoint is number and u.comfort is number and u.setpoint < u.comfort %}
+      {% set lowering = u.lowering %}
       <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
         <span class="hact">i rommet · {% if not u.on %}avslått{% elif lowering %}senker{% else %}balanserer{% endif %}</span></div>
       <div class="hsmart">

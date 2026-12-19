@@ -2,7 +2,7 @@
 {# Building blocks for the screens. Type scale: hero numbers (.big), body text, small caps labels. #}
 
 {# ---------------------------------------------------------------- status bar (every screen) #}
-{% macro status_bar(t, home, travel=None) -%}
+{% macro status_bar(t, home, travel=None, heat_href=None) -%}
 <section class="statusbar">
   {% for lock in (home.locks if home else []) %}
   <div class="cell lock {{ lock.state }}">
@@ -10,7 +10,17 @@
     <div class="cval"><span class="dot"></span>{{ lock.text | capitalize }}</div>
   </div>
   {% endfor %}
-  {% if home and home.rooms and home.rooms[0].temp is not none %}{% set r0 = home.rooms[0] %}
+  {% set r0 = home.rooms[0] if home and home.rooms and home.rooms[0].temp is not none else none %}
+  {% if heat_href %}
+  {# On screens you can touch, the room cell is also the way to the heating page: the whole cell is the button. #}
+  {% set lowering = (home.heating if home and home.heating else []) | selectattr("lowering") | list %}
+  <a class="cell room heatlink {{ 'co2bad' if r0 and r0.co2 and r0.co2 > 1000 }}" href="{{ heat_href }}">
+    <div class="clabel">{{ r0.label if r0 else "Varme" }}</div>
+    <div class="cval">{% if r0 %}{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}
+      {%- else %}–{% endif %}</div>
+    <span class="heatgo">{% if lowering %}<small>senker</small>{% endif %}Varme ›</span>
+  </a>
+  {% elif r0 %}
   <div class="cell room {{ 'co2bad' if r0.co2 and r0.co2 > 1000 }}">
     <div class="clabel">{{ r0.label }}</div>
     <div class="cval">{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}</div>

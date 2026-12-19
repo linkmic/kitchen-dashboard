@@ -121,6 +121,9 @@ def describe(u: dict, states: dict) -> dict:
         "min": lo, "max": hi, "step": step,
         "temp_via": temp_via, "power_via": None if smart else power_via, "smart": smart,
         "comfort": _num(p.get("comfort")), "setpoint": setpoint,
+        # Tibber's smart heating has turned it down below the wanted temperature (night, away).
+        "lowering": bool(smart and on and setpoint is not None and _num(p.get("comfort")) is not None
+                         and setpoint < _num(p.get("comfort"))),
     }
 
 

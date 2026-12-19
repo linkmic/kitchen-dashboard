@@ -71,7 +71,7 @@ prices, tunnel, E18 and waste).
 
 ## Heating page
 
-`/tablet/varme` on the wall tablet (the **Varme ›** button in the header) and `/varme` on a phone:
+`/tablet/varme` on the wall tablet (tap the living-room cell in the status bar, marked **Varme ›**; it also says "senker" while Tibber is turning a heater down) and `/varme` on a phone:
 one column per room, with a card per heat pump (Sensibo) or panel heater (Mill): the room
 temperature, the target temperature (− / +), on/off, and for heat pumps the mode and fan speed.
 The tablet goes back to the overview after three minutes without a touch.

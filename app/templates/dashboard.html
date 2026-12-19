@@ -22,8 +22,7 @@
     {# Screens that stay on: a clock that ticks in the browser between page reloads. #}
     {% set hd = holiday %}
     <div class="date">
-      <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span>
-        {%- if heating_units %} <a class="navbtn" href="{{ '/tablet/varme' if view == 'tablet' else '/varme' }}">Varme ›</a>{% endif %}</div>
+      <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span></div>
       <div class="dayrow">
         <div class="day clock" id="clock">{{ time }}</div>
         {% if hd %}
@@ -52,7 +51,8 @@
     {% endif %}
   </header>
 
-  {{ P.status_bar(t, home, travel) }}
+  {% set heat_href = ('/tablet/varme' if view == 'tablet' else '/varme') if heating_units and view in ['tablet', 'live'] else none %}
+  {{ P.status_bar(t, home, travel, heat_href) }}
   {{ P.tips(screen_alerts[:2]) }}
 
   {% include "screen.html" %}
