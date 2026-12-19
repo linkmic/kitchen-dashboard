@@ -506,9 +506,13 @@ a.cell.heatlink:active { background: var(--rule); }
 /* ======================================================================
    Strøm page (/strom, /tablet/strom) and the overview's link to it.
    ====================================================================== */
-a.col.elink { display: block; color: inherit; text-decoration: none; border-radius: 10px; }
+a.col.elink { color: inherit; text-decoration: none; border-radius: 10px; }
+.screen .col.ecell { display: flex; flex-direction: column; }
+.screen .ecell .ebody { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+/* the "Mer" marker must not make this heading taller than the one beside it */
+.screen .ecell h2 { position: relative; }
 a.col.elink:active { background: var(--rule); }
-.heatgo.ego { position: static; transform: none; margin-left: auto; font-size: 16px; padding: 7px 14px 6px; letter-spacing: .12em; }
+.heatgo.ego { right: 0; top: auto; bottom: 9px; transform: none; font-size: 16px; padding: 6px 14px 5px; letter-spacing: .12em; }
 .flowfoot.cost { justify-content: center; border-bottom: 0; font-size: 21px; margin-top: 8px; }
 
 .egrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); grid-template-rows: auto auto; gap: 18px 40px; }
@@ -563,3 +567,5 @@ a.col.elink:active { background: var(--rule); }
   .live .epeak .big { white-space: nowrap; font-size: 52px; }
   .live .etop { font-size: 16px; }
 }
+/* Section icons don't make a heading taller, so headings with and without one underline at the same height. */
+h2 > .icon { margin-block: -8px; }
