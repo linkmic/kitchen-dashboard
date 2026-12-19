@@ -12,7 +12,7 @@
 {% set warming = heat | selectattr("heating_now") | list %}
 {% set items = [] %}
 {% if current != "oversikt" %}{% set _ = items.append(("oversikt", pre or "/", "Oversikt", "")) %}{% endif %}
-{% set _ = items.append(("vaer", pre ~ "/vaer", "Vær", ((w.now.text | lower) ~ " · neste døgn") if w and w.now else "")) %}
+{% set _ = items.append(("vaer", pre ~ "/vaer", "Været", ((w.now.text | lower) ~ " · neste døgn") if w and w.now else "")) %}
 {% set _ = items.append(("strom", pre ~ "/strom", "Strøm",
      ((home.house_kw | nb) if home and home.house_kw is number else "–") ~ " kW nå · "
      ~ (((g.cost_today | round | int) | string) if g.cost_today is number else "–") ~ " kr i dag")) %}
@@ -21,7 +21,7 @@
 {% set cars = (home.cars if home and home.cars else []) %}
 {% if cars %}{% set cn = namespace(parts=[]) %}
 {% for c in cars %}{% set cn.parts = cn.parts + [c.label ~ " " ~ (c.battery if c.battery is not none else "–") ~ " %" ~ (" lader" if c.charging else "")] %}{% endfor %}
-{% set _ = items.append(("bil", pre ~ "/bil", "Bil", cn.parts | join(" · "))) %}{% endif %}
+{% set _ = items.append(("bil", pre ~ "/bil", "Bilene", cn.parts | join(" · "))) %}{% endif %}
 <nav class="tabs" style="--n: {{ items | length }}">
   {% for key, href, label, sub in items %}
   {% if key == current %}<span class="tab cur {{ 'home' if key == 'oversikt' }}" aria-current="page">{% else %}<a class="tab {{ 'home' if key == 'oversikt' }}" href="{{ href }}">{% endif %}

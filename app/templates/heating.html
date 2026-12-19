@@ -50,7 +50,7 @@
       </div>
       {% else %}
       <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
-        <span class="hact">i rommet · {% if u.on %}{{ u.mode_text | lower }}{% if u.action %} · {{ u.action }}{% endif %}{% else %}avslått{% endif %}</span></div>
+        <span class="hact">i rommet · {% if u.on %}{{ u.action or (u.mode_text | lower) }}{% else %}avslått{% endif %}</span></div>
       <div class="hk">Ønsket</div>
       <div class="hset {{ 'ro' if not u.temp_via }}">
         {% if u.temp_via %}<button data-act="temp" data-delta="-1" aria-label="Lavere">−</button>{% endif %}

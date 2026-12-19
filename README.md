@@ -68,7 +68,7 @@ The phone page at `:8080` shows the same, stacked in one column (images use samp
 prices, tunnel, E18 and waste).
 
 On the tablet and phone pages, a row of big buttons along the bottom leads to the detail pages:
-**Vær**, **Strøm** and **Varme**, each with a one-line summary (e.g. "1,8 kW nå · 3 kr i dag",
+**Været**, **Strøm**, **Varme** and **Bilene**, each with a one-line summary (e.g. "1,8 kW nå · 3 kr i dag",
 "Tibber senker 1 av 5"). The same row sits at the bottom of every detail page, with **Oversikt**
 first and the page you are on filled in, so you can go straight from one page to another. The
 weather and energy blocks on the overview can also be tapped. The tablet goes back to the
@@ -106,7 +106,7 @@ on your home network can use the page, so keep guest Wi-Fi isolated from it.
 ## Bil page
 
 The overview shows each car's battery and whether it is charging, plugged in or not; tap the
-block or the **Bil** button for `/tablet/bil` (or `/bil` on a phone). One column per car with
+block or the **Bilene** button for `/tablet/bil` (or `/bil` on a phone). One column per car with
 whatever its Home Assistant integration offers:
 
 - battery, range and charge limit; charging power and when it is done
@@ -126,7 +126,7 @@ be set in config.yaml instead (`limit`, `power`, `finish`, `odometer`, `inside`,
 
 ## Strøm page
 
-The **Strøm** button at the bottom (or the **Strøm og sol** block) opens `/tablet/strom`; or open
+The **Strøm** button at the bottom (or the **Strøm** block) opens `/tablet/strom`; or open
 `/strom` on a phone. The overview keeps only the energy flow and today's totals and cost; the
 page has the rest:
 

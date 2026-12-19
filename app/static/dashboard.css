@@ -478,7 +478,9 @@ body.tablet {
 .hk, .hsmart .hk { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .hsmart b { font-size: 34px; font-variant-numeric: tabular-nums; }
 .hsmart { gap: 40px; }
-.hstatus.varmer { color: var(--red); }
+/* Heating is normal, not a warning: rust is kept for things that are wrong (unlocked, queue, expensive). */
+.hstatus.varmer { color: var(--ink); }
+.hstatus.bad { color: var(--red); }
 .hstatus.balanserer { color: var(--green); }
 .hstatus.av { color: var(--muted); }
 .herr { font-size: 15px; color: var(--red); font-weight: 700; }
@@ -711,3 +713,9 @@ a.carlink:active { background: var(--rule); }
 @media (max-width: 560px) {
   .live .statusbar .cell.tunnel, .live .statusbar .cell.road, .live .statusbar .cell.bins { grid-column: 1 / -1; }
 }
+
+/* SMART is a kind of unit, not a state: an outline, so filled green only ever means "on / happening". */
+.hbadge { background: transparent !important; color: var(--green) !important; box-shadow: inset 0 0 0 2px var(--green); }
+/* Phone: big numbers stay on one line, and the smart cards' values fit their card. */
+.hnow .big { white-space: nowrap; }
+@media (max-width: 560px) { .live .hsmart { gap: 20px; flex-wrap: wrap; } .live .hsmart b { font-size: 26px; } }

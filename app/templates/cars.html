@@ -10,7 +10,7 @@
 {% if view == "tablet" %}
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
 {% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
-<title>Bil</title>
+<title>Bilene</title>
 <link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
 </head>
 <body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage carpage">
@@ -96,7 +96,7 @@
       <div class="hcard">
         <div class="hname">Bilen</div>
         <div class="hsmart wrap">
-          {% if d.locked is defined %}<div><span class="hk">Dører</span><b class="hstatus {{ 'balanserer' if d.locked else 'varmer' }}">{{ 'Låst' if d.locked else 'Ulåst' }}</b></div>{% endif %}
+          {% if d.locked is defined %}<div><span class="hk">Dører</span><b class="hstatus {{ 'balanserer' if d.locked else 'bad' }}">{{ 'Låst' if d.locked else 'Ulåst' }}</b></div>{% endif %}
           {% if d.home is defined %}<div><span class="hk">Hvor</span><b>{{ 'Hjemme' if d.home else (d.place or 'Borte') }}</b></div>{% endif %}
           {% if d.odometer %}<div><span class="hk">Kilometerstand</span><b>{{ '{:,}'.format(d.odometer).replace(',', ' ') }}</b></div>{% endif %}
         </div>
