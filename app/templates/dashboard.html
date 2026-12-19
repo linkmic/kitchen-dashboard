@@ -22,7 +22,8 @@
     {# Screens that stay on: a clock that ticks in the browser between page reloads. #}
     {% set hd = holiday %}
     <div class="date">
-      <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span></div>
+      <div class="kicker">{{ weekday }} {{ date }} <span class="week">Uke {{ week }}</span>
+        {%- if heating_units %} <a class="navbtn" href="{{ '/tablet/varme' if view == 'tablet' else '/varme' }}">Varme ›</a>{% endif %}</div>
       <div class="dayrow">
         <div class="day clock" id="clock">{{ time }}</div>
         {% if hd %}
@@ -71,51 +72,7 @@
   })();
 </script>
 {% endif %}
-{% if view == "tablet" %}
-<script>
-  // The tablet layout is drawn on a canvas 1000px high and at least 1600px wide (16:10), scaled to
-  // fill the screen. A wider screen (the Tab A7 is 1334x800, 5:3) widens the canvas instead of
-  // leaving bands at the sides. The layout viewport (clientWidth/Height) is used, not innerWidth,
-  // which shrinks or grows with any browser zoom and made the page come up cut off.
-  function fit() {
-    var de = document.documentElement;
-    var w = de.clientWidth || window.innerWidth, h = de.clientHeight || window.innerHeight;
-    var cw = Math.min(1800, Math.max(1600, 1000 * w / h));
-    var s = Math.min(w / cw, h / 1000);
-    var sheet = document.querySelector('.sheet');
-    sheet.style.width = cw + 'px';
-    sheet.style.transform = 'scale(' + s + ')';
-    sheet.style.left = Math.max(0, (w - cw * s) / 2) + 'px';
-    sheet.style.top = Math.max(0, (h - 1000 * s) / 2) + 'px';
-  }
-  window.addEventListener('resize', fit);
-  window.addEventListener('load', fit);
-  setTimeout(fit, 500); // Fully Kiosk can hide the system bars just after load
-  fit();
-
-  // New data every minute without reloading the page: fetch it and swap the sheet's contents.
-  // A full reload is what brought the zoom problems back, and it also blinks. If the stylesheet
-  // changed (a new version deployed), or the fetch fails 10 times in a row, reload properly.
-  var fails = 0;
-  function update() {
-    fetch(location.href, {cache: 'no-store'}).then(function (r) {
-      if (!r.ok) throw new Error(r.status);
-      return r.text();
-    }).then(function (html) {
-      var doc = new DOMParser().parseFromString(html, 'text/html');
-      var css = doc.querySelector('link[rel=stylesheet]'), mine = document.querySelector('link[rel=stylesheet]');
-      if (css && mine && css.getAttribute('href') !== mine.getAttribute('href')) { location.reload(); return; }
-      var fresh = doc.querySelector('.sheet');
-      if (!fresh) throw new Error('no sheet');
-      document.querySelector('.sheet').innerHTML = fresh.innerHTML;
-      fails = 0;
-      fit();
-    }).catch(function () {
-      if (++fails >= 10) location.reload();
-    });
-  }
-  setInterval(update, 60000);
-</script>
+{% if view == "tablet" %}<script src="/static/tablet.js?v={{ css_version }}"></script>
 {% endif %}
 </body>
 </html>

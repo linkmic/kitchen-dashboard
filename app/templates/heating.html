@@ -1,0 +1,125 @@
+{% set units = (s.home.heating if s.home and s.home.heating else []) %}
+{%- macro deg(v) -%}{{ v | nb if v is number else "–" }}°{%- endmacro %}
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+{% if view == "tablet" %}
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+{% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
+<title>Varme</title>
+<link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
+</head>
+<body class="{{ 'frame tablet' if view == 'tablet' else view }} heating">
+<main class="sheet">
+  <header class="hhead">
+    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
+    <h1>Varme</h1>
+    <div class="day clock" id="clock">{{ time }}</div>
+  </header>
+
+  {% if not units %}
+  <p class="hempty">Ingen varmeovner eller varmepumper er satt opp. Legg dem under <b>heating:</b> i
+    config.yaml (se <b>/api/debug/climate</b> for navnene i Home Assistant).</p>
+  {% endif %}
+
+  <section class="hgrid">
+  {% for u in units %}
+    <div class="hcard {{ 'off' if u.available and not u.on }} {{ 'na' if not u.available }}" data-entity="{{ u.entity }}">
+      <div class="htop">
+        <div><div class="clabel">{{ u.room }}</div><div class="hname">{{ u.label }}</div></div>
+        {% if u.available %}
+        <button class="hpower {{ 'on' if u.on }}" data-act="power" data-value="{{ 'off' if u.on else 'on' }}">{{ 'På' if u.on else 'Av' }}</button>
+        {% endif %}
+      </div>
+      {% if not u.available %}
+      <div class="hnote">Ikke tilgjengelig i Home Assistant</div>
+      {% else %}
+      <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
+        <span class="hact">{% if u.on %}{{ u.mode_text }}{% if u.action %} · {{ u.action }}{% endif %}{% else %}avslått{% endif %}</span></div>
+      <div class="hset">
+        <button data-act="temp" data-delta="-1" aria-label="Lavere">−</button>
+        <span class="htarget" data-value="{{ u.target if u.target is number else '' }}" data-min="{{ u.min }}"
+              data-max="{{ u.max }}" data-step="{{ u.step }}">{{ deg(u.target) }}</span>
+        <button data-act="temp" data-delta="1" aria-label="Høyere">+</button>
+      </div>
+      {% if u.modes %}
+      <div class="hseg">{% for m in u.modes %}<button data-act="mode" data-value="{{ m.key }}" class="{{ 'sel' if u.on and u.mode == m.key }}">{{ m.text }}</button>{% endfor %}</div>
+      {% endif %}
+      {% if u.fans %}
+      <div class="hseg fan"><span class="hseglabel">Vifte</span>{% for f in u.fans %}<button data-act="fan" data-value="{{ f.key }}" class="{{ 'sel' if u.fan == f.key }}">{{ f.text }}</button>{% endfor %}</div>
+      {% endif %}
+      {% if u.tibber %}<div class="hnote">Tibber styrer også denne og kan endre den tilbake.</div>{% endif %}
+      <div class="herr"></div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </section>
+
+  <footer class="foot">
+    <span>Oppdatert {{ time }}</span>
+    {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
+  </footer>
+</main>
+<script src="/static/tablet.js?v={{ css_version }}"></script>
+<script>
+  // The clock follows the device's own time.
+  (function tick() {
+    var now = new Date(), el = document.getElementById('clock');
+    if (el) el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
+  })();
+
+  var IS_TABLET = document.body.classList.contains('tablet');
+  var lastTouch = Date.now();
+  function fmt(v) { return v.toFixed(v % 1 ? 1 : 0).replace('.', ',') + '°'; }
+
+  function send(card, action, value) {
+    card.classList.add('busy');
+    card.querySelector('.herr').textContent = '';
+    return fetch('/api/heating', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Dashboard': '1'},
+      body: JSON.stringify({entity: card.dataset.entity, action: action, value: value})
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); });
+    }).then(function () {
+      window.holdUpdatesUntil = 0;
+      return refreshSheet();
+    }).catch(function (e) {
+      card.classList.remove('busy');
+      card.querySelector('.herr').textContent = 'Ikke endret: ' + e.message;
+      window.holdUpdatesUntil = 0;
+    });
+  }
+
+  // + and − change the number at once and send it when the taps stop, so five taps are one change.
+  var timers = {};
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest('button[data-act]');
+    lastTouch = Date.now();
+    if (!b) return;
+    var card = b.closest('.hcard'), act = b.dataset.act;
+    if (act === 'temp') {
+      var t = card.querySelector('.htarget'), step = parseFloat(t.dataset.step) || 0.5;
+      var cur = parseFloat(t.dataset.value);
+      if (isNaN(cur)) cur = 20;
+      var v = Math.min(parseFloat(t.dataset.max), Math.max(parseFloat(t.dataset.min), cur + step * parseFloat(b.dataset.delta)));
+      v = Math.round(v / step) * step;
+      t.dataset.value = v; t.textContent = fmt(v); t.classList.add('pending');
+      window.holdUpdatesUntil = Date.now() + 15000;
+      clearTimeout(timers[card.dataset.entity]);
+      timers[card.dataset.entity] = setTimeout(function () { send(card, 'temp', v); }, 900);
+    } else {
+      window.holdUpdatesUntil = Date.now() + 15000;
+      send(card, act, b.dataset.value);
+    }
+  });
+
+  // On the wall: back to the overview after three minutes without a touch.
+  if (IS_TABLET) setInterval(function () {
+    if (Date.now() - lastTouch > 180000) location.href = '/tablet';
+  }, 10000);
+</script>
+</body>
+</html>

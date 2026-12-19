@@ -431,3 +431,51 @@ body.tablet {
 .tablet .waste h3 { margin: 8px 0 4px; }
 .tablet .wrow { font-size: 19px; padding: 1px 0; }
 .tablet .days { margin-top: 6px; padding-top: 6px; }
+
+/* ======================================================================
+   Heating page (/varme, /tablet/varme): big touch targets, one card per unit.
+   ====================================================================== */
+.navbtn { display: inline-block; margin-left: 12px; padding: 4px 16px 3px; border: 2px solid var(--ink); border-radius: 8px;
+  color: var(--ink); text-decoration: none; letter-spacing: .12em; }
+.hhead { display: flex; align-items: center; gap: 28px; }
+.hhead h1 { margin: 0; font-size: 44px; flex: 1; }
+.hhead .navbtn { margin: 0; font-size: 22px; font-weight: 700; padding: 12px 22px; text-transform: uppercase; }
+.hhead .clock { font-size: 56px; }
+.hempty { font-size: 22px; }
+.hgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-content: start; align-items: start; }
+.hcard { border: 2px solid var(--rule); border-radius: 14px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px;
+  background: color-mix(in srgb, var(--paper) 85%, #fff); }
+.hcard.off { opacity: .7; }
+.hcard.na { opacity: .5; }
+.hcard.busy { outline: 3px solid var(--yellow); }
+.htop { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.hname { font-size: 24px; font-weight: 700; }
+.hcard button { font: inherit; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 10px;
+  cursor: pointer; touch-action: manipulation; }
+.hcard button:active { background: var(--rule); }
+.hpower { min-width: 84px; height: 52px; font-size: 20px !important; font-weight: 700 !important; }
+.hpower.on { background: var(--green) !important; border-color: var(--green) !important; color: var(--paper) !important; }
+.hnow { display: flex; align-items: baseline; gap: 14px; }
+.hnow .big { font-size: 52px; }
+.hact { color: var(--muted); font-size: 18px; }
+.hset { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hset button { width: 84px; height: 68px; font-size: 40px !important; font-weight: 700 !important; line-height: 1; }
+.htarget { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.htarget.pending { color: var(--blue); }
+.hseg { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; align-items: center; }
+.hseg button { height: 46px; padding: 0 4px; font-size: 16px !important; border-width: 1px !important; white-space: nowrap; }
+.hseg button.sel { background: var(--ink); color: var(--paper); }
+.hseglabel { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); width: 100%; }
+.hnote { font-size: 15px; color: var(--muted); }
+.herr { font-size: 15px; color: var(--red); font-weight: 700; }
+.herr:empty { display: none; }
+.live.heating .sheet { max-width: 1200px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }
+.live.heating .hhead h1 { font-size: 30px; } .live.heating .hhead .clock { font-size: 34px; }
+.live.heating .hhead .navbtn { font-size: 15px; padding: 8px 12px; white-space: nowrap; }
+.live.heating .hhead { gap: 16px; }
+@media (max-width: 560px) { .live.heating .hhead .clock { display: none; } .live.heating .hseg button { font-size: 14px !important; } .live.heating .hgrid { gap: 12px; } }
+@media (max-width: 900px) { .live .hgrid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .live .hgrid { grid-template-columns: 1fr; } }
+.tablet.heating .sheet { display: flex; flex-direction: column; gap: 18px; }
+/* the "Varme" button in the tablet header: a finger-sized target that doesn't make the row taller */
+.tablet .kicker .navbtn { padding: 14px 22px 13px; margin: -14px 0 -14px 14px; }

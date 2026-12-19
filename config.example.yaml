@@ -129,6 +129,7 @@ home_assistant:
     # - {label: Soverom, device: <device id>}
   climate:
     - {label: Varmepumpe, entity: climate.sensibo_stue}
+
   # Power to and from the grid, from Tibber Pulse. The sensors are found automatically in Home
   # Assistant's Tibber integration (ids ending in _power, _power_production,
   # _accumulated_consumption and _accumulated_production). To pick them yourself, uncomment:
@@ -171,3 +172,23 @@ home_assistant:
     - {label: Bluesound, entity: media_player.bluesound}
     - {label: Samsung TV, entity: media_player.samsung_tv}
     - {label: TCL TV, entity: media_player.tcl_tv}
+
+# The heating page (/varme, and /tablet/varme on the wall tablet): heat pumps and panel heaters
+# through Home Assistant's climate entities. Only the units listed here can be changed from the
+# page, and only within min_temp–max_temp. Find the entity ids at /api/debug/climate.
+# tibber: true marks units Tibber's smart heating also adjusts (it may change them back).
+heating:
+  min_temp: 5
+  max_temp: 28
+  rooms:
+    - name: Stue
+      units:
+        - {label: Varmepumpe, entity: climate.sensibo_stue, tibber: true}
+        - {label: Mill, entity: climate.mill_stue}
+    - name: Kjellerstue
+      units:
+        - {label: Varmepumpe, entity: climate.sensibo_kjellerstue, tibber: true}
+    - name: Spisestue
+      units:
+        - {label: Mill vindu, entity: climate.mill_spisestue_1}
+        - {label: Mill vegg, entity: climate.mill_spisestue_2}

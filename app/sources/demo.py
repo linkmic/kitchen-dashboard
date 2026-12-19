@@ -6,6 +6,28 @@ from . import tibber
 from ..config import TZ
 
 
+DEMO_HEAT: dict = {}   # entity -> HA-like state, changed by the heating page in demo mode
+
+
+def demo_heating() -> list[dict]:
+    """Sample heating units shaped like Home Assistant's climate entities (Sensibo, Mill)."""
+    from .. import heating
+    if DEMO_HEAT:
+        return [heating.describe(u, DEMO_HEAT.get(u["entity"])) for u in heating.units()]
+    pump = {"hvac_modes": ["off", "heat", "cool", "auto", "dry", "fan_only"], "fan_modes": ["auto", "quiet", "low", "medium", "high"],
+            "min_temp": 10, "max_temp": 30, "target_temp_step": 1}
+    mill = {"hvac_modes": ["heat", "off"], "min_temp": 5, "max_temp": 35, "target_temp_step": 0.5}
+    pumps = [("heat", {**pump, "temperature": 22, "current_temperature": 21.4, "fan_mode": "auto", "hvac_action": "heating"}),
+             ("heat", {**pump, "temperature": 20, "current_temperature": 19.1, "fan_mode": "quiet", "hvac_action": "heating"})]
+    mills = [("heat", {**mill, "temperature": 21, "current_temperature": 20.5, "hvac_action": "idle"}),
+             ("off", {**mill, "temperature": 19, "current_temperature": 18.2, "hvac_action": "off"}),
+             ("heat", {**mill, "temperature": 21.5, "current_temperature": 21.0, "hvac_action": "heating"})]
+    for u in heating.units():   # units marked tibber: are the heat pumps
+        st, a = (pumps if u["tibber"] else mills).pop(0) if (pumps if u["tibber"] else mills) else ("heat", dict(mill))
+        DEMO_HEAT[u["entity"]] = {"state": st, "attributes": a}
+    return [heating.describe(u, DEMO_HEAT.get(u["entity"])) for u in heating.units()]
+
+
 def home() -> dict:
     from .homeassistant import add_energy_balance
     return add_energy_balance({
@@ -14,6 +36,7 @@ def home() -> dict:
                   {"label": "Soverom", "temp": 18.9, "co2": 820, "humidity": 45},
                   {"label": "Kontor", "temp": 20.6, "co2": 1180, "humidity": 38}],
         "climate": [{"label": "Varmepumpe", "mode": "Varme", "target": 21, "current": 21.2}],
+        "heating": demo_heating(),
         "grid": {"import_kw": 0.0, "export_kw": 0.8, "import_today": 6.4, "export_today": 4.1, "cost_today": 17, "reward_today": 3.2,
                  "peak_hour": 6.2, "peak_hour_at": datetime.now(TZ).replace(day=3, hour=17, minute=0, second=0, microsecond=0).isoformat()},
         "solar": {"kw": 2.6, "today": 9.3},

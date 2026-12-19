@@ -13,6 +13,7 @@ import httpx
 
 from ..config import CONFIG, NORGESPRIS, SECRETS, TZ
 from . import solar
+from .. import heating
 
 log = logging.getLogger(__name__)
 
@@ -375,6 +376,7 @@ async def fetch(client: httpx.AsyncClient) -> dict | None:
         log.warning("could not look up Tibber sensors: %s", e)
         energy = _energy
     data = shape(states, devices, energy)
+    data["heating"] = heating.read(states)
     try:
         data["solar"]["today"] = await solar.today(client, states)
     except Exception as e:                      # solar is a nice-to-have; never break the page

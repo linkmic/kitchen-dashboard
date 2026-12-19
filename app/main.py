@@ -13,8 +13,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import charts, holidays, modes, render
-from .config import CONFIG, DEMO, NORGESPRIS, PANEL, TZ
+from . import charts, heating, holidays, modes, render
+from .config import CONFIG, DEMO, NORGESPRIS, PANEL, SECRETS, TZ
 from .sources import (buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste,
                       warnings, weather)
 
@@ -29,7 +29,9 @@ templates.env.globals["norgespris"] = NORGESPRIS
 templates.env.globals["month_name"] = lambda: MONTHS[datetime.now(TZ).month - 1]   # usable inside macros
 # Cache-busting: the stylesheet URL changes whenever its content does, so browsers never
 # combine new pages with an old cached stylesheet after an update.
-templates.env.globals["css_version"] = hashlib.sha1((HERE / "static" / "dashboard.css").read_bytes()).hexdigest()[:10]
+# Bumps when the stylesheet or the tablet script changes, so screens load the new version.
+templates.env.globals["css_version"] = hashlib.sha1(b"".join(
+    (HERE / "static" / f).read_bytes() for f in ("dashboard.css", "tablet.js"))).hexdigest()[:10]
 def nb(v, digits=1) -> str:
     """A number the Norwegian way (1,5); "–" for anything that isn't a number (missing data)."""
     if isinstance(v, bool) or not isinstance(v, (int, float)):
@@ -195,6 +197,7 @@ def context(request: Request, view: str) -> dict:
         # Colour screens: the same, without the tunnel and E18 (they have their own status cells).
         "screen_alerts": alert_row(tips, data, tunnel_and_e18=False),
         "holiday": holidays.today(now.date()),
+        "heating_units": heating.units(),
         "next_buses": merged_buses(data.get("buses")),
         "short_date": f"{SHORT_DAYS[now.weekday()]} {now.day}. {SHORT_MONTHS[now.month - 1]}",
         "plans": plans,
@@ -256,6 +259,71 @@ async def live(request: Request):
 async def tablet(request: Request):
     """Full-screen landscape layout for a wall tablet (e.g. Galaxy Tab A7 in Fully Kiosk)."""
     return page(request, "dashboard.html", "tablet")
+
+
+@app.get("/varme", response_class=HTMLResponse)
+async def heating_live(request: Request):
+    """Heating controls, for a phone or iPad."""
+    return page(request, "heating.html", "live")
+
+
+@app.get("/tablet/varme", response_class=HTMLResponse)
+async def heating_tablet(request: Request):
+    """Heating controls on the wall tablet (goes back to /tablet after a few idle minutes)."""
+    return page(request, "heating.html", "tablet")
+
+
+@app.post("/api/heating")
+async def heating_control(request: Request):
+    """Change one setting on one heating unit: {"entity", "action": temp|power|mode|fan, "value"}.
+    Only units listed under heating: in config.yaml, within their limits. The X-Dashboard header
+    can't be sent by another web site without the browser asking first, which this server never
+    allows, so a page elsewhere can't change the heat through a visitor's browser."""
+    if request.headers.get("x-dashboard") != "1":
+        return JSONResponse({"error": "missing X-Dashboard header"}, status_code=403)
+    try:
+        body = await request.json()
+        entity, action, value = body["entity"], body["action"], body.get("value")
+    except Exception:
+        return JSONResponse({"error": "expected JSON with entity, action and value"}, status_code=400)
+    try:
+        if SECRETS["ha_token"]:
+            async with httpx.AsyncClient(timeout=30) as client:
+                unit = await heating.control(client, entity, action, value)
+            home = STATE["home"]["data"]
+            if home:   # show the change right away, before the next poll of Home Assistant
+                home["heating"] = [unit if u["entity"] == entity else u for u in home.get("heating", [])]
+        elif DEMO:
+            unit = heating.demo_control(entity, action, value)
+        else:
+            return JSONResponse({"error": "HA_TOKEN is not set"}, status_code=503)
+    except heating.Refused as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except httpx.HTTPError as e:
+        log.warning("heating %s %s=%r failed: %r", entity, action, value, e)
+        return JSONResponse({"error": "Home Assistant did not accept the change"}, status_code=502)
+    log.info("heating: %s %s=%r", entity, action, value)
+    return JSONResponse(unit)
+
+
+@app.get("/api/debug/climate")
+async def debug_climate():
+    """Every climate entity in Home Assistant, to pick the ones for heating: in config.yaml."""
+    if not SECRETS["ha_token"]:
+        return JSONResponse({"note": "HA_TOKEN is not set"})
+    base = CONFIG["home_assistant"]["url"].rstrip("/")
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.get(base + "/api/states", headers={"Authorization": f"Bearer {SECRETS['ha_token']}"})
+        r.raise_for_status()
+    configured = {u["entity"] for u in heating.units()}
+    return JSONResponse([{
+        "entity": s["entity_id"], "name": s["attributes"].get("friendly_name"), "state": s["state"],
+        "in_config": s["entity_id"] in configured,
+        "modes": s["attributes"].get("hvac_modes"), "fan_modes": s["attributes"].get("fan_modes"),
+        "target": s["attributes"].get("temperature"), "current": s["attributes"].get("current_temperature"),
+        "range": [s["attributes"].get("min_temp"), s["attributes"].get("max_temp")],
+        "step": s["attributes"].get("target_temp_step"),
+    } for s in r.json() if s["entity_id"].startswith("climate.")])
 
 
 @app.get("/frame", response_class=HTMLResponse)

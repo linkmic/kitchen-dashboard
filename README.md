@@ -69,6 +69,25 @@ The full layout:
 The phone page at `:8080` shows the same, stacked in one column (images use sample data for home,
 prices, tunnel, E18 and waste).
 
+## Heating page
+
+`/tablet/varme` on the wall tablet (the **Varme ›** button in the header) and `/varme` on a phone:
+one card per heat pump (Sensibo) or panel heater (Mill), with the room temperature, the target
+temperature (− / +), on/off, and for heat pumps the mode and fan speed. The tablet goes back to the
+overview after three minutes without a touch.
+
+![Heating page](docs/heating.png)
+
+Set it up under `heating:` in `config.yaml`; `/api/debug/climate` lists every climate entity in
+Home Assistant with its modes and limits, so you can copy the ids. Mark the heat pumps Tibber's
+smart heating also controls with `tibber: true`: the page says Tibber may change them back.
+
+Safety: the server only changes the units listed in `heating:`, only within the unit's own range
+and `min_temp`–`max_temp` (5–28 °C by default), and only the modes and fan speeds the unit offers.
+Requests must carry an `X-Dashboard` header, which a web page from another site can't send, so a
+link or page elsewhere can't change the heat through someone's browser. There is no login: anyone
+on your home network can use the page, so keep guest Wi-Fi isolated from it.
+
 ## How it works
 
 ```
