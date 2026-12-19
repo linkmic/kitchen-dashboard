@@ -20,15 +20,21 @@
 
   {% if not units %}
   <p class="hempty">Ingen varmeovner eller varmepumper er satt opp. Legg dem under <b>heating:</b> i
-    config.yaml (se <b>/api/debug/climate</b> for navnene i Home Assistant).</p>
+    config.yaml (se <b>/api/debug/heaters</b> for navnene i Home Assistant).</p>
   {% endif %}
 
-  <section class="hgrid">
-  {% for u in units %}
-    <div class="hcard {{ 'off' if u.available and not u.on }} {{ 'na' if not u.available }}" data-entity="{{ u.entity }}">
+  {# One column per room, in the order of config.yaml, with its units stacked under the room name. #}
+  {% set ns = namespace(rooms=[]) %}
+  {% for u in units %}{% if u.room not in ns.rooms %}{% set ns.rooms = ns.rooms + [u.room] %}{% endif %}{% endfor %}
+  <section class="hgrid" style="--rooms: {{ [ns.rooms | length, 1] | max }}">
+  {% for room in ns.rooms %}
+  <div class="hroom">
+  <h2>{{ room }}</h2>
+  {% for u in units if u.room == room %}
+    <div class="hcard {{ 'off' if u.available and not u.on }} {{ 'na' if not u.available }}" data-unit="{{ u.key }}">
       <div class="htop">
-        <div><div class="clabel">{{ u.room }}</div><div class="hname">{{ u.label }}</div></div>
-        {% if u.available %}
+        <div class="hname">{{ u.label }}</div>
+        {% if u.available and u.power_via %}
         <button class="hpower {{ 'on' if u.on }}" data-act="power" data-value="{{ 'off' if u.on else 'on' }}">{{ 'På' if u.on else 'Av' }}</button>
         {% endif %}
       </div>
@@ -37,22 +43,25 @@
       {% else %}
       <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
         <span class="hact">{% if u.on %}{{ u.mode_text }}{% if u.action %} · {{ u.action }}{% endif %}{% else %}avslått{% endif %}</span></div>
-      <div class="hset">
-        <button data-act="temp" data-delta="-1" aria-label="Lavere">−</button>
+      <div class="hset {{ 'ro' if not u.temp_via }}">
+        {% if u.temp_via %}<button data-act="temp" data-delta="-1" aria-label="Lavere">−</button>{% endif %}
         <span class="htarget" data-value="{{ u.target if u.target is number else '' }}" data-min="{{ u.min }}"
               data-max="{{ u.max }}" data-step="{{ u.step }}">{{ deg(u.target) }}</span>
-        <button data-act="temp" data-delta="1" aria-label="Høyere">+</button>
+        {% if u.temp_via %}<button data-act="temp" data-delta="1" aria-label="Høyere">+</button>{% endif %}
       </div>
+      {% if u.tibber_now is number %}<div class="hnote">Tibber varmer nå til {{ deg(u.tibber_now) }}</div>{% endif %}
       {% if u.modes %}
-      <div class="hseg">{% for m in u.modes %}<button data-act="mode" data-value="{{ m.key }}" class="{{ 'sel' if u.on and u.mode == m.key }}">{{ m.text }}</button>{% endfor %}</div>
+      <div class="hseg" style="--n: {{ u.modes | length }}">{% for m in u.modes %}<button data-act="mode" data-value="{{ m.key }}" class="{{ 'sel' if u.on and u.mode == m.key }}">{{ m.text }}</button>{% endfor %}</div>
       {% endif %}
       {% if u.fans %}
-      <div class="hseg fan"><span class="hseglabel">Vifte</span>{% for f in u.fans %}<button data-act="fan" data-value="{{ f.key }}" class="{{ 'sel' if u.fan == f.key }}">{{ f.text }}</button>{% endfor %}</div>
+      <div class="hseg fan" style="--n: {{ u.fans | length }}"><span class="hseglabel">Vifte</span>{% for f in u.fans %}<button data-act="fan" data-value="{{ f.key }}" class="{{ 'sel' if u.fan == f.key }}">{{ f.text }}</button>{% endfor %}</div>
       {% endif %}
-      {% if u.tibber %}<div class="hnote">Tibber styrer også denne og kan endre den tilbake.</div>{% endif %}
+      {% if u.tibber and not u.parts %}<div class="hnote">Tibber styrer også denne og kan endre den tilbake.</div>{% endif %}
       <div class="herr"></div>
       {% endif %}
     </div>
+  {% endfor %}
+  </div>
   {% endfor %}
   </section>
 
@@ -80,7 +89,7 @@
     return fetch('/api/heating', {
       method: 'POST',
       headers: {'Content-Type': 'application/json', 'X-Dashboard': '1'},
-      body: JSON.stringify({entity: card.dataset.entity, action: action, value: value})
+      body: JSON.stringify({unit: card.dataset.unit, action: action, value: value})
     }).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); });
     }).then(function () {
@@ -108,8 +117,8 @@
       v = Math.round(v / step) * step;
       t.dataset.value = v; t.textContent = fmt(v); t.classList.add('pending');
       window.holdUpdatesUntil = Date.now() + 15000;
-      clearTimeout(timers[card.dataset.entity]);
-      timers[card.dataset.entity] = setTimeout(function () { send(card, 'temp', v); }, 900);
+      clearTimeout(timers[card.dataset.unit]);
+      timers[card.dataset.unit] = setTimeout(function () { send(card, 'temp', v); }, 900);
     } else {
       window.holdUpdatesUntil = Date.now() + 15000;
       send(card, act, b.dataset.value);

@@ -275,7 +275,7 @@ async def heating_tablet(request: Request):
 
 @app.post("/api/heating")
 async def heating_control(request: Request):
-    """Change one setting on one heating unit: {"entity", "action": temp|power|mode|fan, "value"}.
+    """Change one setting on one heating unit: {"unit", "action": temp|power|mode|fan, "value"}.
     Only units listed under heating: in config.yaml, within their limits. The X-Dashboard header
     can't be sent by another web site without the browser asking first, which this server never
     allows, so a page elsewhere can't change the heat through a visitor's browser."""
@@ -283,27 +283,74 @@ async def heating_control(request: Request):
         return JSONResponse({"error": "missing X-Dashboard header"}, status_code=403)
     try:
         body = await request.json()
-        entity, action, value = body["entity"], body["action"], body.get("value")
+        key, action, value = body["unit"], body["action"], body.get("value")
     except Exception:
-        return JSONResponse({"error": "expected JSON with entity, action and value"}, status_code=400)
+        return JSONResponse({"error": "expected JSON with unit, action and value"}, status_code=400)
     try:
         if SECRETS["ha_token"]:
             async with httpx.AsyncClient(timeout=30) as client:
-                unit = await heating.control(client, entity, action, value)
+                unit = await heating.control(client, key, action, value)
             home = STATE["home"]["data"]
             if home:   # show the change right away, before the next poll of Home Assistant
-                home["heating"] = [unit if u["entity"] == entity else u for u in home.get("heating", [])]
+                home["heating"] = [unit if u["key"] == key else u for u in home.get("heating", [])]
         elif DEMO:
-            unit = heating.demo_control(entity, action, value)
+            unit = heating.demo_control(key, action, value)
         else:
             return JSONResponse({"error": "HA_TOKEN is not set"}, status_code=503)
     except heating.Refused as e:
         return JSONResponse({"error": str(e)}, status_code=400)
     except httpx.HTTPError as e:
-        log.warning("heating %s %s=%r failed: %r", entity, action, value, e)
+        log.warning("heating %s %s=%r failed: %r", key, action, value, e)
         return JSONResponse({"error": "Home Assistant did not accept the change"}, status_code=502)
-    log.info("heating: %s %s=%r", entity, action, value)
+    log.info("heating: %s %s=%r", key, action, value)
     return JSONResponse(unit)
+
+
+HEATER_TEMPLATE = """{% set ns = namespace(out=[]) %}
+{%- for s in states -%}
+  {%- set dev = device_attr(s.entity_id, 'name_by_user') or device_attr(s.entity_id, 'name') -%}
+  {%- if dev -%}
+  {%- set ce = config_entry_id(s.entity_id) -%}
+  {%- set ns.out = ns.out + [{'entity': s.entity_id, 'name': s.name, 'state': s.state,
+      'unit': s.attributes.unit_of_measurement, 'device': dev, 'device_id': device_id(s.entity_id),
+      'integration': config_entry_attr(ce, 'domain') if ce else none}] -%}
+  {%- endif -%}
+{%- endfor %}{{ ns.out | tojson }}"""
+WRITABLE = ("number", "input_number", "switch", "input_boolean", "climate", "select")
+
+
+@app.get("/api/debug/heaters")
+async def debug_heaters():
+    """Heater devices in Home Assistant (any device with a climate entity or a temperature setting),
+    with all their entities, the integration each comes from and whether the page could change it.
+    The same heater often shows up twice, once from Mill or Sensibo and once from Tibber."""
+    if not SECRETS["ha_token"]:
+        return JSONResponse({"note": "HA_TOKEN is not set"})
+    base = CONFIG["home_assistant"]["url"].rstrip("/")
+    async with httpx.AsyncClient(timeout=60) as client:
+        auth = {"Authorization": f"Bearer {SECRETS['ha_token']}"}
+        r = await client.post(base + "/api/template", json={"template": HEATER_TEMPLATE}, headers=auth)
+        if r.status_code == 400:   # older Home Assistant without config_entry_attr: no integration names
+            simpler = HEATER_TEMPLATE.replace("{%- set ce = config_entry_id(s.entity_id) -%}", "{%- set ce = none -%}")
+            r = await client.post(base + "/api/template", json={"template": simpler}, headers=auth)
+        r.raise_for_status()
+    import json as _json
+    devices: dict[str, dict] = {}
+    for e in _json.loads(r.text):
+        d = devices.setdefault(e["device_id"], {"device": e["device"], "integrations": set(), "entities": []})
+        d["integrations"].add(e["integration"] or "?")
+        d["entities"].append({"entity": e["entity"], "name": e["name"], "state": e["state"], "unit": e["unit"],
+                              "integration": e["integration"],
+                              "can_change": e["entity"].split(".")[0] in WRITABLE})
+    words = ("temperatur", "temperature", "setpoint", "comfort")
+    heaters = [
+        {**d, "integrations": sorted(d["integrations"])} for d in devices.values()
+        if any(x["entity"].startswith("climate.") or
+               any(w in (x["name"] or "").lower() for w in words) and x["entity"].split(".")[0] in WRITABLE
+               or "setpoint" in (x["name"] or "").lower() or "comfort" in (x["name"] or "").lower()
+               for x in d["entities"])
+    ]
+    return JSONResponse(sorted(heaters, key=lambda d: d["device"].lower()))
 
 
 @app.get("/api/debug/climate")

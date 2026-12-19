@@ -13,7 +13,7 @@ def demo_heating() -> list[dict]:
     """Sample heating units shaped like Home Assistant's climate entities (Sensibo, Mill)."""
     from .. import heating
     if DEMO_HEAT:
-        return [heating.describe(u, DEMO_HEAT.get(u["entity"])) for u in heating.units()]
+        return heating.read(DEMO_HEAT)
     pump = {"hvac_modes": ["off", "heat", "cool", "auto", "dry", "fan_only"], "fan_modes": ["auto", "quiet", "low", "medium", "high"],
             "min_temp": 10, "max_temp": 30, "target_temp_step": 1}
     mill = {"hvac_modes": ["heat", "off"], "min_temp": 5, "max_temp": 35, "target_temp_step": 0.5}
@@ -22,10 +22,20 @@ def demo_heating() -> list[dict]:
     mills = [("heat", {**mill, "temperature": 21, "current_temperature": 20.5, "hvac_action": "idle"}),
              ("off", {**mill, "temperature": 19, "current_temperature": 18.2, "hvac_action": "off"}),
              ("heat", {**mill, "temperature": 21.5, "current_temperature": 21.0, "hvac_action": "heating"})]
-    for u in heating.units():   # units marked tibber: are the heat pumps
-        st, a = (pumps if u["tibber"] else mills).pop(0) if (pumps if u["tibber"] else mills) else ("heat", dict(mill))
-        DEMO_HEAT[u["entity"]] = {"state": st, "attributes": a}
-    return [heating.describe(u, DEMO_HEAT.get(u["entity"])) for u in heating.units()]
+    tibber = [(22.0, 19.0, 21.6, "on"), (21.0, 21.0, 20.4, "on"), (20.0, 20.0, 19.8, "off")]
+    for u in heating.units():
+        if u["parts"]:   # a Mill heater with Tibber's entities
+            comfort, setpoint, current, power = tibber.pop(0) if tibber else (21.0, 21.0, 20.0, "on")
+            if u["entity"]:
+                DEMO_HEAT[u["entity"]] = {"state": "heat" if power == "on" else "off", "attributes": {**mill}}
+            values = {"comfort": (str(comfort), {"min": 5, "max": 35, "step": 0.5}), "setpoint": (str(setpoint), {}),
+                      "current": (str(current), {}), "power": (power, {})}
+            for k, e in u["parts"].items():
+                DEMO_HEAT[e] = {"state": values[k][0], "attributes": values[k][1]}
+        elif u["entity"]:   # heat pumps (Sensibo), or Mill heaters without Tibber
+            st, a = (pumps if u["tibber"] else mills).pop(0) if (pumps if u["tibber"] else mills) else ("heat", dict(mill))
+            DEMO_HEAT[u["entity"]] = {"state": st, "attributes": a}
+    return heating.read(DEMO_HEAT)
 
 
 def home() -> dict:
