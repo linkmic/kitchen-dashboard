@@ -93,7 +93,9 @@ twice, once from Mill and once from Tibber: give a unit Tibber's entities (`comf
 as fallback. Tibber's integration gives them as read-only sensors: such a heater is run by Tibber's
 smart heating (smart varmestyring), so its card is marked **Smart** and shows, with no buttons,
 just the wanted temperature and Tibber's status in its own words: *varmer* while the room is below
-what Tibber heats to right now, *balanserer* once it is there, or *avslått*.
+what Tibber heats to right now, *balanserer* once it is there, or *avslått*. The room temperature for that
+comes from the heater itself (the Mill climate entity's `current_temperature`), since Tibber's copy in
+Home Assistant can be hours old; Tibber's `current` is used only when the heater gives none.
 
 Safety: the server only changes the units listed in `heating:`, only within the unit's own range
 and `min_temp`–`max_temp` (5–28 °C by default), and only the modes and fan speeds the unit offers.

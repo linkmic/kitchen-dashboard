@@ -118,7 +118,11 @@ def describe(u: dict, states: dict) -> dict:
         on = c["state"] != "off" if c else True
         power_via = "climate" if c else None
 
-    current = _num(p.get("current")) if _num(p.get("current")) is not None else a.get("current_temperature")
+    # The temperature measured at the unit itself (Mill / Sensibo climate entity) first: Tibber's copy in
+    # Home Assistant can lag by hours. Tibber's value only when the unit gives none.
+    current = a.get("current_temperature") if isinstance(a.get("current_temperature"), (int, float)) else None
+    if current is None:
+        current = _num(p.get("current"))
     aim = setpoint if setpoint is not None else _num(p.get("comfort"))
     status = None
     if smart:
