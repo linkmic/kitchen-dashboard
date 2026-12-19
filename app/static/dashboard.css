@@ -583,8 +583,9 @@ h2 > .icon { margin-block: -8px; }
 .tablet .nh .icon { width: 64px; height: 64px; }
 .tablet .nh b { font-size: 40px; }
 .tablet .nh .h { font-size: 22px; } .tablet .nh .mm { font-size: 19px; }
-/* The top row takes the free height, with the weather and energy blocks centred in it. */
-.tablet .body.screen { grid-template-rows: 1fr auto; }
+/* The top row takes the free height, with the weather and energy blocks centred in it, less some
+   breathing room under the bus and car blocks so they don't sit right on the tab row. */
+.tablet .body.screen { grid-template-rows: 1fr auto; padding-bottom: 26px; }
 .live .nh b { font-size: 22px; } .live .nh .h, .live .nh .mm { font-size: 14px; }
 @media (max-width: 560px) { .live .nh .icon { width: 34px; height: 34px; } }
 
