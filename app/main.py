@@ -312,7 +312,7 @@ HEATER_TEMPLATE = """{% set ns = namespace(out=[]) %}
   {%- if dev -%}
   {%- set ce = config_entry_id(s.entity_id) -%}
   {%- set ns.out = ns.out + [{'entity': s.entity_id, 'name': s.name, 'state': s.state,
-      'unit': s.attributes.unit_of_measurement, 'device': dev, 'device_id': device_id(s.entity_id),
+      'unit': s.attributes.get('unit_of_measurement'), 'device': dev, 'device_id': device_id(s.entity_id),
       'integration': config_entry_attr(ce, 'domain') if ce else none}] -%}
   {%- endif -%}
 {%- endfor %}{{ ns.out | tojson }}"""
@@ -333,10 +333,16 @@ async def debug_heaters():
         if r.status_code == 400:   # older Home Assistant without config_entry_attr: no integration names
             simpler = HEATER_TEMPLATE.replace("{%- set ce = config_entry_id(s.entity_id) -%}", "{%- set ce = none -%}")
             r = await client.post(base + "/api/template", json={"template": simpler}, headers=auth)
-        r.raise_for_status()
+        if r.status_code != 200:   # show Home Assistant's own message instead of a bare 500
+            return JSONResponse({"error": f"Home Assistant answered {r.status_code}", "detail": r.text[:1000]},
+                                status_code=502)
     import json as _json
+    try:
+        rows = _json.loads(r.text)
+    except ValueError:
+        return JSONResponse({"error": "Home Assistant's answer was not JSON", "detail": r.text[:1000]}, status_code=502)
     devices: dict[str, dict] = {}
-    for e in _json.loads(r.text):
+    for e in rows:
         d = devices.setdefault(e["device_id"], {"device": e["device"], "integrations": set(), "entities": []})
         d["integrations"].add(e["integration"] or "?")
         d["entities"].append({"entity": e["entity"], "name": e["name"], "state": e["state"], "unit": e["unit"],
