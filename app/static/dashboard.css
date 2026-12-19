@@ -274,12 +274,15 @@ body.live { padding: 0 16px 32px; }
 .flow .node { fill: var(--paper); stroke: var(--ink); stroke-width: 4; }
 .flow .node.sol.on { fill: var(--yellow); }
 .flow .node.selling { stroke: var(--green); stroke-width: 6; }
-.flow .nval { font-size: 30px; font-weight: 700; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.flow .nval { font-size: 34px; font-weight: 700; text-anchor: middle; fill: var(--ink); font-family: inherit; }
 .body.live .flow .nval, .live .flow .nval { fill: var(--ink); }
-.flow .node.sol.on + .nval { fill: var(--on-accent); }
+.flow .node.sol.on + .nicon + .nval { fill: var(--on-accent); }
+.flow .node.sol.on + .nicon line, .flow .node.sol.on + .nicon circle { stroke: var(--on-accent); }
 .flow .nunit { font-size: 18px; font-weight: 500; }
 .flow .nlabel { font-size: 16px; font-weight: 700; letter-spacing: .12em; text-anchor: middle; fill: var(--ink); font-family: inherit; }
-.flow .nsub { font-size: 18px; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.flow .nsub { font-size: 22px; text-anchor: middle; fill: var(--ink); font-family: inherit; }
+.flow .nsub.dim { fill: var(--muted); } .flow .nsub.dim .b { font-weight: 500; }
+.flow .nsub.sold { font-size: 18px; fill: var(--green); font-weight: 600; }
 .flow line { stroke-width: 5; }
 .flow line.idle { stroke: var(--rule); stroke-dasharray: 6 8; stroke-width: 3; }
 .flow line.flowing { stroke: var(--ink); }
@@ -416,7 +419,7 @@ body.tablet {
 .tablet .tip { font-size: 20px; padding: 5px 14px; }
 .tablet .body.screen { row-gap: 12px; }
 .tablet h2 { font-size: 18px; margin-bottom: 8px; padding-bottom: 6px; }
-.tablet .flow { max-height: 158px; }
+.tablet .flow { max-height: 190px; }
 .tablet .r-bus .t { font-size: 34px; }
 .tablet .r-bus td { padding: 3px 0; }
 .tablet .foot { font-size: 13px; }

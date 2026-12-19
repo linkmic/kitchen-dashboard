@@ -257,7 +257,10 @@
 {% macro energy_flow(home, foot="full") -%}
 {% set g = (home.grid if home else {}) or {} %}{% set sol = (home.solar if home else {}) or {} %}
 {% set pv = sol.kw or 0 %}{% set imp = g.import_kw or 0 %}{% set exp = g.export_kw or 0 %}
-<svg class="flow" viewBox="0 0 700 186" width="700" height="186" aria-label="Strøm nå og i dag">
+{# Three circles: an icon says what it is, the big number is now, one line under it is today.
+   The grid line carries today's cost (that's what is paid for); a second, quieter line when power was sold. #}
+{% set sold = (g.export_today or 0) >= 0.05 %}
+<svg class="flow" viewBox="0 0 700 204" width="700" height="204" aria-label="Strøm nå og i dag">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="var(--ink)"/></marker>
@@ -265,35 +268,32 @@
       <path d="M0,0 L10,5 L0,10 z" fill="var(--green)"/></marker>
   </defs>
   {# solar -> house #}
-  <line x1="170" y1="62" x2="286" y2="62" class="{{ 'flowing sun' if pv >= 0.05 else 'idle' }}"
+  <line x1="176" y1="68" x2="280" y2="68" class="{{ 'flowing sun' if pv >= 0.05 else 'idle' }}"
         {% if pv >= 0.05 %}marker-end="url(#arrg)"{% endif %}/>
   {# house <-> grid: arrow toward the grid when selling, toward the house when buying #}
   {% if exp >= 0.05 %}
-  <line x1="414" y1="62" x2="530" y2="62" class="flowing sun" marker-end="url(#arrg)"/>
+  <line x1="420" y1="68" x2="524" y2="68" class="flowing sun" marker-end="url(#arrg)"/>
   {% elif imp >= 0.05 %}
-  <line x1="530" y1="62" x2="414" y2="62" class="flowing" marker-end="url(#arr)"/>
-  {% else %}<line x1="414" y1="62" x2="530" y2="62" class="idle"/>{% endif %}
+  <line x1="524" y1="68" x2="420" y2="68" class="flowing" marker-end="url(#arr)"/>
+  {% else %}<line x1="420" y1="68" x2="524" y2="68" class="idle"/>{% endif %}
 
-  <circle cx="110" cy="62" r="56" class="node sol {{ 'on' if pv >= 0.05 }}"/>
-  <text x="110" y="68" class="nval">{{ sol.kw | nb if sol.kw is number else "–" }}<tspan class="nunit"> kW</tspan></text>
-  <text x="110" y="92" class="nnow">nå</text>
-  <text x="110" y="148" class="nlabel">SOL</text>
-  {% if sol.today is number %}<text x="110" y="174" class="nsub">i dag <tspan class="b">{{ sol.today | nb }} kWh</tspan> produsert</text>{% endif %}
+  <circle cx="110" cy="68" r="62" class="node sol {{ 'on' if pv >= 0.05 }}"/>
+  <g transform="translate(89 16) scale(.66)" class="nicon">{{ i.sun(32, 32, 11) }}</g>
+  <text x="110" y="104" class="nval">{{ sol.kw | nb if sol.kw is number else "–" }}<tspan class="nunit"> kW</tspan></text>
+  {% if sol.today is number %}<text x="110" y="166" class="nsub {{ 'dim' if sol.today < 0.05 }}"><tspan class="b">{{ sol.today | nb }} kWh</tspan> i dag</text>{% endif %}
 
-  <circle cx="350" cy="62" r="56" class="node"/>
-  <text x="350" y="68" class="nval">{{ home.house_kw | nb if home and home.house_kw is defined and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
-  <text x="350" y="92" class="nnow">nå</text>
-  <text x="350" y="148" class="nlabel">HUSET</text>
-  {% if home and home.house_today is defined and home.house_today is not none %}<text x="350" y="174" class="nsub">i dag <tspan class="b">{{ home.house_today | nb }} kWh</tspan> brukt</text>{% endif %}
+  <circle cx="350" cy="68" r="62" class="node"/>
+  <g transform="translate(329 16) scale(.66)" class="nicon">{{ i.house() }}</g>
+  <text x="350" y="104" class="nval">{{ home.house_kw | nb if home and home.house_kw is defined and home.house_kw is not none else "–" }}<tspan class="nunit"> kW</tspan></text>
+  {% if home and home.house_today is defined and home.house_today is not none %}<text x="350" y="166" class="nsub"><tspan class="b">{{ home.house_today | nb }} kWh</tspan> i dag</text>{% endif %}
 
-  <circle cx="590" cy="62" r="56" class="node {{ 'selling' if exp >= 0.05 }}"/>
-  <text x="590" y="68" class="nval">{{ (exp if exp >= 0.05 else imp) | nb }}<tspan class="nunit"> kW</tspan></text>
-  <text x="590" y="92" class="nnow">nå</text>
-  <text x="590" y="148" class="nlabel">NETT</text>
-  <text x="590" y="174" class="nsub">i dag <tspan class="b">{{ g.import_today | nb }}</tspan> inn · <tspan class="b">{{ g.export_today | nb }}</tspan> ut</text>
+  <circle cx="590" cy="68" r="62" class="node {{ 'selling' if exp >= 0.05 }}"/>
+  <g transform="translate(569 16) scale(.66)" class="nicon">{{ i.pylon() }}</g>
+  <text x="590" y="104" class="nval">{{ (exp if exp >= 0.05 else imp) | nb }}<tspan class="nunit"> kW</tspan></text>
+  {% if g.import_today is number %}<text x="590" y="166" class="nsub"><tspan class="b">{{ g.import_today | nb }} kWh</tspan>{% if g.cost_today is number %} · <tspan class="b">{{ g.cost_today | round | int }} kr</tspan>{% endif %}</text>{% endif %}
+  {% if sold %}<text x="590" y="194" class="nsub sold">solgt {{ g.export_today | nb }} kWh{% if g.reward_today %} · {{ g.reward_today | round | int }} kr{% endif %}</text>{% endif %}
 </svg>
-{% if foot == "cost" %}
-{% if g.cost_today is number %}<div class="flowfoot cost"><span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span></div>{% endif %}
+{% if foot == "cost" %}{# today's cost now sits under the grid circle #}
 {% elif foot == "full" %}
 <div class="flowfoot">
   {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
