@@ -687,3 +687,27 @@ a.carlink:active { background: var(--rule); }
 .cell.bins .cval { min-width: 0; }
 .cell.bins .bwhen { flex: none; }
 .cell.bins.soon .bwhen { background: var(--yellow); color: var(--on-accent); padding: 0 8px; border-radius: 4px; }
+
+/* Status bar on the touch screens: fixed shares by what each cell usually holds, so the door cell
+   doesn't take as much as the waste cell ("I morgen · Mat, Papir, Plast, Restavfall" needs the most).
+   Fixed, not sized by content, so the dividers stay put as the text changes. */
+.tablet .statusbar, .live .statusbar { grid-auto-columns: auto; grid-template-columns: none; display: flex; }
+.tablet .statusbar .cell, .live .statusbar .cell { flex: 1 1 0; }
+.tablet .statusbar .cell.lock, .live .statusbar .cell.lock { flex-grow: .7; }
+.tablet .statusbar .cell.tunnel, .live .statusbar .cell.tunnel { flex-grow: 1.25; }
+.tablet .statusbar .cell.road, .live .statusbar .cell.road { flex-grow: 1.1; }
+.tablet .statusbar .cell.bins, .live .statusbar .cell.bins { flex-grow: 1.6; }
+@media (max-width: 1000px) {
+  .live .statusbar { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+  .live .statusbar .cell.bins { grid-column: 1 / -1; }
+}
+/* iPad-width page: two rows of the status bar (three cells, then the rest with the waste cell wider). */
+@media (min-width: 1001px) and (max-width: 1199px) {
+  .live .statusbar { display: grid; grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .live .statusbar .cell { border-bottom: 1px solid var(--rule); }
+  .live .statusbar .cell.bins { grid-column: span 2; }
+}
+/* Phone: door and room side by side, the wider cells (tunnel, E18, waste) a row each. */
+@media (max-width: 560px) {
+  .live .statusbar .cell.tunnel, .live .statusbar .cell.road, .live .statusbar .cell.bins { grid-column: 1 / -1; }
+}

@@ -87,8 +87,10 @@ def waste(now: datetime) -> dict:
     d = now.date()
     cal = [{"FraksjonId": 1, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
            {"FraksjonId": 3, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
-           {"FraksjonId": 2, "Tommedatoer": [(d + timedelta(days=15)).isoformat() + "T00:00:00"]}]
-    return {"next": w.shape(cal, {1: "Restavfall", 2: "Papir", 3: "Mat"}, d)}
+           {"FraksjonId": 2, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
+           {"FraksjonId": 4, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]}]
+    # The longest day there is here: all four on one day.
+    return {"next": w.shape(cal, {1: "Restavfall", 2: "Papir", 3: "Mat", 4: "Plast"}, d)}
 
 
 def energy(now: datetime) -> dict:
