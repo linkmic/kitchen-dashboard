@@ -206,7 +206,8 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- energy flow (like HA's energy card) #}
-{% macro energy_flow(home) -%}
+{# foot: "full" = self-sufficiency, cost and the month's peak hour; "cost" = today's cost only; none = nothing #}
+{% macro energy_flow(home, foot="full") -%}
 {% set g = (home.grid if home else {}) or {} %}{% set sol = (home.solar if home else {}) or {} %}
 {% set pv = sol.kw or 0 %}{% set imp = g.import_kw or 0 %}{% set exp = g.export_kw or 0 %}
 <svg class="flow" viewBox="0 0 700 186" width="700" height="186" aria-label="Strøm nå og i dag">
@@ -244,12 +245,16 @@
   <text x="590" y="148" class="nlabel">NETT</text>
   <text x="590" y="174" class="nsub">i dag <tspan class="b">{{ g.import_today | nb }}</tspan> inn · <tspan class="b">{{ g.export_today | nb }}</tspan> ut</text>
 </svg>
+{% if foot == "cost" %}
+{% if g.cost_today is number %}<div class="flowfoot cost"><span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span></div>{% endif %}
+{% elif foot == "full" %}
 <div class="flowfoot">
   {% if home and home.self_sufficiency is defined and home.self_sufficiency is not none %}<span>Selvforsynt i dag <b>{{ home.self_sufficiency }} %</b></span>{% endif %}
   {% if g.cost_today is number %}<span>Strøm i dag ca. <b>{{ g.cost_today | round | int }} kr</b>{% if g.reward_today %} · solgt for <b>{{ g.reward_today | round | int }} kr</b>{% endif %}</span>{% endif %}
   {# This month's highest hour of grid import: what the capacity part of the grid rent is based on. #}
   {% if g.peak_hour is number %}<span class="peak">Høyeste time i {{ month_name() }} <b>{{ g.peak_hour | nb }} kW</b>{% if g.peak_hour_when %} · {{ g.peak_hour_when }}{% endif %}</span>{% endif %}
 </div>
+{% endif %}
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- waste #}

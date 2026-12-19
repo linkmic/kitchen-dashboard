@@ -1,0 +1,203 @@
+{% import "panels.html" as P %}
+{% set home = s.home %}{% set p = s.prices %}{% set en = s.energy %}
+{% set g = (home.grid if home else {}) or {} %}
+{%- macro kwh(v, d=1) -%}{{ v | nb(d) if v is number else "–" }}{%- endmacro %}
+{%- macro hours_label(h) -%}kl. {{ h }}–{{ '%02d' % ((h | int + 1) % 24) }}{%- endmacro %}
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+{% if view == "tablet" %}
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+{% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
+<title>Strøm</title>
+<link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
+</head>
+<body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage energy">
+<main class="sheet">
+  <header class="hhead">
+    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
+    <h1>Strøm</h1>
+    <div class="day clock" id="clock">{{ time }}</div>
+  </header>
+
+  <section class="egrid">
+
+  {# ------------------------------------------------ now and today #}
+  <div class="ecol">
+    <h2>Nå og i dag</h2>
+    {{ P.energy_flow(home, none) }}
+    <div class="etiles">
+      <div><span class="hk">Strøm i dag</span><b>{{ (g.cost_today | round | int) if g.cost_today is number else "–" }} kr</b>
+        <small>{% if norgespris %}Norgespris {{ norgespris | nb(2) }} kr/kWh{% else %}spotpris{% endif %}</small></div>
+      <div><span class="hk">Solgt for</span><b>{{ (g.reward_today | round | int) if g.reward_today is number else "–" }} kr</b>
+        <small>{{ kwh(g.export_today) }} kWh til spotpris</small></div>
+      <div><span class="hk">Selvforsynt</span><b>{{ home.self_sufficiency if home and home.self_sufficiency is number else "–" }} %</b>
+        <small>av det huset brukte</small></div>
+    </div>
+  </div>
+
+  {# ------------------------------------------------ hour by hour today #}
+  {% set hs = (en.hours if en else []) or [] %}
+  {% set done = hs | rejectattr("future") | selectattr("used", "number") | list %}
+  <div class="ecol">
+    <h2>Time for time i dag</h2>
+    {% if done %}
+    {% set W, H, L, T, B = 760, 300, 46, 30, 32 %}
+    {% set up = [done | map(attribute="used") | max, 0.5] | max %}
+    {% set down = (done | map(attribute="sold") | select("number") | list + [0]) | max %}
+    {% set k = (H - T - B) / (up + down) %}
+    {% set ax = T + up * k %}
+    {% set bw = (W - L) / 24 %}
+    {% set ns = namespace(step=10) %}
+    {% for st in [10, 5, 2.5, 2, 1, 0.5, 0.25] %}{% if up / st <= 4.5 %}{% set ns.step = st %}{% endif %}{% endfor %}
+    {% set peak = done | sort(attribute="used") | last %}
+    <div class="elegend">
+      <span><i class="sw bought"></i>Kjøpt</span><span><i class="sw own"></i>Egen sol</span><span><i class="sw sold"></i>Solgt</span>
+      <span class="eunit">kWh per time</span>
+    </div>
+    <svg class="echart hourly" viewBox="0 0 {{ W }} {{ H }}" width="{{ W }}" height="{{ H }}" role="img"
+         aria-label="Strøm time for time i dag: kjøpt, egen sol og solgt">
+      {% for n in range(1, 10) %}{% if n * ns.step <= up %}
+      <line x1="{{ L }}" x2="{{ W }}" y1="{{ ax - n * ns.step * k }}" y2="{{ ax - n * ns.step * k }}" class="grid"/>
+      <text x="{{ L - 8 }}" y="{{ ax - n * ns.step * k + 6 }}" class="ylab">{{ (n * ns.step) | nb(1 if ns.step < 1 else 0) }}</text>
+      {% endif %}{% endfor %}
+      {% for n in range(1, 10) %}{% if n * ns.step <= down %}
+      <line x1="{{ L }}" x2="{{ W }}" y1="{{ ax + n * ns.step * k }}" y2="{{ ax + n * ns.step * k }}" class="grid"/>
+      <text x="{{ L - 8 }}" y="{{ ax + n * ns.step * k + 6 }}" class="ylab">{{ (n * ns.step) | nb(1 if ns.step < 1 else 0) }}</text>
+      {% endif %}{% endfor %}
+      {% for h in hs %}
+      {% set x = L + loop.index0 * bw + 2 %}
+      {% if not h.future and h.used is number %}
+      {% set hb = (h.bought or 0) * k %}{% set ho = (h.own or 0) * k %}{% set hsold = (h.sold or 0) * k %}
+      <g class="hr {{ 'now' if h.now }}">
+        {% if hb >= 0.5 %}<rect x="{{ x }}" y="{{ ax - hb }}" width="{{ bw - 4 }}" height="{{ hb }}" class="bought"/>{% endif %}
+        {% if ho >= 0.5 %}<rect x="{{ x }}" y="{{ ax - hb - ho - (2 if hb >= 0.5 else 0) }}" width="{{ bw - 4 }}" height="{{ ho }}" class="own"/>{% endif %}
+        {% if hsold >= 0.5 %}<rect x="{{ x }}" y="{{ ax + 2 }}" width="{{ bw - 4 }}" height="{{ hsold }}" class="sold"/>{% endif %}
+      </g>
+      {% if h is sameas peak and h.used >= 0.05 %}<text x="{{ x + (bw - 4) / 2 }}" y="{{ ax - hb - ho - 8 }}" class="vlab">{{ h.used | nb }}</text>{% endif %}
+      {% set price = (p.day if p and p.day else []) | selectattr("start", "equalto", h.start) | map(attribute="price") | first %}
+      <rect x="{{ x - 2 }}" y="{{ T }}" width="{{ bw }}" height="{{ H - T }}" class="hit"
+            data-say="{{ hours_label(h.hour) }}{{ ' (så langt)' if h.now }}: brukt {{ kwh(h.used) }} kWh · kjøpt {{ kwh(h.bought) }} · egen sol {{ kwh(h.own) }} · solgt {{ kwh(h.sold) }}{% if price is number %} · spot {{ price | nb(2) }} kr{% endif %}"/>
+      {% endif %}
+      {% set near_now = (not loop.first and loop.previtem.now) or (not loop.last and loop.nextitem.now) %}
+      {% if h.now or (loop.index0 % 3 == 0 and not near_now) %}
+      <text x="{{ x + (bw - 4) / 2 }}" y="{{ H - 8 }}" class="xlab {{ 'now' if h.now }}">{{ 'nå' if h.now else h.hour }}</text>
+      {% endif %}
+      {% endfor %}
+      <line x1="{{ L }}" x2="{{ W }}" y1="{{ ax }}" y2="{{ ax }}" class="axis"/>
+    </svg>
+    <div class="readout" data-default="Trykk på en time for tallene. Høyeste time i dag: {{ peak.used | nb }} kWh {{ hours_label(peak.hour) }}.">Trykk på en time for tallene. Høyeste time i dag: {{ peak.used | nb }} kWh {{ hours_label(peak.hour) }}.</div>
+    {% else %}
+    <p class="none">Ingen timetall ennå{% if errors.energy %} ({{ errors.energy }}){% endif %}.</p>
+    {% endif %}
+  </div>
+
+  {# ------------------------------------------------ the month's highest hours (grid rent) #}
+  {% set m = en.month if en else none %}
+  <div class="ecol">
+    <h2>Effekttopper i {{ month_name() }}</h2>
+    {% if m and m.top %}
+    <div class="epeak">
+      <div class="big">{{ m.avg3 | nb }}<span class="unit"> kW</span></div>
+      <div class="epeaktext">snitt av de {{ 'tre' if m.days == 3 else m.days }} høyeste timene, på ulike dager
+        {%- if m.step %}<br><b>trinn {{ m.step.from | nb(0) }}–{{ m.step.to | nb(0) if m.step.to else '' }} kW</b> i nettleien{% endif %}</div>
+    </div>
+    {% set top = m.top[0].kw %}
+    <table class="etop">
+      {% for t in m.top %}
+      <tr><td>{{ t.day }}{% if t.today %} (i dag){% endif %}</td><td>{{ 'kl. ' ~ t.hours }}</td>
+        <td class="bar"><i style="width: {{ (t.kw / top * 100) | round(1) }}%"></i></td><td class="v">{{ t.kw | nb }} kW</td></tr>
+      {% endfor %}
+    </table>
+    {% if m.today and not m.today in m.top %}<p class="enote">I dag så langt: høyeste time {{ m.today.kw | nb }} kW kl. {{ m.today.hours }}.</p>
+    {% elif m.today %}<p class="enote">Dagens høyeste time er blant de tre høyeste i måneden.</p>{% endif %}
+    {% elif g.peak_hour is number %}
+    <div class="epeak"><div class="big">{{ g.peak_hour | nb }}<span class="unit"> kW</span></div>
+      <div class="epeaktext">høyeste time hittil i måneden{% if g.peak_hour_when %}<br>{{ g.peak_hour_when }}{% endif %}</div></div>
+    {% else %}<p class="none">Ingen data om effekttopper.</p>{% endif %}
+  </div>
+
+  {# ------------------------------------------------ spot price hour by hour #}
+  {% set ph = (p.day if p and p.day else []) %}
+  <div class="ecol">
+    <h2>Spotpris time for time</h2>
+    {% if ph %}
+    {% set W, H, L, T, B = 760, 230, 46, 26, 30 %}
+    {% set prices = ph | map(attribute="price") | list %}
+    {% set top = ([prices | max, norgespris or 0] | max) * 1.08 %}
+    {% set lo = [prices | min, 0] | min %}
+    {% set k = (H - T - B) / (top - lo) %}
+    {% set zero = T + top * k %}
+    {% set bw = (W - L) / (ph | length) %}
+    {% set ns = namespace(step=1) %}
+    {% for st in [1, 0.5, 0.25] %}{% if top / st <= 4.5 %}{% set ns.step = st %}{% endif %}{% endfor %}
+    <div class="elegend">
+      <span><i class="sw cheap"></i>Billig</span><span><i class="sw normal"></i>Normal</span><span><i class="sw expensive"></i>Dyr</span>
+      {% if norgespris %}<span><i class="sw np"></i>Du betaler (Norgespris)</span>{% endif %}
+      <span class="eunit">kr/kWh</span>
+    </div>
+    <svg class="echart prices" viewBox="0 0 {{ W }} {{ H }}" width="{{ W }}" height="{{ H }}" role="img" aria-label="Spotpris time for time">
+      {% for n in range(1, 12) %}{% if n * ns.step <= top %}
+      <line x1="{{ L }}" x2="{{ W }}" y1="{{ zero - n * ns.step * k }}" y2="{{ zero - n * ns.step * k }}" class="grid"/>
+      <text x="{{ L - 8 }}" y="{{ zero - n * ns.step * k + 6 }}" class="ylab">{{ (n * ns.step) | nb(2 if ns.step < 0.5 else 1 if ns.step < 1 else 0) }}</text>
+      {% endif %}{% endfor %}
+      {% for h in ph %}
+      {% set x = L + loop.index0 * bw + 1 %}
+      {% set bh = [(h.price | abs) * k, 2] | max %}
+      {% if h.tomorrow and (loop.first or not loop.previtem.tomorrow) %}
+      <line x1="{{ x - 1 }}" x2="{{ x - 1 }}" y1="{{ T - 18 }}" y2="{{ H - B }}" class="daysep"/>
+      <text x="{{ x + 4 }}" y="{{ T - 6 }}" class="daylab">i morgen</text>
+      {% endif %}
+      <rect x="{{ x }}" y="{{ zero - bh if h.price >= 0 else zero }}" width="{{ [bw - 2, 1] | max }}" height="{{ bh }}"
+            class="bar {{ h.kind }} {{ 'past' if h.past }} {{ 'now' if h.now }}"/>
+      <rect x="{{ x - 1 }}" y="{{ T }}" width="{{ bw }}" height="{{ H - T }}" class="hit"
+            data-say="{{ 'I morgen' if h.tomorrow else 'I dag' }} {{ hours_label(h.hour) }}: spot {{ h.price | nb(2) }} kr/kWh{% if norgespris %} · du betaler {{ norgespris | nb(2) }}{% endif %}"/>
+      {% if loop.index0 % (3 if ph | length <= 24 else 6) == 0 %}<text x="{{ x }}" y="{{ H - 8 }}" class="xlab">{{ h.hour }}</text>{% endif %}
+      {% endfor %}
+      {% if norgespris %}<line x1="{{ L }}" x2="{{ W }}" y1="{{ zero - norgespris * k }}" y2="{{ zero - norgespris * k }}" class="np"/>{% endif %}
+      <line x1="{{ L }}" x2="{{ W }}" y1="{{ zero }}" y2="{{ zero }}" class="axis"/>
+    </svg>
+    <div class="readout" data-default="Nå {{ p.now | nb(2) }} kr/kWh{% if norgespris %} på spot · du betaler {{ norgespris | nb(2) }} med Norgespris{% endif %}. Billigst {{ p.cheapest.window }}, dyrest {{ p.dearest.window }}.">Nå {{ p.now | nb(2) }} kr/kWh{% if norgespris %} på spot · du betaler {{ norgespris | nb(2) }} med Norgespris{% endif %}. Billigst {{ p.cheapest.window }}, dyrest {{ p.dearest.window }}.</div>
+    {% else %}<p class="none">Ingen priser ennå.</p>{% endif %}
+  </div>
+
+  </section>
+
+  <footer class="foot">
+    <span>Oppdatert {{ time }}</span>
+    {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
+  </footer>
+</main>
+<script src="/static/tablet.js?v={{ css_version }}"></script>
+<script>
+  (function tick() {
+    var now = new Date(), el = document.getElementById('clock');
+    if (el) el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
+  })();
+  // Tap (or point at) an hour to see its numbers under the chart; tap again or elsewhere to clear.
+  var lastTouch = Date.now();
+  function pick(hit) {
+    document.querySelectorAll('.echart .hit.sel').forEach(function (h) { if (h !== hit) h.classList.remove('sel'); });
+    document.querySelectorAll('.ecol .readout').forEach(function (r) { r.textContent = r.dataset.default; r.classList.remove('on'); });
+    if (!hit) { window.holdUpdatesUntil = 0; return; }
+    hit.classList.add('sel');
+    var r = hit.closest('.ecol').querySelector('.readout');
+    r.textContent = hit.dataset.say; r.classList.add('on');
+    window.holdUpdatesUntil = Date.now() + 30000;
+  }
+  document.addEventListener('click', function (ev) {
+    lastTouch = Date.now();
+    pick(ev.target.closest('.echart .hit'));
+  });
+  document.addEventListener('mouseover', function (ev) {
+    var hit = ev.target.closest && ev.target.closest('.echart .hit');
+    if (hit && matchMedia('(hover: hover)').matches) pick(hit);
+  });
+  if (document.body.classList.contains('tablet')) setInterval(function () {
+    if (Date.now() - lastTouch > 180000) location.href = '/tablet';
+  }, 10000);
+</script>
+</body>
+</html>

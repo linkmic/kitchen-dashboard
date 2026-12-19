@@ -45,16 +45,14 @@ The full layout:
   and the E18 Asker → Oslo driving time.
 - **Electricity and solar:** a flow diagram like Home Assistant's energy card: solar → house ↔ grid,
   each with power now (kW) and energy today (kWh), the arrow showing whether you're buying or
-  selling. Below it: how self-sufficient the house has been today, today's cost, the price now and
-  the next 24 hours. Solar today = the three SolarEdge lifetime counters now minus their values at
+  selling. Below it: today's cost and what sold power earned. Everything else (hour by hour,
+  self-sufficiency, the month's peak hours, spot prices) is on the Strøm page, see below. Solar today = the three SolarEdge lifetime counters now minus their values at
   midnight, both from Home Assistant (the midnight values from its history; nothing is stored by
   the dashboard). Grid figures come from Tibber Pulse; house use is worked out from both.
   With `prices.norgespris` set (0.50 kr/kWh in 2026), today's cost is the kWh bought × Norgespris,
   and sold power is shown at what Tibber paid for it (spot price). The charging estimate uses
   Norgespris too, and the "cheap/expensive power now" tips are off, since they save nothing then.
   Grid rent and monthly fees are not included.
-  "Høyeste time i desember" is this month's highest hour of grid import (Tibber's monthly peak
-  sensors in Home Assistant), the figure the capacity part of the grid rent is based on.
 - **Header:** the clock, the weekday and date with the week number, and on the day itself the name of
   a public holiday, official flag day, julaften or nyttårsaften (with a Norwegian flag on flag days). Holidays
   and flag days are worked out from the date (Easter included), nothing to fetch.
@@ -93,6 +91,30 @@ Requests must carry an `X-Dashboard` header, which a web page from another site 
 link or page elsewhere can't change the heat through someone's browser. There is no login: anyone
 on your home network can use the page, so keep guest Wi-Fi isolated from it.
 
+## Strøm page
+
+Tap the **Strøm og sol** block on the overview (marked **Mer ›**) for `/tablet/strom`, or open
+`/strom` on a phone. The overview keeps only the energy flow and today's totals and cost; the
+page has the rest:
+
+- **Nå og i dag:** the energy flow, today's cost (at Norgespris), what sold power earned, and how
+  self-sufficient the house was.
+- **Time for time i dag:** a bar per hour. Above the line is what the house used, split into bought
+  power and its own solar power; below the line is what was sold. Tap an hour for its numbers and
+  that hour's spot price.
+- **Effekttopper:** this month's highest hour of bought power on each of the three highest days,
+  and their average, which sets the capacity part of the grid rent (see `energy.capacity_steps`
+  in `config.example.yaml` to show the step).
+- **Spotpris time for time:** today's and (after about 13:00) tomorrow's spot prices, with the
+  Norgespris you actually pay as a dashed line. Tap an hour for its price.
+
+![Strøm page](docs/energy.png)
+
+The hourly numbers come from Home Assistant's long-term statistics for the Tibber Pulse counters
+and the inverters' energy counters, read over its websocket API (as Home Assistant's own energy
+dashboard does). If a counter has no statistics, its recorded history is used instead.
+`/api/debug/energy` shows which was used for each counter.
+
 ## How it works
 
 ```
@@ -116,6 +138,7 @@ NUC's copy. Intervals are in `SOURCES` in `app/main.py`.
 |---|---|---|---|
 | Entur (buses) | 1 min | 10 min | real-time departures, one request per stop |
 | Home Assistant | 1 min | 1 min | local, on the same NUC |
+| Home Assistant statistics | 5 min | 15 min | hourly numbers for the Strøm page |
 | MET forecast, sunrise | ≤ 10 min | ≤ 10 min | reuses the answer until its `Expires`, then asks with `If-Modified-Since`; sunrise once a day |
 | MET warnings | ≤ 15 min | ≤ 15 min | as above |
 | Vegvesen tunnel | 5 min | 10 min | |

@@ -15,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import charts, heating, holidays, modes, render
 from .config import CONFIG, DEMO, NORGESPRIS, PANEL, SECRETS, TZ
-from .sources import (buses, demo, homeassistant, news, tibber, traffic, traveltime, tunnel, waste,
+from .sources import (buses, demo, energy, homeassistant, news, tibber, traffic, traveltime, tunnel, waste,
                       warnings, weather)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -47,6 +47,7 @@ templates.env.filters["nb"] = nb
 SOURCES = {
     "buses": (buses.fetch, 60, 600),          # Entur, real-time departures
     "home": (homeassistant.fetch, 60, 60),    # Home Assistant on the same machine
+    "energy": (energy.fetch, 300, 900),       # Home Assistant statistics, hour by hour (Strøm page)
     "weather": (weather.fetch, 600, 600),     # MET, conditional requests
     "prices": (tibber.fetch, 900, 900),
     "tunnel": (tunnel.fetch, 300, 600),       # Vegvesen DATEX (one national snapshot)
@@ -104,6 +105,7 @@ def with_demo(now: datetime) -> dict:
     view = {n: dict(s) for n, s in STATE.items()}
     if DEMO:
         fillers = {"home": demo.home, "prices": lambda: demo.prices(now), "tunnel": demo.tunnel,
+                   "energy": lambda: demo.energy(now),
                    "travel": demo.travel, "waste": lambda: demo.waste(now)}
         for name, make in fillers.items():
             # Only sources that are not set up get sample data: one that is set up but failing
@@ -271,6 +273,26 @@ async def heating_live(request: Request):
 async def heating_tablet(request: Request):
     """Heating controls on the wall tablet (goes back to /tablet after a few idle minutes)."""
     return page(request, "heating.html", "tablet")
+
+
+@app.get("/strom", response_class=HTMLResponse)
+async def energy_live(request: Request):
+    """Energy today hour by hour, the month's highest hours and spot prices, for a phone or iPad."""
+    return page(request, "energy.html", "live")
+
+
+@app.get("/tablet/strom", response_class=HTMLResponse)
+async def energy_tablet(request: Request):
+    """The energy page on the wall tablet (goes back to /tablet after a few idle minutes)."""
+    return page(request, "energy.html", "tablet")
+
+
+@app.get("/api/debug/energy")
+async def debug_energy():
+    """Where the Strøm page's hourly numbers came from (statistics or history), per entity."""
+    return JSONResponse({"debug": energy.DEBUG, "state": {k: v for k, v in STATE["energy"].items() if k != "data"},
+                         "hours": (STATE["energy"]["data"] or {}).get("hours"),
+                         "month": (STATE["energy"]["data"] or {}).get("month")})
 
 
 @app.post("/api/heating")

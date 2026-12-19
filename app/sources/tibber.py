@@ -101,7 +101,21 @@ def shape(points: list[dict], current: dict | None, now: datetime) -> dict:
     def label(i):
         return f"{hours[i]['hour']}–{(int(hours[min(i + 2, len(hours) - 1)]['hour']) + 1) % 24:02d}"
 
+    # Every hour from midnight today on (today and, after about 13:00, tomorrow), for the Strøm page.
+    midnight = start.replace(hour=0)
+    day = []
+    for t, v in sorted(by_hour.items()):
+        if t < midnight:
+            continue
+        price = sum(v) / len(v)
+        d = avg_by_day[t.date()]
+        level = level_by_hour.get(t) or _level(price, sum(d) / len(d))
+        day.append({"hour": t.strftime("%H"), "start": t.isoformat(), "price": price, "level": level,
+                    "kind": "cheap" if level in CHEAP else "expensive" if level in EXPENSIVE else "normal",
+                    "now": t == start, "past": t < start, "tomorrow": t.date() > midnight.date()})
+
     return {
+        "day": day[:48],
         "now": round(current["total"], 2),
         "level": current.get("level", "NORMAL"),
         "level_text": LEVEL_TEXT.get(current.get("level"), ""),

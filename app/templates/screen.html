@@ -7,20 +7,13 @@
     <h2>Været i dag</h2>
     {% if w %}{{ P.curve(w.hours, 700, 210 if view == 'tablet' else 250) }}{{ P.days(w.days) }}{% endif %}
   </div>
-  <div class="col">
-    <h2>{{ i.bolt(26) }} Strøm og sol</h2>
-    {{ P.energy_flow(home) }}
-    {% if p %}
-    <div class="pricerow">
-      {# With Norgespris the spot price is not what we pay for bought power (only what sold power earns). #}
-      <span class="pnow">{% if norgespris %}<span class="plabel">Spot</span> {% endif %}<b>{{ p.now | nb(2) }}</b> kr/kWh nå</span>
-      <span class="chip {{ 'good' if p.level in ['CHEAP','VERY_CHEAP'] else 'bad' if p.level in ['EXPENSIVE','VERY_EXPENSIVE'] else 'plain' }}">{{ p.level_text }}</span>
-      {% if norgespris %}<span class="ppay">du betaler <b>{{ norgespris | nb(2) }}</b></span>{% endif %}
-      <span class="pwin"><i class="dot good"></i>{{ p.cheapest.window }} <i class="dot bad"></i>{{ p.dearest.window }}</span>
-    </div>
-    {{ P.price_chart(p, width=700, height=84) }}
-    {% endif %}
-  </div>
+  {# Energy now and today. On screens you can touch, the block opens the Strøm page
+     (hour by hour, the month's highest hours and spot prices). #}
+  {% set energy_href = ('/tablet/strom' if view == 'tablet' else '/strom') if view in ['tablet', 'live'] else none %}
+  {% if energy_href %}<a href="{{ energy_href }}" class="col elink">{% else %}<div class="col">{% endif %}
+    <h2>{{ i.bolt(26) }} Strøm og sol{% if energy_href %}<span class="heatgo ego">Mer ›</span>{% endif %}</h2>
+    {{ P.energy_flow(home, "cost") }}
+  {% if energy_href %}</a>{% else %}</div>{% endif %}
   <div class="col">
     <h2>{{ i.bus(26) }} Buss</h2>
     <table class="r-bus">

@@ -104,6 +104,13 @@ prices:
   # Used for "Strøm i dag" and the charging cost. Remove the line to use the spot price.
   # Sold solar power is still paid at spot price (Tibber's accumulated reward).
   norgespris: 0.50
+
+# The Strøm page (/strom, /tablet/strom) shows this month's three highest hours of bought power on
+# different days: their average sets the capacity part of the grid rent (kapasitetsledd).
+# To show which step that falls in, list your grid company's step limits in kW (check its price
+# page; Elvia's are shown here as an example):
+# energy:
+#   capacity_steps: [2, 5, 10, 15, 20, 25, 50, 75, 100]
   # home: "Hjem"           # Tibber home name, if the account has more than one
 
 # Weather warnings (farevarsler) from MET for the location above, shown first in the alert row.

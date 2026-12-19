@@ -88,3 +88,34 @@ def waste(now: datetime) -> dict:
            {"FraksjonId": 3, "Tommedatoer": [(d + timedelta(days=1)).isoformat() + "T00:00:00"]},
            {"FraksjonId": 2, "Tommedatoer": [(d + timedelta(days=15)).isoformat() + "T00:00:00"]}]
     return {"next": w.shape(cal, {1: "Restavfall", 2: "Papir", 3: "Mat"}, d)}
+
+
+def energy(now: datetime) -> dict:
+    """Sample hours for the Strøm page: a December day with a little sun around noon."""
+    from .energy import shape_month
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    hours = []
+    for h in range(24):
+        start = midnight + timedelta(hours=h)
+        future = start > now
+        use = 1.4 + 1.6 * math.exp(-((h - 18) ** 2) / 6) + 0.9 * math.exp(-((h - 7.5) ** 2) / 2) + (2.5 if h in (1, 2, 3) else 0)
+        pv = max(0.0, 3.2 * math.exp(-((h - 12.5) ** 2) / 3.5)) if 9 <= h <= 15 else 0.0
+        if h == now.hour:          # the hour so far
+            frac = now.minute / 60
+            use, pv = use * frac, pv * frac
+        own = min(use, pv)
+        sold, bought = pv - own, use - own
+        hours.append({"hour": f"{h:02d}", "start": start.isoformat(),
+                      "bought": None if future else round(bought, 3), "sold": None if future else round(sold, 3),
+                      "solar": None if future else round(pv, 3), "own": None if future else round(own, 3),
+                      "used": None if future else round(use, 3), "now": h == now.hour, "future": future})
+    month_start = midnight.replace(day=1)
+    rows = []
+    for d in range((midnight - month_start).days + 1):
+        for h in range(24):
+            t = month_start + timedelta(days=d, hours=h)
+            if t >= now - timedelta(hours=1):
+                break
+            kwh = 1.5 + 1.8 * math.exp(-((h - 18) ** 2) / 6) + (3.5 + (d * 7 % 5) if h == 2 and d % 3 == 0 else 0)
+            rows.append({"start": t.timestamp() * 1000, "change": kwh})
+    return {"date": midnight.date().isoformat(), "hours": hours, **shape_month({"demo": rows}, ["demo"], now)}
