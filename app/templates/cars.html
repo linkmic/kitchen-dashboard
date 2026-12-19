@@ -1,0 +1,155 @@
+{% import "panels.html" as P %}
+{% import "icons.html" as i %}
+{% set home = s.home %}
+{% set cars = (home.cars if home and home.cars else []) %}
+{%- macro deg(v) -%}{{ v | nb if v is number else "–" }}°{%- endmacro %}
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+{% if view == "tablet" %}
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+{% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
+<title>Bil</title>
+<link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
+</head>
+<body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage carpage">
+<main class="sheet">
+  <header class="hhead">
+    <h1>Bilene</h1>
+    <div class="day clock" id="clock">{{ time }}</div>
+  </header>
+
+  {% if not cars %}
+  <p class="hempty">Ingen biler er satt opp. Legg dem under <b>home_assistant: cars:</b> i config.yaml
+    (se <b>/api/debug/cars</b> for hva som ble funnet i Home Assistant).</p>
+  {% endif %}
+
+  {# One column per car, in the order of config.yaml. Each card only shows what the car's own
+     integration gives; nothing here can be sent to the car except the cabin heater. #}
+  <section class="hgrid cgrid" style="--rooms: {{ [cars | length, 1] | max }}">
+  {% for c in cars %}
+    {% set d = c.details or {} %}
+    {% set pl = plans | selectattr("label", "equalto", c.label) | first | default(none) %}
+    {% set b = c.battery or 0 %}
+    <div class="hroom">
+      <h2>{{ c.label }}</h2>
+
+      <div class="hcard">
+        <div class="htop"><div class="hname">Batteri</div>
+          {% if c.charging %}<span class="cstat charging">{{ i.bolt(18) }} Lader</span>
+          {% elif c.plugged %}<span class="cstat plugged">Tilkoblet</span>
+          {% elif c.plugged is sameas false %}<span class="cstat away">Ikke tilkoblet</span>{% endif %}</div>
+        <div class="hnow"><span class="big">{{ c.battery if c.battery is not none else "–" }} %</span>
+          {% if c.range %}<span class="hact">{{ c.range }} km rekkevidde</span>{% endif %}</div>
+        <div class="battery"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span>
+          <i class="target" style="left: {{ d.limit or c.target }}%"></i></div>
+        <div class="hsmart">
+          <div><span class="hk">Ladegrense</span><b>{{ d.limit or c.target }} %</b></div>
+          {% if c.charging and d.power_kw is number %}<div><span class="hk">Lader med</span><b>{{ d.power_kw | nb }} kW</b></div>{% endif %}
+          {% if c.charging and d.finish %}<div><span class="hk">Ferdig</span><b>{{ d.finish }}</b></div>{% endif %}
+        </div>
+      </div>
+
+      {% if pl %}
+      <div class="hcard">
+        <div class="htop"><div class="hname">I natt</div><span class="hk">klar {{ ready_by }}</span></div>
+        <div class="cplan">
+          {% if pl.status == "plan" %}
+            <b>Lad {{ pl.when }}</b> · ca. {{ pl.cost }} kr for {{ pl.need_kwh }} kWh
+            {% if pl.swap_from %}<span class="flag">Bytt fra {{ pl.swap_from }}</span>
+            {% elif pl.plugged is sameas false and not pl.charging %}<span class="flag">Koble til</span>{% endif %}
+            {% if pl.short %}<div class="warnc">Rekker ikke helt {{ pl.target }} % til {{ pl.ready_by }}</div>{% endif %}
+          {% elif pl.status == "wait" %}Kan vente – {{ (plans | selectattr("role", "equalto", "pick") | first).label }} trenger laderen mer
+          {% elif pl.status == "full" %}Nok strøm til i morgen ✓
+          {% elif pl.status == "no_prices" %}Trenger ca. {{ pl.hours }} t lading · venter på strømpriser
+          {% else %}Ingen batteridata{% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      {% if d.heater or d.inside is number or d.outside is number %}
+      <div class="hcard ccabin" data-car="{{ c.id }}">
+        <div class="htop"><div class="hname">Kupé</div>
+          {% if d.heater and d.heater.via %}
+            {# Volvo's buttons give no status: offer both when it isn't known. #}
+            {% set on = d.heater.on %}
+            <div class="hbtns">
+            {% if on is not sameas true %}<button class="hpower" data-on="1">Start varme</button>{% endif %}
+            {% if on is not sameas false and d.heater.can_stop %}<button class="hpower {{ 'on' if on }}" data-on="0">Stopp varme</button>{% endif %}
+            </div>
+          {% endif %}</div>
+        <div class="hsmart">
+          {% if d.inside is number %}<div><span class="hk">Inne</span><b>{{ deg(d.inside) }}</b></div>{% endif %}
+          {% if d.outside is number %}<div><span class="hk">Ute</span><b>{{ deg(d.outside) }}</b></div>{% endif %}
+          {% if d.heater and d.heater.on is not none %}<div><span class="hk">Varme</span><b class="hstatus {{ 'varmer' if d.heater.on else 'av' }}">
+            {%- if d.heater.on %}{{ 'Starter' if d.heater.requested else 'På' }}{% elif d.heater.on is sameas false %}Av{% else %}–{% endif %}</b></div>{% endif %}
+        </div>
+        {% if d.heater and not d.heater.via %}<div class="hnote">Kan ikke styres herfra.</div>{% endif %}
+        <div class="herr"></div>
+      </div>
+      {% endif %}
+
+      {% if d.locked is defined or d.home is defined or d.odometer or d.updated %}
+      <div class="hcard">
+        <div class="hname">Bilen</div>
+        <div class="hsmart wrap">
+          {% if d.locked is defined %}<div><span class="hk">Dører</span><b class="hstatus {{ 'balanserer' if d.locked else 'varmer' }}">{{ 'Låst' if d.locked else 'Ulåst' }}</b></div>{% endif %}
+          {% if d.home is defined %}<div><span class="hk">Hvor</span><b>{{ 'Hjemme' if d.home else (d.place or 'Borte') }}</b></div>{% endif %}
+          {% if d.odometer %}<div><span class="hk">Kilometerstand</span><b>{{ '{:,}'.format(d.odometer).replace(',', ' ') }}</b></div>{% endif %}
+        </div>
+        {% if d.updated %}<div class="hnote">Data fra bilen {{ d.updated }}</div>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+  {% endfor %}
+  </section>
+
+  {{ P.tabs('bil', view, s, heating_units) }}
+  <footer class="foot">
+    <span>Oppdatert {{ time }}</span>
+    {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
+  </footer>
+</main>
+<script src="/static/tablet.js?v={{ css_version }}"></script>
+<script>
+  (function tick() {
+    var now = new Date(), el = document.getElementById('clock');
+    if (el) el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
+  })();
+  var IS_TABLET = document.body.classList.contains('tablet');
+  var lastTouch = Date.now();
+
+  // Start / stop the cabin heater: the only thing this page sends to a car.
+  document.addEventListener('click', function (ev) {
+    lastTouch = Date.now();
+    var b = ev.target.closest('.ccabin button[data-on]');
+    if (!b) return;
+    var card = b.closest('.ccabin');
+    card.classList.add('busy'); b.disabled = true;
+    card.querySelector('.herr').textContent = '';
+    window.holdUpdatesUntil = Date.now() + 60000;
+    fetch('/api/cars', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Dashboard': '1'},
+      body: JSON.stringify({car: card.dataset.car, on: b.dataset.on === '1'})
+    }).then(function (r) {
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || r.status); });
+    }).then(function () {
+      window.holdUpdatesUntil = 0;
+      return refreshSheet();
+    }).catch(function (e) {
+      card.classList.remove('busy'); b.disabled = false;
+      card.querySelector('.herr').textContent = 'Ikke sendt: ' + e.message;
+      window.holdUpdatesUntil = 0;
+    });
+  });
+
+  // On the wall: back to the overview after three minutes without a touch.
+  if (IS_TABLET) setInterval(function () {
+    if (Date.now() - lastTouch > 180000) location.href = '/tablet';
+  }, 10000);
+</script>
+</body>
+</html>

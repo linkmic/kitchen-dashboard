@@ -177,6 +177,11 @@ home_assistant:
       capacity_kwh: 64
       charge_kw: 7
       target: 90               # the EX30 is charged to 90 %
+      # The cars page (/bil) finds the rest from match: (charge limit, charging power, cabin
+      # temperature, lock, location, and the cabin heater: a climate entity, or Volvo's
+      # climatisation start/stop buttons). See /api/debug/cars; to pick one yourself, e.g.:
+      # climate_start: button.volvo_ex30_start_climatization
+      # climate_stop: button.volvo_ex30_stop_climatization
   media:
     - {label: Bluesound, entity: media_player.bluesound}
     - {label: Samsung TV, entity: media_player.samsung_tv}

@@ -629,8 +629,13 @@ h2 > .icon { margin-block: -8px; }
 .tabs small { font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tabs em { font-style: normal; font-size: 34px; font-weight: 700; }
 .tablet .foot { margin-top: 8px; }
-/* With four tabs, Oversikt (no summary) takes less room so the others keep theirs. */
-.tabs[style*="--n: 4"] { grid-template-columns: minmax(0, .7fr) repeat(3, minmax(0, 1fr)); }
+/* Oversikt (no summary) takes less room so the others keep theirs. */
+.tabs { display: flex; }
+.tabs .tab { flex: 1 1 0; }
+.tabs .tab.home { flex: .7 1 0; }
+/* Five buttons: no › arrows, so the summaries keep their room. */
+.tabs[style*="--n: 5"] em { display: none; }
+.tabs[style*="--n: 5"] .tab { padding-inline: 16px 12px; gap: 12px; }
 /* Detail pages on the tablet: the header no longer holds a back button, so it can be lower. */
 .tablet.subpage .day.clock, .tablet.heating .day.clock { font-size: 54px; }
 .tablet.subpage .hhead h1, .tablet.heating .hhead h1 { font-size: 40px; }
@@ -644,5 +649,36 @@ h2 > .icon { margin-block: -8px; }
   .live .tabs .tab > .icon { width: 30px; height: 30px; }
   .live .tabs small, .live .tabs em { display: none; }
   .live .tabs b { font-size: 15px; letter-spacing: 0; }
-  .live .tabs[style*="--n: 4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .live .tabs .tab, .live .tabs .tab.home { flex: 1 1 0; }
 }
+
+/* ======================================================================
+   Cars: the overview block (battery + charging) and the cars page (/bil, /tablet/bil).
+   ====================================================================== */
+a.carlink { display: block; color: inherit; text-decoration: none; border-radius: 10px; }
+a.carlink:active { background: var(--rule); }
+.cars { display: flex; flex-direction: column; gap: 6px; }
+.carrow { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 16px; }
+.carrow .battery { grid-column: 1 / -1; }
+.carrow + .carrow { border-top: 2px solid var(--rule); padding-top: 8px; }
+.cstat { justify-self: end; display: inline-flex; align-items: center; gap: 4px; padding: 3px 12px 2px; border-radius: 6px;
+  font-size: 17px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.cstat .icon { width: 18px; height: 18px; }
+.cstat.charging { background: var(--green); color: var(--paper); }
+.cstat.plugged { border: 2px solid var(--ink); padding: 1px 10px 0; }
+.cstat.away { color: var(--muted); border: 2px solid var(--rule); padding: 1px 10px 0; }
+.tablet .carrow .cname, .tablet .carrow .ppct { font-size: 30px; }
+.tablet .cars { gap: 10px; }
+.tablet .carrow + .carrow { padding-top: 12px; }
+
+.cgrid .battery { margin: 2px 8px 4px 0; }
+.cplan { font-size: 21px; line-height: 1.45; }
+.cplan .flag { margin-left: 8px; }
+.hsmart.wrap { flex-wrap: wrap; row-gap: 10px; }
+.ccabin .hpower { min-width: 150px; padding: 0 16px; }
+.ccabin .hbtns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.cgrid .hsmart { flex-wrap: wrap; row-gap: 10px; }
+/* Desktop / iPad page: smaller summaries in the buttons */
+@media (min-width: 701px) { .live .tabs small { font-size: 14px; } .live .tabs b { font-size: 20px; } .live .tabs .tab { padding-inline: 12px 8px; gap: 10px; } .live .tabs em { display: none; } }
+.ccabin.busy { outline: 3px solid var(--yellow); }
+.live .cplan { font-size: 17px; }

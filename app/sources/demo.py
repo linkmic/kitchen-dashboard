@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 
 from . import tibber
 from ..config import TZ
+from ..cars import DEMO_DETAILS
 
 
 DEMO_HEAT: dict = {}   # entity -> HA-like state, changed by the heating page in demo mode
@@ -51,10 +52,10 @@ def home() -> dict:
                  "peak_hour": 6.2, "peak_hour_at": datetime.now(TZ).replace(day=3, hour=17, minute=0, second=0, microsecond=0).isoformat()},
         "solar": {"kw": 2.6, "today": 9.3},
         "alarm": {"state": "disarmed", "text": "Av", "armed": False, "triggered": False},
-        "cars": [{"label": "Tesla", "battery": 52, "range": 241, "charging": False, "plugged": True,
-                  "capacity_kwh": 75, "charge_kw": 7, "target": 80},
-                 {"label": "EX30", "battery": 34, "range": 142, "charging": False, "plugged": False,
-                  "capacity_kwh": 64, "charge_kw": 7, "target": 90}],
+        "cars": [{"label": "Tesla", "id": "tesla", "battery": 52, "range": 241, "charging": False, "plugged": False,
+                  "capacity_kwh": 75, "charge_kw": 7, "target": 80, "details": DEMO_DETAILS["tesla"]},
+                 {"label": "EX30", "id": "ex30", "battery": 34, "range": 142, "charging": True, "plugged": True,
+                  "capacity_kwh": 64, "charge_kw": 7, "target": 90, "details": DEMO_DETAILS["ex30"]}],
         "locks": [{"label": "Hoveddøra", "state": "locked", "text": "låst"}],
         "media": [{"label": "Bluesound", "state": "playing", "title": "Röyksopp – Eple"},
                   {"label": "Samsung TV", "state": "off", "title": ""},

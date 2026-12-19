@@ -18,12 +18,17 @@
      ~ (((g.cost_today | round | int) | string) if g.cost_today is number else "–") ~ " kr i dag")) %}
 {% if heating_units %}{% set _ = items.append(("varme", pre ~ "/varme", "Varme",
      ((warming | length | string) ~ " av " ~ (heat | length) ~ " varmer nå") if warming else ((heat | length | string) ~ " enheter · ingen varmer"))) %}{% endif %}
+{% set cars = (home.cars if home and home.cars else []) %}
+{% if cars %}{% set cn = namespace(parts=[]) %}
+{% for c in cars %}{% set cn.parts = cn.parts + [c.label ~ " " ~ (c.battery if c.battery is not none else "–") ~ " %" ~ (" lader" if c.charging else "")] %}{% endfor %}
+{% set _ = items.append(("bil", pre ~ "/bil", "Bil", cn.parts | join(" · "))) %}{% endif %}
 <nav class="tabs" style="--n: {{ items | length }}">
   {% for key, href, label, sub in items %}
-  {% if key == current %}<span class="tab cur" aria-current="page">{% else %}<a class="tab" href="{{ href }}">{% endif %}
+  {% if key == current %}<span class="tab cur {{ 'home' if key == 'oversikt' }}" aria-current="page">{% else %}<a class="tab {{ 'home' if key == 'oversikt' }}" href="{{ href }}">{% endif %}
     {%- if key == "oversikt" %}<svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
     {%- elif key == "vaer" %}{{ i.weather(w.now.icon if w and w.now else "cloudy", 44) }}
     {%- elif key == "strom" %}{{ i.bolt(40) }}
+    {%- elif key == "bil" %}<svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16V11l2-5h10l2 5v5"/><path d="M3 16h18v2H3z"/><path d="M5 11h14"/><circle cx="7.5" cy="13.5" r=".6"/><circle cx="16.5" cy="13.5" r=".6"/></svg>
     {%- else %}<svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v11"/><circle cx="12" cy="17" r="4"/><path d="M15 6h3M15 10h3"/></svg>{% endif %}
     <span><b>{{ label }}</b>{% if sub %}<small>{{ sub }}</small>{% endif %}</span>{% if key != current %}<em>›</em>{% endif %}
   {% if key == current %}</span>{% else %}</a>{% endif %}
@@ -300,6 +305,25 @@
   {% endfor %}
 </div>
 {% endif %}
+{%- endmacro %}
+
+{# ---------------------------------------------------------------- cars (overview) #}
+{# Just the battery and whether each car is charging or plugged in; the rest is on the cars page. #}
+{% macro cars_status(cars) -%}
+<div class="cars">
+  {% for c in cars %}
+  {% set b = c.battery or 0 %}
+  <div class="carrow">
+    <span class="cname">{{ c.label }}</span>
+    <span class="ppct">{{ c.battery if c.battery is not none else "–" }} %</span>
+    {% if c.charging %}<span class="cstat charging">{{ i.bolt(18) }} Lader</span>
+    {% elif c.plugged %}<span class="cstat plugged">Tilkoblet</span>
+    {% elif c.plugged is sameas false %}<span class="cstat away">Ikke tilkoblet</span>{% endif %}
+    <div class="battery"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span>
+      <i class="target" style="left: {{ c.target }}%"></i></div>
+  </div>
+  {% endfor %}
+</div>
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- charging #}

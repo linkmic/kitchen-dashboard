@@ -103,6 +103,26 @@ Requests must carry an `X-Dashboard` header, which a web page from another site 
 link or page elsewhere can't change the heat through someone's browser. There is no login: anyone
 on your home network can use the page, so keep guest Wi-Fi isolated from it.
 
+## Bil page
+
+The overview shows each car's battery and whether it is charging, plugged in or not; tap the
+block or the **Bil** button for `/tablet/bil` (or `/bil` on a phone). One column per car with
+whatever its Home Assistant integration offers:
+
+- battery, range and charge limit; charging power and when it is done
+- tonight's charging plan (which car gets the charger, the hours and the cost), moved here from
+  the overview; the e-ink frame keeps it, since it has no detail pages
+- cabin and outdoor temperature, and **Start varme** / **Stopp varme**: a Tesla's climate entity is
+  turned on and off, a Volvo's climatisation start / stop buttons are pressed. This is the only
+  thing the page can send to a car (POST `/api/cars`, same X-Dashboard check as the heating page).
+  Volvo gives no climatisation status, so both buttons are shown
+- doors locked, home or away, odometer, and when the car last reported
+
+The entities are found from the car's `match:` word, like the battery and charging sensors;
+`/api/debug/cars` shows what was found (`cars_page`) and every entity that matched. Any of them can
+be set in config.yaml instead (`limit`, `power`, `finish`, `odometer`, `inside`, `outside`,
+`climate`, `climate_start`, `climate_stop`, `climate_status`, `lock`, `location`).
+
 ## Strøm page
 
 The **Strøm** button at the bottom (or the **Strøm og sol** block) opens `/tablet/strom`; or open

@@ -13,7 +13,7 @@ import httpx
 
 from ..config import CONFIG, NORGESPRIS, SECRETS, TZ
 from . import solar
-from .. import heating
+from .. import cars as car_details, heating
 
 log = logging.getLogger(__name__)
 
@@ -290,6 +290,9 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
         is_charging = charging in charging_on or charging.startswith("charging")
         cars.append({
             "label": car["label"],
+            "id": car_details.car_id(car["label"]),
+            # More for the cars page (charge limit, power, cabin temperature and heater, lock ...).
+            "details": car_details.describe(car, states),
             "battery": int(battery) if battery is not None else None,
             "range": int(_num(states, car.get("range"), 0) or 0) or None,
             "charging": is_charging,

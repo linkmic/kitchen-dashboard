@@ -32,9 +32,19 @@
       {% else %}<tr><td class="none">Ingen avganger</td></tr>{% endfor %}
     </table>
   </div>
+  {# Touch screens: just battery and charging per car, the whole block leads to the cars page (tonight's
+     charging plan is there). The e-ink frame has no detail pages, so it keeps the plan here. #}
+  {% if view in ['tablet', 'live'] and home and home.cars %}
+  <div class="col">
+    <a href="{{ '/tablet/bil' if view == 'tablet' else '/bil' }}" class="elink carlink"><h2>Bilene</h2>
+    {{ P.cars_status(home.cars) }}</a>
+    {{ P.waste(s.waste) }}
+  </div>
+  {% else %}
   <div class="col">
     <h2>{{ i.bolt(26) }} Laderen i natt – klar {{ ready_by }}</h2>
     {{ P.charge_plans(plans) }}
     {{ P.waste(s.waste) }}
   </div>
+  {% endif %}
 </section>

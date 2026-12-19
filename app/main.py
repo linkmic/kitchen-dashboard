@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from . import charts, heating, holidays, modes, render
+from . import cars, charts, heating, holidays, modes, render
 from .config import CONFIG, DEMO, NORGESPRIS, PANEL, SECRETS, TZ
 from .sources import (buses, demo, energy, homeassistant, news, tibber, traffic, traveltime, tunnel, waste,
                       warnings, weather)
@@ -287,6 +287,18 @@ async def energy_tablet(request: Request):
     return page(request, "energy.html", "tablet")
 
 
+@app.get("/bil", response_class=HTMLResponse)
+async def cars_live(request: Request):
+    """The cars: battery, charging, tonight's plan, cabin heater, for a phone or iPad."""
+    return page(request, "cars.html", "live")
+
+
+@app.get("/tablet/bil", response_class=HTMLResponse)
+async def cars_tablet(request: Request):
+    """The cars page on the wall tablet (goes back to /tablet after a few idle minutes)."""
+    return page(request, "cars.html", "tablet")
+
+
 @app.get("/vaer", response_class=HTMLResponse)
 async def weather_live(request: Request):
     """The weather now, the next 48 hours hour by hour and the days ahead, for a phone or iPad."""
@@ -338,6 +350,38 @@ async def heating_control(request: Request):
         return JSONResponse({"error": "Home Assistant did not accept the change"}, status_code=502)
     log.info("heating: %s %s=%r", key, action, value)
     return JSONResponse(unit)
+
+
+@app.post("/api/cars")
+async def cars_control(request: Request):
+    """Start or stop one car's cabin heater: {"car": id, "on": true|false}. Nothing else can be sent
+    to the cars. Same X-Dashboard header check as /api/heating."""
+    if request.headers.get("x-dashboard") != "1":
+        return JSONResponse({"error": "missing X-Dashboard header"}, status_code=403)
+    try:
+        body = await request.json()
+        key, on = str(body["car"]), bool(body["on"])
+    except Exception:
+        return JSONResponse({"error": "expected JSON with car and on"}, status_code=400)
+    try:
+        if SECRETS["ha_token"]:
+            async with httpx.AsyncClient(timeout=60) as client:
+                details = await cars.control(client, key, on)
+            home = STATE["home"]["data"]
+            for c in (home or {}).get("cars", []):
+                if c.get("id") == key:   # show it at once; the cars themselves answer slowly
+                    c["details"] = details
+        elif DEMO:
+            details = cars.demo_control(key, on)
+        else:
+            return JSONResponse({"error": "HA_TOKEN is not set"}, status_code=503)
+    except cars.Refused as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    except httpx.HTTPError as e:
+        log.warning("car heater %s on=%r failed: %r", key, on, e)
+        return JSONResponse({"error": "Home Assistant did not accept it"}, status_code=502)
+    log.info("car heater: %s on=%r", key, on)
+    return JSONResponse({k: v for k, v in details.items() if k != "entities"})
 
 
 HEATER_TEMPLATE = """{% set ns = namespace(out=[]) %}
@@ -477,7 +521,11 @@ async def api_state():
 async def debug_cars():
     """Which Home Assistant sensors were picked for each car, and all sensors that matched its name."""
     from .sources.homeassistant import CAR_DEBUG
-    return JSONResponse(CAR_DEBUG or {"note": "no car data yet (is HA_TOKEN set, and does each car have match:?)"})
+    if not CAR_DEBUG:
+        return JSONResponse({"note": "no car data yet (is HA_TOKEN set, and does each car have match:?)"})
+    # What the cars page found for each car (charge limit, cabin heater, lock ...) and the values shown.
+    shown = {c["label"]: c.get("details") for c in ((STATE["home"]["data"] or {}).get("cars") or [])}
+    return JSONResponse({"sensors": CAR_DEBUG, "cars_page": shown})
 
 
 @app.get("/api/debug/routes")
