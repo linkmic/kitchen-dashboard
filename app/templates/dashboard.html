@@ -5,9 +5,11 @@
 <html lang="nb">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if view == "tablet" %}{# Locked zoom: the page scales itself to the screen (see fit() below). #}
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+{% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
 <title>Kjøkkenet</title>
-{% if view in ["live", "tablet"] %}<meta http-equiv="refresh" content="60">{% endif %}
+{% if view == "live" %}<meta http-equiv="refresh" content="60">{% endif %}
 <link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
 </head>
 <body class="{{ 'frame tablet' if view == 'tablet' else view }}">
@@ -73,9 +75,11 @@
 <script>
   // The tablet layout is drawn on a canvas 1000px high and at least 1600px wide (16:10), scaled to
   // fill the screen. A wider screen (the Tab A7 is 1334x800, 5:3) widens the canvas instead of
-  // leaving bands at the sides.
+  // leaving bands at the sides. The layout viewport (clientWidth/Height) is used, not innerWidth,
+  // which shrinks or grows with any browser zoom and made the page come up cut off.
   function fit() {
-    var w = window.innerWidth, h = window.innerHeight;
+    var de = document.documentElement;
+    var w = de.clientWidth || window.innerWidth, h = de.clientHeight || window.innerHeight;
     var cw = Math.min(1800, Math.max(1600, 1000 * w / h));
     var s = Math.min(w / cw, h / 1000);
     var sheet = document.querySelector('.sheet');
@@ -84,7 +88,33 @@
     sheet.style.left = Math.max(0, (w - cw * s) / 2) + 'px';
     sheet.style.top = Math.max(0, (h - 1000 * s) / 2) + 'px';
   }
-  window.addEventListener('resize', fit); fit();
+  window.addEventListener('resize', fit);
+  window.addEventListener('load', fit);
+  setTimeout(fit, 500); // Fully Kiosk can hide the system bars just after load
+  fit();
+
+  // New data every minute without reloading the page: fetch it and swap the sheet's contents.
+  // A full reload is what brought the zoom problems back, and it also blinks. If the stylesheet
+  // changed (a new version deployed), or the fetch fails 10 times in a row, reload properly.
+  var fails = 0;
+  function update() {
+    fetch(location.href, {cache: 'no-store'}).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.text();
+    }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var css = doc.querySelector('link[rel=stylesheet]'), mine = document.querySelector('link[rel=stylesheet]');
+      if (css && mine && css.getAttribute('href') !== mine.getAttribute('href')) { location.reload(); return; }
+      var fresh = doc.querySelector('.sheet');
+      if (!fresh) throw new Error('no sheet');
+      document.querySelector('.sheet').innerHTML = fresh.innerHTML;
+      fails = 0;
+      fit();
+    }).catch(function () {
+      if (++fails >= 10) location.reload();
+    });
+  }
+  setInterval(update, 60000);
 </script>
 {% endif %}
 </body>

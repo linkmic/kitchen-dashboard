@@ -24,6 +24,8 @@ Menu names below can differ slightly between Fully Kiosk versions.
 | Web Content Settings | **Start URL:** `http://p28-hass.home:8080/tablet` (use the NUC's IP address, e.g. `http://192.168.1.20:8080/tablet`, if the tablet can't resolve `.home` names) |
 | Web Auto Reload | **Auto reload on network reconnect:** on · **Auto reload after page error:** on |
 | Web Browsing Settings | **Enable pull to refresh:** off · **Enable zoom:** off |
+| Web Zoom and Scaling | **Load overview mode:** off · **Use wide viewport:** on · **Initial scale:** 0 (automatic) |
+| Web Auto Reload | **Auto reload after:** leave empty: the page fetches new data every minute itself, without reloading |
 | Fullscreen / Appearance | **Fullscreen mode:** on (hides the status and navigation bars) |
 | Device Management | **Keep screen on:** on · **Launch on boot:** on · **Screen orientation:** landscape |
 | Motion Detection (Plus) | **Visual motion detection:** on · **Turn screen on on motion:** on · **Screen off timer:** e.g. 300 s (screen goes off 5 minutes after the last movement) |
@@ -31,6 +33,8 @@ Menu names below can differ slightly between Fully Kiosk versions.
 | Kiosk Mode (Plus) | **Enable kiosk mode:** on, with a PIN, so nobody leaves the dashboard by accident |
 
 Tips:
+- If the page ever comes up zoomed in or cut off, check the zoom settings above. The page itself locks
+  zoom and scales to the screen.
 - Point the camera away from windows so it doesn't wake on movement outside.
 - If the screen wakes too easily, lower the motion detection sensitivity.
 
