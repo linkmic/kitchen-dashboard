@@ -93,6 +93,18 @@
 </div>
 {%- endmacro %}
 
+{# The overview's weather: every third hour from now, as plain cells (time, icon, temperature, rain). #}
+{% macro next_hours(hours, step=3, n=6) -%}
+<div class="nhours" style="--n: {{ n }}">
+  {% for h in (hours or [])[::step][:n] %}
+  <div class="nh"><span class="h">{{ h.time }}</span>{{ i.weather(h.icon, 50) }}
+    <b class="{{ 'neg' if h.temp < 0 }}">{{ h.temp }}°</b>
+    {% set mm = (hours[loop.index0 * step:(loop.index0 + 1) * step] | sum(attribute="precip")) %}
+    <span class="mm {{ 'dry' if mm < 0.1 }}">{% if mm >= 0.1 %}{{ mm | nb }} mm{% else %}tørt{% endif %}</span></div>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
 {% macro hour_cells(hours) -%}
 <div class="hcells">
   {% for h in hours %}

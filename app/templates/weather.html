@@ -1,0 +1,160 @@
+{% import "icons.html" as i %}
+{% set w = s.weather %}{% set home = s.home %}
+{% set fc = (w.forecast if w and w.forecast else []) %}
+{% set wk = (w.week if w and w.week else []) %}
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+{% if view == "tablet" %}
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+{% else %}<meta name="viewport" content="width=device-width, initial-scale=1">{% endif %}
+<title>Været</title>
+<link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
+</head>
+<body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage weather">
+<main class="sheet">
+  <header class="hhead">
+    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
+    <h1>Været</h1>
+    <div class="day clock" id="clock">{{ time }}</div>
+  </header>
+
+  {% if not w %}
+  <p class="none">Ingen værdata ennå{% if errors.weather %} ({{ errors.weather }}){% endif %}.</p>
+  {% else %}
+  <section class="wgrid">
+
+  {# ------------------------------------------------ now #}
+  {% set measured = home and home.outdoor is not none %}
+  <div class="ecol wnowcol">
+    <h2>Nå</h2>
+    <div class="wbig">
+      {{ i.weather(w.now.icon, 110) }}
+      <div class="big {{ 'neg' if w.now.temp < 0 }}">{{ (home.outdoor | round | int) if measured else w.now.temp }}°</div>
+      <div class="wbigtext"><b>{{ w.now.text }}</b>
+        <span>{% if measured %}{{ ("målt " ~ home.outdoor_at) if home.outdoor_at else "målt ute" }} · Yr sier {{ w.now.temp }}°{% else %}fra Yr{% endif %}</span></div>
+    </div>
+    <div class="etiles wtiles">
+      <div><span class="hk">Vind</span><b>{{ w.now.wind }} m/s</b><small>fra {{ w.now.wind_dir }}</small></div>
+      <div><span class="hk">Neste time</span><b>{{ w.now.precip_next_hour | nb }} mm</b><small>{{ 'nedbør' if w.now.precip_next_hour >= 0.1 else 'tørt' }}</small></div>
+      <div><span class="hk">Sol</span><b>{{ w.sun.rise or "–" }}</b><small>ned {{ w.sun.set or "–" }}</small></div>
+      {% if w.now.humidity is number %}<div><span class="hk">Fuktighet</span><b>{{ w.now.humidity | round | int }} %</b><small>i lufta</small></div>{% endif %}
+    </div>
+    {% for a in s.warnings or [] %}
+    <div class="wwarn {{ a.colour }}"><b>{{ a.text }}</b>{% if a.description %}<span>{{ a.description }}</span>{% endif %}</div>
+    {% endfor %}
+  </div>
+
+  {# ------------------------------------------------ the next 48 hours #}
+  <div class="ecol">
+    <h2>Neste {{ fc | length }} timer</h2>
+    {% if fc | length >= 2 %}
+    {% set W, H, L, R = 960, 360, 10, 10 %}
+    {% set IT, TT, TB, RB, XB = 4, 92, 220, 300, 330 %}{# icon top, temperature band top/bottom, rain baseline, x-label baseline #}
+    {% set temps = fc | map(attribute="temp") | list %}
+    {% set lo, hi = temps | min, temps | max %}
+    {% if hi - lo < 6 %}{% set mid = (hi + lo) / 2 %}{% set lo, hi = mid - 3, mid + 3 %}{% endif %}
+    {% set bw = (W - L - R) / (fc | length) %}
+    {% set rmax = [fc | map(attribute="precip") | max, 2] | max %}
+    {%- macro tx(n) -%}{{ (L + n * bw + bw / 2) | round(1) }}{%- endmacro %}
+    {%- macro ty(t) -%}{{ (TB - (t - lo) / (hi - lo) * (TB - TT)) | round(1) }}{%- endmacro %}
+    <div class="elegend">
+      <span><i class="sw tline"></i>Temperatur</span><span><i class="sw rain"></i>Nedbør</span>
+      <span class="eunit">mm per time (skala {{ rmax | nb }} mm)</span>
+    </div>
+    <div class="wscroll"><svg class="echart wchart" viewBox="0 0 {{ W }} {{ H }}" width="{{ W }}" height="{{ H }}" role="img"
+         aria-label="Temperatur og nedbør time for time de neste {{ fc | length }} timene">
+      {% if temps | min < 0 < temps | max %}<line x1="{{ L }}" x2="{{ W - R }}" y1="{{ ty(0) }}" y2="{{ ty(0) }}" class="zero"/>{% endif %}
+      {% for h in fc %}
+      {% set x = L + loop.index0 * bw %}
+      {% if h.hour == "00" and not loop.first %}
+      <line x1="{{ x }}" x2="{{ x }}" y1="{{ IT }}" y2="{{ RB }}" class="daysep"/>
+      <text x="{{ x + 6 }}" y="{{ TB + 30 }}" class="daylab">{{ h.day }}</text>
+      {% endif %}
+      {% if h.precip >= 0.05 %}{% set rh = [h.precip / rmax * (RB - TB - 44), 2] | max %}
+      <rect x="{{ x + 2 }}" y="{{ RB - rh }}" width="{{ bw - 4 }}" height="{{ rh }}" class="rain"/>{% endif %}
+      {% endfor %}
+      <line x1="{{ L }}" x2="{{ W - R }}" y1="{{ RB }}" y2="{{ RB }}" class="axis"/>
+      <path d="M{% for h in fc %}{{ tx(loop.index0) }},{{ ty(h.temp) }}{{ ' L' if not loop.last }}{% endfor %}" class="tline"/>
+      {% for h in fc %}{% if loop.index0 % 3 == 0 %}
+      {% set cx = tx(loop.index0) | float %}
+      <g transform="translate({{ cx - 22 }} {{ IT }})">{{ i.weather(h.icon, 44) }}</g>
+      <circle cx="{{ cx }}" cy="{{ ty(h.temp) }}" r="5" class="pt"/>
+      <text x="{{ cx }}" y="{{ ty(h.temp) | float - 14 }}" class="tlab {{ 'neg' if h.temp < 0 }}">{{ h.temp | round | int }}°</text>
+      <text x="{{ cx }}" y="{{ XB }}" class="xlab {{ 'now' if loop.first }}">{{ 'nå' if loop.first else h.hour }}</text>
+      {% endif %}{% endfor %}
+      {% for h in fc %}
+      <rect x="{{ L + loop.index0 * bw }}" y="0" width="{{ bw }}" height="{{ H }}" class="hit"
+            data-say="{{ h.day | capitalize }} kl. {{ h.hour }}: {{ h.temp | nb }}° · {{ h.text | lower }} · {{ h.precip | nb }} mm · vind {{ h.wind }} m/s fra {{ h.wind_dir }}"/>
+      {% endfor %}
+    </svg></div>
+    {% set total = fc[:24] | sum(attribute="precip") %}
+    {% set first_wet = fc | selectattr("precip", "ge", 0.1) | first %}
+    {% set dflt %}{% if total >= 0.1 %}{{ total | nb }} mm nedbør neste døgn{% if first_wet is sameas fc[0] %}, fra nå{% elif first_wet %}, fra kl. {{ first_wet.hour }}{% endif %}{% else %}Tørt neste døgn{% endif %}. Trykk på en time for detaljer.{% endset %}
+    <div class="readout" data-default="{{ dflt }}">{{ dflt }}</div>
+    {% else %}<p class="none">Ingen timevarsel ennå.</p>{% endif %}
+  </div>
+
+  {# ------------------------------------------------ the days ahead #}
+  <div class="ecol wweek">
+    <h2>Neste dager</h2>
+    {% if wk %}
+    {% set wlo = wk | map(attribute="min") | min %}{% set whi = wk | map(attribute="max") | max %}
+    {% set span = [whi - wlo, 1] | max %}
+    <div class="wdays" style="--n: {{ wk | length }}">
+      {% for d in wk %}
+      <div class="wday">
+        <span class="dn">{{ d.name | capitalize }}</span><span class="dd">{{ d.label }}</span>
+        {{ i.weather(d.icon, 56) }}
+        <b class="{{ 'neg' if d.max < 0 }}">{{ d.max }}°</b>
+        <span class="wrange"><i style="top: {{ ((whi - d.max) / span * 100) | round(1) }}%; bottom: {{ ((d.min - wlo) / span * 100) | round(1) }}%"></i></span>
+        <span class="lo {{ 'neg' if d.min < 0 }}">{{ d.min }}°</span>
+        <span class="mm {{ 'dry' if d.precip < 0.1 }}">{% if d.precip >= 0.1 %}{{ d.precip | nb }} mm{% else %}tørt{% endif %}</span>
+        <span class="wind">{{ d.wind }} m/s</span>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<p class="none">Ingen langtidsvarsel ennå.</p>{% endif %}
+  </div>
+
+  </section>
+  {% endif %}
+
+  <footer class="foot">
+    <span>Oppdatert {{ time }} · varsel fra Yr (MET Norge)</span>
+    {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
+  </footer>
+</main>
+<script src="/static/tablet.js?v={{ css_version }}"></script>
+<script>
+  (function tick() {
+    var now = new Date(), el = document.getElementById('clock');
+    if (el) el.textContent = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+    setTimeout(tick, 1000 - now.getMilliseconds() + 20);
+  })();
+  // Tap (or point at) an hour to see it under the chart; tap again or elsewhere to clear.
+  var lastTouch = Date.now();
+  function pick(hit) {
+    document.querySelectorAll('.echart .hit.sel').forEach(function (h) { if (h !== hit) h.classList.remove('sel'); });
+    document.querySelectorAll('.ecol .readout').forEach(function (r) { r.textContent = r.dataset.default; r.classList.remove('on'); });
+    if (!hit) { window.holdUpdatesUntil = 0; return; }
+    hit.classList.add('sel');
+    var r = hit.closest('.ecol').querySelector('.readout');
+    r.textContent = hit.dataset.say; r.classList.add('on');
+    window.holdUpdatesUntil = Date.now() + 30000;
+  }
+  document.addEventListener('click', function (ev) {
+    lastTouch = Date.now();
+    pick(ev.target.closest('.echart .hit'));
+  });
+  document.addEventListener('mouseover', function (ev) {
+    var hit = ev.target.closest && ev.target.closest('.echart .hit');
+    if (hit && matchMedia('(hover: hover)').matches) pick(hit);
+  });
+  if (document.body.classList.contains('tablet')) setInterval(function () {
+    if (Date.now() - lastTouch > 180000) location.href = '/tablet';
+  }, 10000);
+</script>
+</body>
+</html>

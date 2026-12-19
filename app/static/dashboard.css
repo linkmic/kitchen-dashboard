@@ -569,3 +569,61 @@ a.col.elink:active { background: var(--rule); }
 }
 /* Section icons don't make a heading taller, so headings with and without one underline at the same height. */
 h2 > .icon { margin-block: -8px; }
+
+/* ======================================================================
+   Weather: the overview's short block, and the weather page (/vaer, /tablet/vaer).
+   ====================================================================== */
+.screen .wcell h2 { position: relative; }
+.nhours { display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); margin-top: 4px; }
+.nh { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nh + .nh { border-left: 1px solid var(--rule); }
+.nh .h { font-size: 18px; font-weight: 600; color: var(--muted); }
+.nh b { font-size: 30px; font-variant-numeric: tabular-nums; }
+.nh b.neg, .wday .neg, .wbig .big.neg { color: var(--blue); }
+.nh .mm, .wday .mm { font-size: 16px; color: var(--blue); white-space: nowrap; }
+.nh .mm.dry, .wday .mm.dry { color: var(--muted); }
+.tablet .nh .icon { width: 46px; height: 46px; }
+.tablet .nh b { font-size: 28px; }
+.live .nh b { font-size: 22px; } .live .nh .h, .live .nh .mm { font-size: 14px; }
+@media (max-width: 560px) { .live .nh .icon { width: 34px; height: 34px; } }
+
+.wgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr); grid-template-rows: auto auto; gap: 18px 40px; }
+.wgrid .wweek { grid-column: 1 / -1; }
+.tablet.subpage .wgrid { flex: 1; }
+.wbig { display: flex; align-items: center; gap: 16px; margin: 4px 0 6px; }
+.wbig .big { font-size: 96px; font-weight: 700; line-height: 1; }
+.wbigtext { display: flex; flex-direction: column; font-size: 18px; color: var(--muted); }
+.wbigtext b { font-size: 24px; color: var(--ink); }
+.wtiles { grid-template-columns: repeat(2, 1fr); row-gap: 14px; }
+.wtiles b { font-size: 30px; }
+.wwarn { margin-top: 12px; padding: 8px 12px; border-radius: 8px; border-left: 8px solid var(--yellow);
+  background: color-mix(in srgb, var(--yellow) 18%, var(--paper)); display: flex; flex-direction: column; gap: 2px; }
+.wwarn.orange, .wwarn.red { border-left-color: var(--red); background: color-mix(in srgb, var(--red) 12%, var(--paper)); }
+.wwarn b { font-size: 18px; } .wwarn span { font-size: 15px; color: var(--muted); }
+.sw.tline { height: 0; border-top: 4px solid var(--ink); border-radius: 0; vertical-align: 4px; }
+.sw.rain { background: var(--blue); }
+.wchart .tline { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; }
+.wchart .pt { fill: var(--paper); stroke: var(--ink); stroke-width: 3; }
+.wchart .tlab { font-size: 20px; font-weight: 700; text-anchor: middle; }
+.wchart .tlab.neg { fill: var(--blue); }
+.wchart .rain { fill: var(--blue); }
+.wchart .zero { stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 2 5; }
+.wchart .hit.sel { fill: color-mix(in srgb, var(--ink) 8%, transparent); stroke: none; }
+.wdays { display: grid; grid-template-columns: repeat(var(--n, 9), minmax(0, 1fr)); }
+.wday { display: grid; grid-template-rows: auto auto auto auto 64px auto auto auto; justify-items: center; gap: 2px; padding: 0 4px; }
+.wday + .wday { border-left: 1px solid var(--rule); }
+.wday .dn { font-size: 19px; font-weight: 700; white-space: nowrap; }
+.wday .dd { font-size: 14px; color: var(--muted); }
+.wday b { font-size: 26px; font-variant-numeric: tabular-nums; }
+.wday .lo { font-size: 20px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.wday .wind { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.wrange { position: relative; width: 10px; border-radius: 5px; background: var(--rule); }
+.wrange i { position: absolute; left: 0; right: 0; border-radius: 5px; background: var(--ink); min-height: 4px; }
+@media (max-width: 900px) {
+  .live .wgrid { grid-template-columns: minmax(0, 1fr); }
+  .live .wscroll { overflow-x: auto; margin: 0 -16px; padding: 0 16px; }
+  .live .wscroll .wchart { width: 900px; max-width: none; }
+  .live .wchart .xlab { font-size: 16px; } .live .wchart .daylab { font-size: 15px; }
+  .live .wdays { overflow-x: auto; grid-template-columns: repeat(var(--n, 9), 92px); }
+  .live .wbig .big { font-size: 72px; } .live .wbig > .icon { width: 80px; height: 80px; }
+}

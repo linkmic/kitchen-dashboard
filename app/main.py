@@ -287,6 +287,18 @@ async def energy_tablet(request: Request):
     return page(request, "energy.html", "tablet")
 
 
+@app.get("/vaer", response_class=HTMLResponse)
+async def weather_live(request: Request):
+    """The weather now, the next 48 hours hour by hour and the days ahead, for a phone or iPad."""
+    return page(request, "weather.html", "live")
+
+
+@app.get("/tablet/vaer", response_class=HTMLResponse)
+async def weather_tablet(request: Request):
+    """The weather page on the wall tablet (goes back to /tablet after a few idle minutes)."""
+    return page(request, "weather.html", "tablet")
+
+
 @app.get("/api/debug/energy")
 async def debug_energy():
     """Where the Strøm page's hourly numbers came from (statistics or history), per entity."""
