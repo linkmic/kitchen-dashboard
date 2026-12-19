@@ -51,7 +51,7 @@
     {% endif %}
   </header>
 
-  {{ P.status_bar(t, home, travel) }}
+  {{ P.status_bar(t, home, travel, s.waste if view in ['tablet', 'live'] else none) }}
   {{ P.tips(screen_alerts[:2]) }}
 
   {% include "screen.html" %}

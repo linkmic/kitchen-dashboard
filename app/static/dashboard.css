@@ -682,3 +682,8 @@ a.carlink:active { background: var(--rule); }
 @media (min-width: 701px) { .live .tabs small { font-size: 14px; } .live .tabs b { font-size: 20px; } .live .tabs .tab { padding-inline: 12px 8px; gap: 10px; } .live .tabs em { display: none; } }
 .ccabin.busy { outline: 3px solid var(--yellow); }
 .live .cplan { font-size: 17px; }
+
+/* The next waste collection in the status bar (touch screens). */
+.cell.bins .cval { min-width: 0; }
+.cell.bins .bwhen { flex: none; }
+.cell.bins.soon .bwhen { background: var(--yellow); color: var(--on-accent); padding: 0 8px; border-radius: 4px; }

@@ -37,7 +37,7 @@
 {%- endmacro %}
 
 {# ---------------------------------------------------------------- status bar (every screen) #}
-{% macro status_bar(t, home, travel=None) -%}
+{% macro status_bar(t, home, travel=None, wst=None) -%}
 <section class="statusbar">
   {% for lock in (home.locks if home else []) %}
   <div class="cell lock {{ lock.state }}">
@@ -71,6 +71,15 @@
       {%- elif slow %}+{{ r.delay }} min kø<span class="cnote">{{ r.minutes }} min</span>
       {%- else %}Normal<span class="cnote">{{ r.minutes }} min</span>{% endif %}</div>
   </div>
+  {# Touch screens: the next waste collection lives here (the e-ink frame keeps its own block).
+     Today / tomorrow it is marked, like the tip in the evening. #}
+  {% set x = (wst.next[0] if wst and wst.next else none) %}
+  {% if x %}
+  <div class="cell bins {{ 'soon' if x.days <= 1 }}">
+    <div class="clabel">Søppeltømming</div>
+    <div class="cval"><span class="bwhen">{{ x.when | capitalize }}</span><span class="cnote">{{ x.types | join(", ") }}</span></div>
+  </div>
+  {% endif %}
 </section>
 {%- endmacro %}
 
