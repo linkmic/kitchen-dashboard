@@ -36,7 +36,8 @@
         <div class="hname">{{ u.label }}</div>
         {% if u.smart %}<span class="hbadge">Smart</span>{% endif %}
         {% if u.available and u.power_via %}
-        <button class="hpower {{ 'on' if u.on }}" data-act="power" data-value="{{ 'off' if u.on else 'on' }}">{{ 'På' if u.on else 'Av' }}</button>
+        {# A slider switch: knob right and green = on. Tapping flips it at once, then sends. #}
+        <button class="hswitch {{ 'on' if u.on }}" role="switch" aria-checked="{{ 'true' if u.on else 'false' }}" aria-label="{{ u.label }} på/av" data-act="power" data-value="{{ 'off' if u.on else 'on' }}"><span class="hknob"></span><span class="hsw-on">På</span><span class="hsw-off">Av</span></button>
         {% endif %}
       </div>
       {% if not u.available %}
@@ -130,6 +131,11 @@
       timers[card.dataset.unit] = setTimeout(function () { send(card, 'temp', v); }, 900);
     } else {
       window.holdUpdatesUntil = Date.now() + 15000;
+      if (act === 'power') {
+        var on = b.dataset.value === 'on';
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-checked', on ? 'true' : 'false');
+      }
       send(card, act, b.dataset.value);
     }
   });

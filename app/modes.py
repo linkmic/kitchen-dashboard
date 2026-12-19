@@ -133,8 +133,11 @@ def charge_plans(home: dict | None, prices: dict | None, now: datetime) -> list[
 
 # ---------------------------------------------------------------- tips
 
-def _tip(text, level="info"):
-    return {"text": text, "level": level}
+def _tip(text, level="info", kind=None):
+    t = {"text": text, "level": level}
+    if kind:
+        t["kind"] = kind
+    return t
 
 
 def _rain_soon(hours, n):
@@ -211,9 +214,9 @@ def tips(mode: str, s: dict, plans: list[dict], now: datetime) -> list[dict]:
     # Waste collection: put the bins out the evening before; a reminder on the morning itself.
     nxt = ((s.get("waste") or {}).get("next") or [None])[0]
     if nxt and nxt["days"] == 1 and mode in ("dinner", "evening", "bedtime"):
-        out.append(_tip(f"Sett ut {', '.join(nxt['types']).lower()} – tømming i morgen", "warn"))
+        out.append(_tip(f"Sett ut {', '.join(nxt['types']).lower()} – tømming i morgen", "warn", "waste"))
     elif nxt and nxt["days"] == 0 and mode == "morning":
-        out.append(_tip(f"Tømming i dag: {', '.join(nxt['types']).lower()}", "warn"))
+        out.append(_tip(f"Tømming i dag: {', '.join(nxt['types']).lower()}", "warn", "waste"))
 
     if mode == "bedtime" and home:
         for room in home.get("rooms", []):

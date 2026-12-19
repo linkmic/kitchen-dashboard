@@ -197,7 +197,11 @@ def context(request: Request, view: str) -> dict:
         # Order: urgent first; then warnings and road news (Rv165, tunnel, E18); then tips like the bins.
         "alerts": alert_row(tips, data, tunnel_and_e18=True),
         # Colour screens: the same, without the tunnel and E18 (they have their own status cells).
-        "screen_alerts": alert_row(tips, data, tunnel_and_e18=False),
+        # Tablet and live page also leave out the bins tip: their status bar has a Søppeltømming
+        # cell that lights up the day before. The e-ink frames keep the tip.
+        "screen_alerts": alert_row(
+            [t for t in tips if t.get("kind") != "waste"] if view in ("tablet", "live") else tips,
+            data, tunnel_and_e18=False),
         "holiday": holidays.today(now.date()),
         "heating_units": heating.units(),
         "next_buses": merged_buses(data.get("buses")),

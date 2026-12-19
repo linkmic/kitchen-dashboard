@@ -78,7 +78,7 @@ overview by itself after a few idle minutes.
 
 `/tablet/varme` on the wall tablet (the **Varme** button at the bottom) and `/varme` on a phone:
 one column per room, with a card per heat pump (Sensibo) or panel heater (Mill): the room
-temperature, the target temperature (− / +), on/off, and for heat pumps the mode (Varme, Kjøling)
+temperature, the target temperature (− / +), an on/off slider switch, and for heat pumps the mode (Varme, Kjøling)
 and fan speed (Lav, Middels, Middels+, Høy, Maks; M and M+ on a phone). Which modes and fan speeds
 get buttons is set with `heating.modes` / `heating.fans`; a setting without a button (e.g. fan on
 Auto from the remote) is still named on the card.
@@ -236,7 +236,8 @@ See [frame-client/e1001/README.md](frame-client/e1001/README.md) for flashing th
 
 - **Bus rows:** `buses:` in `config.yaml`. The quay id sets the direction; find ids at stoppested.entur.org.
 - **Buses:** `morning_buses:` in `config.yaml` (lines and stops shown); walking time to each stop is `walk_minutes`.
-- **Tip timing:** `schedule:` decides when tips such as "put the bins out" are relevant.
+- **Tip timing:** `schedule:` decides when tips such as "put the bins out" are relevant. The tablet and
+  live page leave the bins tip out, since their Søppeltømming cell already lights up; the e-ink frames keep it.
 - **Charging advice:** `capacity_kwh`, `charge_kw`, `target` and `plugged` per car; `charging.chargers` and `charging.ready_by`.
 - **Quiet hours** (the frame doesn't wake and keeps the bedtime picture): `frame.quiet_hours`.
 - **Tips:** `app/modes.py` (`tips()`); the layout is `app/templates/screen.html`.

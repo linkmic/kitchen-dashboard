@@ -456,6 +456,19 @@ body.tablet {
 .hcard button:active { background: var(--rule); }
 .hpower { min-width: 96px; height: 64px; font-size: 20px !important; font-weight: 700 !important; }
 .hpower.on { background: var(--green) !important; border-color: var(--green) !important; color: var(--paper) !important; }
+/* On/off slider: knob right on green = on; knob left on an empty track = off. */
+.hcard .hswitch { position: relative; flex: none; width: 116px; height: 58px; padding: 0; border-radius: 29px;
+  background: var(--paper); transition: background .2s, border-color .2s; }
+.hcard .hswitch:active { background: var(--paper); }
+.hswitch .hknob { position: absolute; top: 5px; left: 5px; width: 44px; height: 44px; border-radius: 50%;
+  background: var(--ink); transition: left .2s, background .2s; }
+.hswitch .hsw-on, .hswitch .hsw-off { position: absolute; top: 0; line-height: 54px; font-size: 18px; font-weight: 700; }
+.hswitch .hsw-on { left: 16px; color: var(--paper); display: none; }
+.hswitch .hsw-off { right: 16px; color: var(--muted); }
+.hcard .hswitch.on, .hcard .hswitch.on:active { background: var(--green); border-color: var(--green); }
+.hswitch.on .hknob { left: 63px; background: var(--paper); }
+.hswitch.on .hsw-on { display: block; }
+.hswitch.on .hsw-off { display: none; }
 .hnow { display: flex; align-items: baseline; gap: 14px; }
 .hnow .big { font-size: 52px; }
 .hact { color: var(--muted); font-size: 18px; }
