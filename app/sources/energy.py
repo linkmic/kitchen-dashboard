@@ -192,8 +192,15 @@ def shape_month(month_stats: dict, bought_ids: list[str], now: datetime) -> dict
                 by_hour[_when(row["start"])] += float(row["change"])
     if not by_hour:
         return {"month": None}
+    # Hours the house can't physically have drawn (more than the main fuse allows, or negative) are
+    # counter glitches, such as a meter reading that jumped: leave them out of the peaks.
+    max_kw = (CONFIG.get("energy") or {}).get("max_kw")
+    ignored = {t: kwh for t, kwh in by_hour.items() if kwh < 0 or (max_kw and kwh > float(max_kw))}
+    DEBUG["ignored_hours"] = {t.isoformat(): round(kwh, 1) for t, kwh in sorted(ignored.items())}
     best_per_day: dict = {}
     for t, kwh in by_hour.items():
+        if t in ignored:
+            continue
         d = t.date()
         if d not in best_per_day or kwh > best_per_day[d][1]:
             best_per_day[d] = (t, kwh)

@@ -111,6 +111,8 @@ prices:
 # page; Elvia's are shown here as an example):
 # energy:
 #   capacity_steps: [2, 5, 10, 15, 20, 25, 50, 75, 100]
+#   max_kw: 20     # the most the main fuse allows (3 x 50 A on 230 V IT is about 20 kW); hours
+#                  # above this (or below 0) are meter glitches and are left out of the peaks
   # home: "Hjem"           # Tibber home name, if the account has more than one
 
 # Weather warnings (farevarsler) from MET for the location above, shown first in the alert row.
