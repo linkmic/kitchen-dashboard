@@ -470,6 +470,12 @@ body.tablet {
 .hseg button.sel { background: var(--ink); color: var(--paper); }
 .hseglabel { grid-column: 1 / -1; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); width: 100%; }
 .hnote { font-size: 15px; color: var(--muted); }
+.hbadge { padding: 4px 12px 3px; border-radius: 6px; background: var(--green); color: var(--paper); font-size: 14px;
+  font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.hsmart { display: flex; gap: 28px; }
+.hsmart div { display: flex; flex-direction: column; }
+.hsmart .hk { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hsmart b { font-size: 34px; font-variant-numeric: tabular-nums; }
 .herr { font-size: 15px; color: var(--red); font-weight: 700; }
 .herr:empty { display: none; }
 .live.heating .sheet { max-width: 1200px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }

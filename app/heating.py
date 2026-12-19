@@ -93,6 +93,10 @@ def describe(u: dict, states: dict) -> dict:
     target = _num(p[temp_part]) if temp_part else a.get("temperature")
     setpoint = _num(p.get("setpoint"))
 
+    # Tibber's smart heating (smart varmestyring) runs this heater when its temperature is only
+    # readable here: the page then just shows it, with no buttons, since Tibber decides.
+    smart = bool(temp_part) and temp_via is None
+
     if "power" in u["parts"] and _ok(p["power"]):
         on = str(p["power"]["state"]).lower() in ("on", "true", "1", "heat", "heating")
         power_via = "part" if _domain(u["parts"]["power"]) in WRITABLE_POWER else "climate" if c else None
@@ -115,7 +119,8 @@ def describe(u: dict, states: dict) -> dict:
         "tibber_now": setpoint if temp_part == "comfort" and setpoint is not None and setpoint != target else None,
         "action": ACTION_TEXT.get(a.get("hvac_action") or "", ""),
         "min": lo, "max": hi, "step": step,
-        "temp_via": temp_via, "power_via": power_via,
+        "temp_via": temp_via, "power_via": None if smart else power_via, "smart": smart,
+        "comfort": _num(p.get("comfort")), "setpoint": setpoint,
     }
 
 

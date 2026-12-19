@@ -181,7 +181,8 @@ home_assistant:
 # A unit is a climate entity (entity:, from Sensibo or Mill), and/or Tibber's entities for the
 # same heater: comfort (the temperature you want), setpoint (what Tibber heats to right now),
 # current, power. Where Tibber's are given they are shown and changed instead; the climate entity
-# fills in modes and fan speed, and is used if Tibber's entities can't be changed.
+# fills in modes and fan speed. Tibber's own integration gives these as read-only sensors: such a
+# heater is run by Tibber's smart heating (smart varmestyring) and the page shows it without buttons.
 # tibber: true on a climate-only unit says Tibber's smart heating also adjusts it.
 heating:
   min_temp: 5
@@ -192,10 +193,10 @@ heating:
         - {label: Varmepumpe, entity: climate.sensibo_stue, tibber: true}
         - label: Panelovn
           entity: climate.panelovn_stue                        # Mill
-          comfort: number.panelovn_stue_comfort_temperature    # Tibber
+          comfort: sensor.panelovn_stue_comfort_temperature    # Tibber
           setpoint: sensor.panelovn_stue_setpoint_temperature  # Tibber
           current: sensor.panelovn_stue_current_temperature    # Tibber
-          power: switch.panelovn_stue_power                    # Tibber
+          power: binary_sensor.panelovn_stue_power             # Tibber
     - name: Kjellerstue
       units:
         - {label: Varmepumpe, entity: climate.sensibo_kjellerstue, tibber: true}
@@ -203,7 +204,7 @@ heating:
       units:
         - label: Panelovn
           entity: climate.panelovn_spisestue
-          comfort: number.panelovn_spisestue_comfort_temperature
+          comfort: sensor.panelovn_spisestue_comfort_temperature
           setpoint: sensor.panelovn_spisestue_setpoint_temperature
           current: sensor.panelovn_spisestue_current_temperature
-          power: switch.panelovn_spisestue_power
+          power: binary_sensor.panelovn_spisestue_power

@@ -34,12 +34,22 @@
     <div class="hcard {{ 'off' if u.available and not u.on }} {{ 'na' if not u.available }}" data-unit="{{ u.key }}">
       <div class="htop">
         <div class="hname">{{ u.label }}</div>
+        {% if u.smart %}<span class="hbadge">Smart</span>{% endif %}
         {% if u.available and u.power_via %}
         <button class="hpower {{ 'on' if u.on }}" data-act="power" data-value="{{ 'off' if u.on else 'on' }}">{{ 'På' if u.on else 'Av' }}</button>
         {% endif %}
       </div>
       {% if not u.available %}
       <div class="hnote">Ikke tilgjengelig i Home Assistant</div>
+      {% elif u.smart %}
+      {# Run by Tibber's smart heating: show what it is doing, no controls. #}
+      <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
+        <span class="hact">{% if not u.on %}avslått{% elif u.action %}{{ u.action }}{% else %}på{% endif %}</span></div>
+      <div class="hsmart">
+        {% if u.comfort is number %}<div><span class="hk">Komfort</span><b>{{ deg(u.comfort) }}</b></div>{% endif %}
+        {% if u.setpoint is number %}<div><span class="hk">Varmer nå til</span><b>{{ deg(u.setpoint) }}</b></div>{% endif %}
+      </div>
+      <div class="hnote">Smart varmestyring i Tibber-appen{% if u.setpoint is number and u.comfort is number and u.setpoint < u.comfort %} · senket nå{% endif %}</div>
       {% else %}
       <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
         <span class="hact">{% if u.on %}{{ u.mode_text }}{% if u.action %} · {{ u.action }}{% endif %}{% else %}avslått{% endif %}</span></div>

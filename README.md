@@ -82,8 +82,9 @@ Set it up under `heating:` in `config.yaml`. `/api/debug/heaters` lists the heat
 Assistant with all their entities and the integration each comes from. The Mill heaters show up
 twice, once from Mill and once from Tibber: give a unit Tibber's entities (`comfort`, `setpoint`,
 `current`, `power`) and the page shows and changes those, with the Mill climate entity (`entity:`)
-as fallback for on/off. If Tibber's temperature can't be set through Home Assistant, the page shows
-it without − / +, since a change on the Mill thermostat would only be undone by Tibber. Heat pumps
+as fallback. Tibber's integration gives them as read-only sensors: such a heater is run by Tibber's
+smart heating (smart varmestyring), so its card is marked **Smart** and only shows the room
+temperature, the comfort temperature and what Tibber is heating to right now, with no buttons. Heat pumps
 Tibber also adjusts get `tibber: true` and a note that Tibber may change them back.
 
 Safety: the server only changes the units listed in `heating:`, only within the unit's own range
