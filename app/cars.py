@@ -204,8 +204,8 @@ async def control(client: httpx.AsyncClient, key: str, on: bool) -> dict:
 # ---------------------------------------------------------------- demo
 
 DEMO_DETAILS = {
-    "tesla": {"limit": 80, "odometer": 61234, "inside": 6.5, "outside": 2.0, "locked": True, "home": True,
-              "heater": {"via": "climate", "on": False, "can_stop": True}, "updated": "14:02"},
+    # Seen only through Tibber's integration: battery and charging, nothing to control.
+    "tesla": {"updated": "14:02"},
     "ex30": {"limit": 90, "power_kw": 7.2, "finish": "i morgen 03:40", "odometer": 18450, "inside": 4.0,
              "outside": 2.0, "locked": False, "home": True,
              "heater": {"via": "button", "on": None, "can_stop": True}, "updated": "13:55"},

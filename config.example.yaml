@@ -164,7 +164,8 @@ home_assistant:
     # match: a word in the car's entity ids; battery, range, charging and plugged sensors are then
     # found by their usual endings. Any of them can still be given explicitly.
     - label: Tesla
-      match: starbug           # the Tesla is called Starbug in Home Assistant
+      match: starbug           # the Tesla (Starbug) is only in HA through Tibber's integration:
+                               # battery and charging, no cabin heater
       battery: sensor.starbug_state_of_charge
       charging: binary_sensor.starbug_charging
       capacity_kwh: 75

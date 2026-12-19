@@ -45,10 +45,12 @@
         <div class="battery"><span class="{{ 'low' if b < 20 else 'mid' if b < 50 else 'ok' }}" style="width: {{ b }}%"></span>
           <i class="target" style="left: {{ d.limit or c.target }}%"></i></div>
         <div class="hsmart">
-          <div><span class="hk">Ladegrense</span><b>{{ d.limit or c.target }} %</b></div>
+          <div><span class="hk">{{ 'Ladegrense' if d.limit else 'Lades til' }}</span><b>{{ d.limit or c.target }} %</b></div>
           {% if c.charging and d.power_kw is number %}<div><span class="hk">Lader med</span><b>{{ d.power_kw | nb }} kW</b></div>{% endif %}
           {% if c.charging and d.finish %}<div><span class="hk">Ferdig</span><b>{{ d.finish }}</b></div>{% endif %}
         </div>
+        {# Cars seen only through Tibber (or asleep) can be hours behind: say how fresh the numbers are. #}
+        {% if d.updated %}<div class="hnote">Data fra bilen {{ d.updated }}</div>{% endif %}
       </div>
 
       {% if pl %}
@@ -90,7 +92,7 @@
       </div>
       {% endif %}
 
-      {% if d.locked is defined or d.home is defined or d.odometer or d.updated %}
+      {% if d.locked is defined or d.home is defined or d.odometer %}
       <div class="hcard">
         <div class="hname">Bilen</div>
         <div class="hsmart wrap">
@@ -98,7 +100,6 @@
           {% if d.home is defined %}<div><span class="hk">Hvor</span><b>{{ 'Hjemme' if d.home else (d.place or 'Borte') }}</b></div>{% endif %}
           {% if d.odometer %}<div><span class="hk">Kilometerstand</span><b>{{ '{:,}'.format(d.odometer).replace(',', ' ') }}</b></div>{% endif %}
         </div>
-        {% if d.updated %}<div class="hnote">Data fra bilen {{ d.updated }}</div>{% endif %}
       </div>
       {% endif %}
     </div>

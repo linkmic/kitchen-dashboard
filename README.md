@@ -115,7 +115,8 @@ whatever its Home Assistant integration offers:
 - cabin and outdoor temperature, and **Start varme** / **Stopp varme**: a Tesla's climate entity is
   turned on and off, a Volvo's climatisation start / stop buttons are pressed. This is the only
   thing the page can send to a car (POST `/api/cars`, same X-Dashboard check as the heating page).
-  Volvo gives no climatisation status, so both buttons are shown
+  Volvo gives no climatisation status, so both buttons are shown. A car seen only through Tibber's integration (as
+  the Tesla is here) has no cabin heater entity, so its column shows battery and charging only
 - doors locked, home or away, odometer, and when the car last reported
 
 The entities are found from the car's `match:` word, like the battery and charging sensors;
