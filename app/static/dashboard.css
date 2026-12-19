@@ -441,7 +441,8 @@ body.tablet {
 .hempty { font-size: 22px; }
 .hgrid { display: grid; grid-template-columns: repeat(var(--rooms, 3), 1fr); gap: 22px; align-items: start; }
 .hroom { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.hroom h2 { margin: 0; padding-bottom: 6px; border-bottom: 3px solid var(--ink); font-size: 30px; }
+/* Room headings look like the headings on the other detail pages (size and underline from h2). */
+.hroom h2 { margin: 0; }
 .hset.ro { justify-content: flex-start; }
 .hcard { border: 2px solid var(--rule); border-radius: 14px; padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px;
   background: color-mix(in srgb, var(--paper) 85%, #fff); }
@@ -487,7 +488,7 @@ body.tablet {
 .live.heating .hhead, .live.subpage .hhead { gap: 16px; }
 @media (max-width: 560px) { .live.heating .hhead .clock, .live.subpage .hhead .clock { display: none; } .live.heating .hseg button { font-size: 14px !important; height: 52px; } .live.heating .hset button { width: 80px; height: 64px; } .live.heating .hgrid { gap: 12px; } }
 @media (max-width: 900px) { .live .hgrid { grid-template-columns: 1fr; } }
-.tablet.heating .sheet, .tablet.subpage .sheet { display: flex; flex-direction: column; gap: 18px; }
+.tablet.heating .sheet, .tablet.subpage .sheet { display: flex; flex-direction: column; gap: 14px; }
 /* ======================================================================
    Strøm page (/strom, /tablet/strom) and the overview's link to it.
    ====================================================================== */
@@ -633,8 +634,9 @@ h2 > .icon { margin-block: -8px; }
 /* Detail pages on the tablet: the header no longer holds a back button, so it can be lower. */
 .tablet.subpage .day.clock, .tablet.heating .day.clock { font-size: 54px; }
 .tablet.subpage .hhead h1, .tablet.heating .hhead h1 { font-size: 40px; }
-.tablet.subpage .tabs, .tablet.heating .tabs { padding-top: 4px; }
-.tablet.subpage .tabs .tab, .tablet.heating .tabs .tab { min-height: 72px; }
+/* The same height and place on every tablet page, so the row doesn't jump when you switch. */
+.tablet .tabs { padding-top: 4px; }
+.tablet .tabs .tab { min-height: 72px; }
 /* On a phone: icon over the name, no summary, so four fit side by side. */
 @media (max-width: 700px) {
   .live .tabs { gap: 8px; }

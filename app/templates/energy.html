@@ -13,7 +13,7 @@
 <title>Strøm</title>
 <link rel="stylesheet" href="/static/dashboard.css?v={{ css_version }}">
 </head>
-<body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage energy">
+<body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage strompage">
 <main class="sheet">
   <header class="hhead">
     <h1>Strøm</h1>
@@ -42,7 +42,7 @@
   <div class="ecol">
     <h2>Time for time i dag</h2>
     {% if done %}
-    {% set W, H, L, T, B = 760, 260, 46, 30, 32 %}
+    {% set W, H, L, T, B = 760, 244, 46, 30, 32 %}
     {% set up = [done | map(attribute="used") | max, 0.5] | max %}
     {% set down = (done | map(attribute="sold") | select("number") | list + [0]) | max %}
     {% set k = (H - T - B) / (up + down) %}
