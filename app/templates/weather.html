@@ -1,3 +1,4 @@
+{% import "panels.html" as P %}
 {% import "icons.html" as i %}
 {% set w = s.weather %}{% set home = s.home %}
 {% set fc = (w.forecast if w and w.forecast else []) %}
@@ -15,7 +16,6 @@
 <body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage weather">
 <main class="sheet">
   <header class="hhead">
-    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
     <h1>Været</h1>
     <div class="day clock" id="clock">{{ time }}</div>
   </header>
@@ -50,8 +50,8 @@
   <div class="ecol">
     <h2>Neste {{ fc | length }} timer</h2>
     {% if fc | length >= 2 %}
-    {% set W, H, L, R = 960, 360, 10, 10 %}
-    {% set IT, TT, TB, RB, XB = 4, 92, 220, 300, 330 %}{# icon top, temperature band top/bottom, rain baseline, x-label baseline #}
+    {% set W, H, L, R = 960, 300, 10, 10 %}
+    {% set IT, TT, TB, RB, XB = 4, 88, 190, 248, 278 %}{# icon top, temperature band top/bottom, rain baseline, x-label baseline #}
     {% set temps = fc | map(attribute="temp") | list %}
     {% set lo, hi = temps | min, temps | max %}
     {% if hi - lo < 6 %}{% set mid = (hi + lo) / 2 %}{% set lo, hi = mid - 3, mid + 3 %}{% endif %}
@@ -121,6 +121,7 @@
   </section>
   {% endif %}
 
+  {{ P.tabs('vaer', view, s, heating_units) }}
   <footer class="foot">
     <span>Oppdatert {{ time }} · varsel fra Yr (MET Norge)</span>
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}

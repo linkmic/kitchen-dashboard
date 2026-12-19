@@ -16,7 +16,6 @@
 <body class="{{ 'frame tablet' if view == 'tablet' else view }} subpage energy">
 <main class="sheet">
   <header class="hhead">
-    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
     <h1>Strøm</h1>
     <div class="day clock" id="clock">{{ time }}</div>
   </header>
@@ -43,7 +42,7 @@
   <div class="ecol">
     <h2>Time for time i dag</h2>
     {% if done %}
-    {% set W, H, L, T, B = 760, 300, 46, 30, 32 %}
+    {% set W, H, L, T, B = 760, 260, 46, 30, 32 %}
     {% set up = [done | map(attribute="used") | max, 0.5] | max %}
     {% set down = (done | map(attribute="sold") | select("number") | list + [0]) | max %}
     {% set k = (H - T - B) / (up + down) %}
@@ -123,7 +122,7 @@
   <div class="ecol">
     <h2>Spotpris time for time</h2>
     {% if ph %}
-    {% set W, H, L, T, B = 760, 230, 46, 26, 30 %}
+    {% set W, H, L, T, B = 760, 210, 46, 26, 30 %}
     {% set prices = ph | map(attribute="price") | list %}
     {% set top = ([prices | max, norgespris or 0] | max) * 1.08 %}
     {% set lo = [prices | min, 0] | min %}
@@ -164,6 +163,7 @@
 
   </section>
 
+  {{ P.tabs('strom', view, s, heating_units) }}
   <footer class="foot">
     <span>Oppdatert {{ time }}</span>
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}

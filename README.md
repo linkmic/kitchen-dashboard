@@ -67,9 +67,16 @@ The full layout:
 The phone page at `:8080` shows the same, stacked in one column (images use sample data for home,
 prices, tunnel, E18 and waste).
 
+On the tablet and phone pages, a row of big buttons along the bottom leads to the detail pages:
+**Vær**, **Strøm** and **Varme**, each with a one-line summary (e.g. "1,8 kW nå · 3 kr i dag",
+"Tibber senker 1 av 5"). The same row sits at the bottom of every detail page, with **Oversikt**
+first and the page you are on filled in, so you can go straight from one page to another. The
+weather and energy blocks on the overview can also be tapped. The tablet goes back to the
+overview by itself after a few idle minutes.
+
 ## Heating page
 
-`/tablet/varme` on the wall tablet (tap the living-room cell in the status bar, marked **Varme ›**; it also says "senker" while Tibber is turning a heater down) and `/varme` on a phone:
+`/tablet/varme` on the wall tablet (the **Varme** button at the bottom) and `/varme` on a phone:
 one column per room, with a card per heat pump (Sensibo) or panel heater (Mill): the room
 temperature, the target temperature (− / +), on/off, and for heat pumps the mode (Varme, Kjøling)
 and fan speed (Lav, Middels, Middels+, Høy, Maks; M and M+ on a phone). Which modes and fan speeds
@@ -96,7 +103,7 @@ on your home network can use the page, so keep guest Wi-Fi isolated from it.
 
 ## Strøm page
 
-Tap the **Strøm og sol** block on the overview (marked **Mer ›**) for `/tablet/strom`, or open
+The **Strøm** button at the bottom (or the **Strøm og sol** block) opens `/tablet/strom`; or open
 `/strom` on a phone. The overview keeps only the energy flow and today's totals and cost; the
 page has the rest:
 

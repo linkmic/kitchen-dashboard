@@ -51,12 +51,12 @@
     {% endif %}
   </header>
 
-  {% set heat_href = ('/tablet/varme' if view == 'tablet' else '/varme') if heating_units and view in ['tablet', 'live'] else none %}
-  {{ P.status_bar(t, home, travel, heat_href) }}
+  {{ P.status_bar(t, home, travel) }}
   {{ P.tips(screen_alerts[:2]) }}
 
   {% include "screen.html" %}
 
+  {% if view in ['tablet', 'live'] %}{{ P.tabs('oversikt', view, s, heating_units) }}{% endif %}
   <footer class="foot">
     <span>Oppdatert {{ time }}</span>
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}

@@ -1,8 +1,38 @@
 {% import "icons.html" as i %}
 {# Building blocks for the screens. Type scale: hero numbers (.big), body text, small caps labels. #}
 
+{# ---------------------------------------------------------------- page tabs (touch screens) #}
+{# One row of big buttons along the bottom of the overview and every detail page: the one way between pages.
+   `current` is "oversikt", "vaer", "strom" or "varme"; that tab is shown filled and is not a link. #}
+{% macro tabs(current, view, s, heating_units) -%}
+{% set pre = '/tablet' if view == 'tablet' else '' %}
+{% set w = s.weather %}{% set home = s.home %}
+{% set g = (home.grid if home else {}) or {} %}
+{% set heat = (home.heating if home and home.heating else []) %}
+{% set lowering = heat | selectattr("lowering") | list %}
+{% set items = [] %}
+{% if current != "oversikt" %}{% set _ = items.append(("oversikt", pre or "/", "Oversikt", "")) %}{% endif %}
+{% set _ = items.append(("vaer", pre ~ "/vaer", "Vær", ((w.now.text | lower) ~ " · neste døgn") if w and w.now else "")) %}
+{% set _ = items.append(("strom", pre ~ "/strom", "Strøm",
+     ((home.house_kw | nb) if home and home.house_kw is number else "–") ~ " kW nå · "
+     ~ (((g.cost_today | round | int) | string) if g.cost_today is number else "–") ~ " kr i dag")) %}
+{% if heating_units %}{% set _ = items.append(("varme", pre ~ "/varme", "Varme",
+     ("Tibber senker " ~ (lowering | length) ~ " av " ~ (heat | length)) if lowering else ((heat | length | string) ~ " enheter"))) %}{% endif %}
+<nav class="tabs" style="--n: {{ items | length }}">
+  {% for key, href, label, sub in items %}
+  {% if key == current %}<span class="tab cur" aria-current="page">{% else %}<a class="tab" href="{{ href }}">{% endif %}
+    {%- if key == "oversikt" %}<svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="8" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/><rect x="13" y="13" width="8" height="8" rx="1.5"/></svg>
+    {%- elif key == "vaer" %}{{ i.weather(w.now.icon if w and w.now else "cloudy", 44) }}
+    {%- elif key == "strom" %}{{ i.bolt(40) }}
+    {%- else %}<svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v11"/><circle cx="12" cy="17" r="4"/><path d="M15 6h3M15 10h3"/></svg>{% endif %}
+    <span><b>{{ label }}</b>{% if sub %}<small>{{ sub }}</small>{% endif %}</span>{% if key != current %}<em>›</em>{% endif %}
+  {% if key == current %}</span>{% else %}</a>{% endif %}
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
 {# ---------------------------------------------------------------- status bar (every screen) #}
-{% macro status_bar(t, home, travel=None, heat_href=None) -%}
+{% macro status_bar(t, home, travel=None) -%}
 <section class="statusbar">
   {% for lock in (home.locks if home else []) %}
   <div class="cell lock {{ lock.state }}">
@@ -11,16 +41,7 @@
   </div>
   {% endfor %}
   {% set r0 = home.rooms[0] if home and home.rooms and home.rooms[0].temp is not none else none %}
-  {% if heat_href %}
-  {# On screens you can touch, the room cell is also the way to the heating page: the whole cell is the button. #}
-  {% set lowering = (home.heating if home and home.heating else []) | selectattr("lowering") | list %}
-  <a class="cell room heatlink {{ 'co2bad' if r0 and r0.co2 and r0.co2 > 1000 }}" href="{{ heat_href }}">
-    <div class="clabel">{{ r0.label if r0 else "Varme" }}</div>
-    <div class="cval">{% if r0 %}{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}
-      {%- else %}–{% endif %}</div>
-    <span class="heatgo">{% if lowering %}<small>senker</small>{% endif %}Varme ›</span>
-  </a>
-  {% elif r0 %}
+  {% if r0 %}
   <div class="cell room {{ 'co2bad' if r0.co2 and r0.co2 > 1000 }}">
     <div class="clabel">{{ r0.label }}</div>
     <div class="cval">{{ r0.temp | nb }}°{% if r0.co2 %}<span class="cnote {{ 'co2high' if r0.co2 > 1000 }}">{{ r0.co2 | int }} ppm</span>{% endif %}</div>

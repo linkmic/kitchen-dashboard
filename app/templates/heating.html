@@ -1,3 +1,4 @@
+{% import "panels.html" as P %}
 {% set units = (s.home.heating if s.home and s.home.heating else []) %}
 {%- macro deg(v) -%}{{ v | nb if v is number else "–" }}°{%- endmacro %}
 <!doctype html>
@@ -13,7 +14,6 @@
 <body class="{{ 'frame tablet' if view == 'tablet' else view }} heating">
 <main class="sheet">
   <header class="hhead">
-    <a class="navbtn back" href="{{ '/tablet' if view == 'tablet' else '/' }}">‹ Oversikt</a>
     <h1>Varme</h1>
     <div class="day clock" id="clock">{{ time }}</div>
   </header>
@@ -77,6 +77,7 @@
   {% endfor %}
   </section>
 
+  {{ P.tabs('varme', view, s, heating_units) }}
   <footer class="foot">
     <span>Oppdatert {{ time }}</span>
     {% if demo %}<span class="demo">Eksempeldata: {{ demo | join(", ") }}</span>{% endif %}
