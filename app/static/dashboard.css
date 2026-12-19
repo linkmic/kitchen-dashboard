@@ -474,7 +474,7 @@ body.tablet {
   font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .hsmart { display: flex; gap: 28px; }
 .hsmart div { display: flex; flex-direction: column; }
-.hsmart .hk { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hk, .hsmart .hk { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .hsmart b { font-size: 34px; font-variant-numeric: tabular-nums; }
 .herr { font-size: 15px; color: var(--red); font-weight: 700; }
 .herr:empty { display: none; }

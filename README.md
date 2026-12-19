@@ -83,9 +83,9 @@ Assistant with all their entities and the integration each comes from. The Mill 
 twice, once from Mill and once from Tibber: give a unit Tibber's entities (`comfort`, `setpoint`,
 `current`, `power`) and the page shows and changes those, with the Mill climate entity (`entity:`)
 as fallback. Tibber's integration gives them as read-only sensors: such a heater is run by Tibber's
-smart heating (smart varmestyring), so its card is marked **Smart** and only shows the room
-temperature, the comfort temperature and what Tibber is heating to right now, with no buttons. Heat pumps
-Tibber also adjusts get `tibber: true` and a note that Tibber may change them back.
+smart heating (smart varmestyring), so its card is marked **Smart** and shows, with no buttons,
+the room temperature, whether Tibber is *balanserer* (holding the wanted temperature) or *senker*
+(lowering it, e.g. at night), the wanted temperature, and what it is lowered to while it does.
 
 Safety: the server only changes the units listed in `heating:`, only within the unit's own range
 and `min_temp`–`max_temp` (5–28 °C by default), and only the modes and fan speeds the unit offers.

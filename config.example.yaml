@@ -183,14 +183,13 @@ home_assistant:
 # current, power. Where Tibber's are given they are shown and changed instead; the climate entity
 # fills in modes and fan speed. Tibber's own integration gives these as read-only sensors: such a
 # heater is run by Tibber's smart heating (smart varmestyring) and the page shows it without buttons.
-# tibber: true on a climate-only unit says Tibber's smart heating also adjusts it.
 heating:
   min_temp: 5
   max_temp: 28
   rooms:
     - name: Stue
       units:
-        - {label: Varmepumpe, entity: climate.sensibo_stue, tibber: true}
+        - {label: Varmepumpe, entity: climate.sensibo_stue}
         - label: Panelovn
           entity: climate.panelovn_stue                        # Mill
           comfort: sensor.panelovn_stue_comfort_temperature    # Tibber
@@ -199,7 +198,13 @@ heating:
           power: binary_sensor.panelovn_stue_power             # Tibber
     - name: Kjellerstue
       units:
-        - {label: Varmepumpe, entity: climate.sensibo_kjellerstue, tibber: true}
+        - {label: Varmepumpe, entity: climate.sensibo_kjellerstue}
+        - label: Kjellerbod
+          entity: climate.p28_convector
+          comfort: sensor.kjellerbod_comfort_temperature
+          setpoint: sensor.kjellerbod_setpoint_temperature
+          current: sensor.kjellerbod_current_temperature
+          power: binary_sensor.kjellerbod_power
     - name: Spisestue
       units:
         - label: Panelovn

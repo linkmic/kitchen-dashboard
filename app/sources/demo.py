@@ -33,7 +33,7 @@ def demo_heating() -> list[dict]:
             for k, e in u["parts"].items():
                 DEMO_HEAT[e] = {"state": values[k][0], "attributes": values[k][1]}
         elif u["entity"]:   # heat pumps (Sensibo), or Mill heaters without Tibber
-            st, a = (pumps if u["tibber"] else mills).pop(0) if (pumps if u["tibber"] else mills) else ("heat", dict(mill))
+            st, a = (pumps if "pumpe" in u["label"].lower() else mills).pop(0) if (pumps if "pumpe" in u["label"].lower() else mills) else ("heat", dict(mill))
             DEMO_HEAT[u["entity"]] = {"state": st, "attributes": a}
     return heating.read(DEMO_HEAT)
 
