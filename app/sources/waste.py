@@ -29,7 +29,8 @@ _cache: dict = {"address": None, "types": {}, "calendar": [], "at": 0.0}
 # Long Min Renovasjon names shortened for the screen.
 SHORT_NAMES = {"Glass- og metallemballasje": "Glass/metall", "Plastemballasje": "Plast",
                "Hvitevarer/EE-avfall": "EE-avfall", "Mobil minigjenvinningsstasjon": "Minigjenvinning"}
-WEEKDAYS = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
+# Short, so the date fits beside all four types in the status bar: "ons 23.12".
+WEEKDAYS = ["man", "tir", "ons", "tor", "fre", "lør", "søn"]
 
 
 def parse_address(text: str) -> dict:
@@ -93,7 +94,7 @@ def shape(calendar: list[dict], types: dict, today: date, days: int = 21) -> lis
         out.append({
             "date": day.isoformat(),
             "when": "i dag" if delta == 0 else "i morgen" if delta == 1 else
-                    f"{WEEKDAYS[day.weekday()]} {day.day}.{day.month}.",
+                    f"{WEEKDAYS[day.weekday()]} {day.day}.{day.month}",
             "days": delta,
             "types": sorted(set(by_day[day])),
         })

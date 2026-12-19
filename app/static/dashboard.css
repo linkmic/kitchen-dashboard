@@ -711,7 +711,7 @@ a.carlink:active { background: var(--rule); }
 .tablet .statusbar .cell.lock, .live .statusbar .cell.lock { flex-grow: .7; }
 .tablet .statusbar .cell.tunnel, .live .statusbar .cell.tunnel { flex-grow: 1.25; }
 .tablet .statusbar .cell.road, .live .statusbar .cell.road { flex-grow: 1.1; }
-.tablet .statusbar .cell.bins, .live .statusbar .cell.bins { flex-grow: 1.6; }
+.tablet .statusbar .cell.bins, .live .statusbar .cell.bins { flex-grow: 1.8; }
 @media (max-width: 1000px) {
   .live .statusbar { display: grid; grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
   .live .statusbar .cell.bins { grid-column: 1 / -1; }
