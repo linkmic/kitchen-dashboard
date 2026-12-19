@@ -5,6 +5,7 @@ from datetime import datetime, timedelta
 import httpx
 
 from ..config import CONFIG, TZ, USER_AGENT
+from .httpcache import get_json
 
 FORECAST = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
 SUN = "https://api.met.no/weatherapi/sunrise/3.0/sun"
@@ -52,9 +53,8 @@ def describe(symbol: str) -> str:
 async def fetch(client: httpx.AsyncClient) -> dict:
     loc = CONFIG["location"]
     params = {"lat": round(loc["lat"], 4), "lon": round(loc["lon"], 4)}
-    r = await client.get(FORECAST, params=params, headers={"User-Agent": USER_AGENT})
-    r.raise_for_status()
-    series = r.json()["properties"]["timeseries"]
+    # MET updates the forecast about once an hour; the response's Expires says when to ask again.
+    series = (await get_json(client, FORECAST, params, {"User-Agent": USER_AGENT}))["properties"]["timeseries"]
     now = datetime.now(TZ)
 
     def parse(entry):
@@ -120,10 +120,10 @@ async def fetch(client: httpx.AsyncClient) -> dict:
 
     sun = {}
     try:
-        r = await client.get(SUN, params={**params, "date": now.date().isoformat(), "offset": now.strftime("%z")[:3] + ":" + now.strftime("%z")[3:]},
-                             headers={"User-Agent": USER_AGENT})
-        r.raise_for_status()
-        props = r.json()["properties"]
+        # Keyed by date, so it is fetched once a day.
+        props = (await get_json(client, SUN, {**params, "date": now.date().isoformat(),
+                                              "offset": now.strftime("%z")[:3] + ":" + now.strftime("%z")[3:]},
+                                {"User-Agent": USER_AGENT}))["properties"]
         sun = {
             "rise": props.get("sunrise", {}).get("time", "")[11:16],
             "set": props.get("sunset", {}).get("time", "")[11:16],

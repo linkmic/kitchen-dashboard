@@ -8,6 +8,7 @@ from datetime import datetime
 import httpx
 
 from ..config import CONFIG, TZ, USER_AGENT
+from .httpcache import get_json
 
 URL = "https://api.met.no/weatherapi/metalerts/2.0/current.json"
 COLOUR = {"yellow": "Gult", "orange": "Oransje", "red": "Rødt"}
@@ -52,7 +53,7 @@ def shape(doc: dict, now: datetime, marine: bool = False) -> list[dict]:
 async def fetch(client: httpx.AsyncClient) -> list[dict]:
     loc = CONFIG["location"]
     cfg = CONFIG.get("weather_warnings") or {}
-    r = await client.get(URL, params={"lat": loc["lat"], "lon": loc["lon"], "lang": "no"},
-                         headers={"User-Agent": USER_AGENT})
-    r.raise_for_status()
-    return shape(r.json(), datetime.now(TZ), bool(cfg.get("marine")))
+    # MET's terms: at most 4 decimals in coordinates, and respect Expires / If-Modified-Since.
+    doc = await get_json(client, URL, {"lat": round(loc["lat"], 4), "lon": round(loc["lon"], 4), "lang": "no"},
+                         {"User-Agent": USER_AGENT})
+    return shape(doc, datetime.now(TZ), bool(cfg.get("marine")))

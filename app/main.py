@@ -39,37 +39,59 @@ def nb(v, digits=1) -> str:
 
 templates.env.filters["nb"] = nb
 
-# name -> (fetch function, seconds between polls)
+# name -> (fetch function, seconds between polls by day, at night 00–05). Requests go out from the
+# NUC only, however many screens are open. Sources with their own caches ask the API less often
+# still: prices (Tibber, about twice a day), waste (every 6 h), weather and warnings (MET's Expires).
 SOURCES = {
-    "buses": (buses.fetch, 60),
-    "home": (homeassistant.fetch, 60),
-    "weather": (weather.fetch, 600),
-    "prices": (tibber.fetch, 900),
-    "tunnel": (tunnel.fetch, 300),
-    "news": (news.fetch, 900),
-    "traffic": (traffic.fetch, 180),
-    "travel": (traveltime.fetch, 180),
-    "waste": (waste.fetch, 1800),
-    "warnings": (warnings.fetch, 900),
+    "buses": (buses.fetch, 60, 600),          # Entur, real-time departures
+    "home": (homeassistant.fetch, 60, 60),    # Home Assistant on the same machine
+    "weather": (weather.fetch, 600, 600),     # MET, conditional requests
+    "prices": (tibber.fetch, 900, 900),
+    "tunnel": (tunnel.fetch, 300, 600),       # Vegvesen DATEX (one national snapshot)
+    "news": (news.fetch, 900, 3600),          # RSS feeds
+    "traffic": (traffic.fetch, 300, 900),     # Budstikka's live traffic feed
+    "travel": (traveltime.fetch, 300, 900),   # Vegvesen DATEX travel times
+    "waste": (waste.fetch, 1800, 1800),
+    "warnings": (warnings.fetch, 900, 900),   # MET MetAlerts, conditional requests
 }
+MAX_BACKOFF = 1800
 STATE: dict[str, dict] = {name: {"data": None, "updated": None, "error": None, "demo": False} for name in SOURCES}
 first_pass = asyncio.Event()
 
 
-async def poll(name: str, fn, every: int, client: httpx.AsyncClient):
+def _retry_after(e: Exception) -> int | None:
+    """Seconds a server asked us to wait (429 / 503 with Retry-After)."""
+    r = getattr(e, "response", None)
+    if r is None or r.status_code not in (429, 503):
+        return None
+    try:
+        return int(r.headers.get("retry-after", ""))
+    except ValueError:
+        return 900 if r.status_code == 429 else None
+
+
+async def poll(name: str, fn, day: int, night: int, client: httpx.AsyncClient):
+    fails, wait_asked = 0, None
     while True:
         try:
             data = await fn(client)
             STATE[name].update(data=data, error=None, updated=time.time(), demo=False)
+            fails, wait_asked = 0, None
         except Exception as e:  # a source failing must never take the page down
-            log.warning("%s failed: %r", name, e)
+            fails += 1
+            wait_asked = _retry_after(e)
+            log.warning("%s failed (%d in a row): %r", name, fails, e)
             STATE[name]["error"] = str(e)[:200]
+        every = night if datetime.now(TZ).hour < 5 else day
+        if fails:
+            # Back off on errors (2x, 4x … up to 30 min), or as long as the server asked.
+            every = max(wait_asked or 0, min(every * 2 ** fails, MAX_BACKOFF))
         await asyncio.sleep(every)
 
 
 async def collector():
     async with httpx.AsyncClient(timeout=20) as client:
-        tasks = [asyncio.create_task(poll(n, fn, every, client)) for n, (fn, every) in SOURCES.items()]
+        tasks = [asyncio.create_task(poll(n, fn, day, night, client)) for n, (fn, day, night) in SOURCES.items()]
         await asyncio.sleep(8)   # give the first round a moment before the first render
         first_pass.set()
         await asyncio.gather(*tasks)

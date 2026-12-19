@@ -83,6 +83,27 @@ NUC (docker compose)
 reTerminal E1001 ─ wakes every 10 minutes, downloads /frame.bin (48 KB) if it changed, sleeps
 ```
 
+### How often each service is asked
+
+Only the NUC talks to the services, however many screens are open; the screens just read the
+NUC's copy. Intervals are in `SOURCES` in `app/main.py`.
+
+| Service | Day | Night (00–05) | Notes |
+|---|---|---|---|
+| Entur (buses) | 1 min | 10 min | real-time departures, one request per stop |
+| Home Assistant | 1 min | 1 min | local, on the same NUC |
+| MET forecast, sunrise | ≤ 10 min | ≤ 10 min | reuses the answer until its `Expires`, then asks with `If-Modified-Since`; sunrise once a day |
+| MET warnings | ≤ 15 min | ≤ 15 min | as above |
+| Vegvesen tunnel | 5 min | 10 min | |
+| Vegvesen travel time | 5 min | 15 min | route names once a day |
+| Budstikka traffic | 5 min | 15 min | |
+| RSS news | 15 min | 1 h | Claude summary 3 times a day, if turned on |
+| Tibber prices (via HA) | about twice a day | | cached on disk; backs off if rate-limited |
+| Min Renovasjon | every 6 h | | address looked up once |
+
+A source that fails is asked again after 2×, 4× … its interval (up to 30 minutes), or as long as
+the service asks with `Retry-After`.
+
 Home Assistant only holds the logins for Netatmo, Tibber, Tesla, Volvo, Verisure (door lock), Sensibo,
 Bluesound and the TVs. No automations are needed.
 
