@@ -9,7 +9,7 @@
 {% set w = s.weather %}{% set home = s.home %}
 {% set g = (home.grid if home else {}) or {} %}
 {% set heat = (home.heating if home and home.heating else []) %}
-{% set lowering = heat | selectattr("lowering") | list %}
+{% set warming = heat | selectattr("heating_now") | list %}
 {% set items = [] %}
 {% if current != "oversikt" %}{% set _ = items.append(("oversikt", pre or "/", "Oversikt", "")) %}{% endif %}
 {% set _ = items.append(("vaer", pre ~ "/vaer", "Vær", ((w.now.text | lower) ~ " · neste døgn") if w and w.now else "")) %}
@@ -17,7 +17,7 @@
      ((home.house_kw | nb) if home and home.house_kw is number else "–") ~ " kW nå · "
      ~ (((g.cost_today | round | int) | string) if g.cost_today is number else "–") ~ " kr i dag")) %}
 {% if heating_units %}{% set _ = items.append(("varme", pre ~ "/varme", "Varme",
-     ("Tibber senker " ~ (lowering | length) ~ " av " ~ (heat | length)) if lowering else ((heat | length | string) ~ " enheter"))) %}{% endif %}
+     ((warming | length | string) ~ " av " ~ (heat | length) ~ " varmer nå") if warming else ((heat | length | string) ~ " enheter · ingen varmer"))) %}{% endif %}
 <nav class="tabs" style="--n: {{ items | length }}">
   {% for key, href, label, sub in items %}
   {% if key == current %}<span class="tab cur" aria-current="page">{% else %}<a class="tab" href="{{ href }}">{% endif %}

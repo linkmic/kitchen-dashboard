@@ -42,16 +42,12 @@
       {% if not u.available %}
       <div class="hnote">Ikke tilgjengelig i Home Assistant</div>
       {% elif u.smart %}
-      {# Run by Tibber's smart heating: show what it is doing, no controls. Two temperatures only:
-         the room now, and the one wanted (plus what Tibber has lowered it to, while it does). #}
-      {% set lowering = u.lowering %}
-      <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
-        <span class="hact">i rommet · {% if not u.on %}avslått{% elif lowering %}senker{% else %}balanserer{% endif %}</span></div>
+      {# Run by Tibber's smart heating: no controls, just the wanted temperature and what Tibber says
+         it is doing (in Tibber's own words: varmer / balanserer). #}
       <div class="hsmart">
-        {% if u.comfort is number %}<div><span class="hk">Ønsket</span><b>{{ deg(u.comfort) }}</b></div>{% endif %}
-        {% if lowering %}<div><span class="hk">Senket til nå</span><b>{{ deg(u.setpoint) }}</b></div>{% endif %}
+        <div><span class="hk">Ønsket</span><b>{{ deg(u.comfort if u.comfort is number else u.setpoint) }}</b></div>
+        <div><span class="hk">Tibber</span><b class="hstatus {{ u.status }}">{{ {"varmer": "Varmer", "balanserer": "Balanserer", "av": "Avslått"}[u.status] }}</b></div>
       </div>
-      <div class="hnote">Styres av smart varmestyring i Tibber</div>
       {% else %}
       <div class="hnow"><span class="big">{{ deg(u.current) }}</span>
         <span class="hact">i rommet · {% if u.on %}{{ u.mode_text | lower }}{% if u.action %} · {{ u.action }}{% endif %}{% else %}avslått{% endif %}</span></div>

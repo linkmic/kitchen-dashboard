@@ -476,6 +476,10 @@ body.tablet {
 .hsmart div { display: flex; flex-direction: column; }
 .hk, .hsmart .hk { font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
 .hsmart b { font-size: 34px; font-variant-numeric: tabular-nums; }
+.hsmart { gap: 40px; }
+.hstatus.varmer { color: var(--red); }
+.hstatus.balanserer { color: var(--green); }
+.hstatus.av { color: var(--muted); }
 .herr { font-size: 15px; color: var(--red); font-weight: 700; }
 .herr:empty { display: none; }
 .live.heating .sheet, .live.subpage .sheet { max-width: 1200px; margin: 0 auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 16px; }

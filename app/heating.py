@@ -118,6 +118,13 @@ def describe(u: dict, states: dict) -> dict:
         on = c["state"] != "off" if c else True
         power_via = "climate" if c else None
 
+    current = _num(p.get("current")) if _num(p.get("current")) is not None else a.get("current_temperature")
+    aim = setpoint if setpoint is not None else _num(p.get("comfort"))
+    status = None
+    if smart:
+        status = "av" if not on else ("varmer" if current is not None and aim is not None and current < aim - 0.05
+                                      else "balanserer")
+
     modes = [m for m in MODE_ORDER if m in (a.get("hvac_modes") or [])]
     mode = c["state"] if c else ("heat" if on else "off")
     return {
@@ -128,7 +135,7 @@ def describe(u: dict, states: dict) -> dict:
         "fan": a.get("fan_mode"),
         "fans": [{"key": f, "text": FAN_TEXT.get(f, f.capitalize()), "short": FAN_SHORT.get(f, FAN_TEXT.get(f, f.capitalize()))} for f in _shown(a.get("fan_modes") or [], "fans", SHOWN_FANS)],
         "fan_text": FAN_TEXT.get(a.get("fan_mode") or "", (a.get("fan_mode") or "").capitalize()),
-        "current": _num(p.get("current")) if _num(p.get("current")) is not None else a.get("current_temperature"),
+        "current": current,
         "target": target,
         # What Tibber is heating to right now, when it differs from the comfort temperature.
         "tibber_now": setpoint if temp_part == "comfort" and setpoint is not None and setpoint != target else None,
@@ -136,9 +143,11 @@ def describe(u: dict, states: dict) -> dict:
         "min": lo, "max": hi, "step": step,
         "temp_via": temp_via, "power_via": None if smart else power_via, "smart": smart,
         "comfort": _num(p.get("comfort")), "setpoint": setpoint,
-        # Tibber's smart heating has turned it down below the wanted temperature (night, away).
-        "lowering": bool(smart and on and setpoint is not None and _num(p.get("comfort")) is not None
-                         and setpoint < _num(p.get("comfort"))),
+        # Tibber's own wording for a smart heater: "varmer" while the room is below what Tibber heats
+        # to right now (its setpoint, else the wanted temperature), "balanserer" once it is there.
+        "status": status,
+        # Heating right now: a smart heater below its target, or a heat pump / heater that says so.
+        "heating_now": status == "varmer" if smart else bool(on and a.get("hvac_action") == "heating"),
     }
 
 
