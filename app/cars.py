@@ -69,10 +69,15 @@ def find(states: dict, term: str) -> dict[str, str]:
                                 and not has(e, "stop")]),
         "climate_stop": first([e for e in ids if e.startswith("button.") and has(e, "climat", "precondition", "forvarm")
                                and has(e, "stop")]),
+        # Not seat or steering wheel climate (Tesla has switches for those).
         "climate_status": first([e for e in ids if e.startswith(("sensor.", "binary_sensor.", "switch."))
-                                 and has(e, "climat", "precondition", "forvarm", "hvac")]),
+                                 and has(e, "climat", "precondition", "forvarm", "hvac")
+                                 and not has(e, "seat", "steering", "sete", "ratt")]),
         "lock": first([e for e in ids if e.startswith("lock.") and not has(e, "charge", "port", "cable", "lade")]),
-        "location": first([e for e in ids if e.startswith("device_tracker.")]),
+        # Where the car is, not its navigation route (Tesla has a tracker for each).
+        "location": first([e for e in ids if e.startswith("device_tracker.") and has(e, "location", "posisjon")])
+                    or first([e for e in ids if e.startswith("device_tracker.")
+                              and not has(e, "route", "destination", "rute")]),
     }
     return {k: v for k, v in found.items() if v}
 
