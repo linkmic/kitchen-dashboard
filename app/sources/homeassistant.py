@@ -204,7 +204,7 @@ def _solar_kw(states, energy: dict):
     to five minutes."""
     kw = _kw(states, energy.get("solar_power"))
     limit = energy.get("solar_max_kw")
-    if kw is not None and -0.1 < kw < 0:
+    if kw is not None and -0.1 < kw <= 0:
         kw = 0.0                                  # inverters can report a few negative watts at night
     if kw is None or not limit:
         return kw
