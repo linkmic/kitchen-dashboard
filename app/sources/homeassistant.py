@@ -190,6 +190,34 @@ def _kw(states, entity):
     return round(w / 1000, 1) if w is not None else None
 
 
+# The last believable solar reading and when it was taken (see _solar_kw).
+_solar_last: dict = {}
+
+
+def _solar_kw(states, energy: dict):
+    """Live solar power, with impossible readings left out.
+
+    SolarEdge over Modbus reports power as a raw value and a scale factor read a few seconds
+    apart; when the scale factor changes (around dawn and dusk) the two can be paired wrong and
+    a 16 W reading shows as 16 000 W. With `solar_max_kw` set (the system's peak), a reading more
+    than 10 % above it, or below 0, is ignored and the last good reading is shown instead, for up
+    to five minutes."""
+    kw = _kw(states, energy.get("solar_power"))
+    limit = energy.get("solar_max_kw")
+    if kw is not None and -0.1 < kw < 0:
+        kw = 0.0                                  # inverters can report a few negative watts at night
+    if kw is None or not limit:
+        return kw
+    now = time.monotonic()
+    if 0 <= kw <= float(limit) * 1.1:
+        _solar_last.update(kw=kw, at=now)
+        return kw
+    log.info("solar reading %.1f kW ignored (solar_max_kw %s)", kw, limit)
+    if _solar_last and now - _solar_last["at"] < 300:
+        return _solar_last["kw"]
+    return None
+
+
 def _kwh1(states, entity):
     k = _kwh(states, entity)
     return round(k, 1) if k is not None else None
@@ -348,7 +376,7 @@ def shape(states: dict, devices: dict | None = None, energy: dict | None = None)
             "peak_hour": _num(states, energy.get("peak_hour"), 1),
             "peak_hour_at": _local_time(states, energy.get("peak_hour_time")),
         },
-        "solar": {"kw": _kw(states, (ha.get("energy") or {}).get("solar_power")), "today": None},
+        "solar": {"kw": _solar_kw(states, ha.get("energy") or {}), "today": None},
         "alarm": {"state": alarm_state, "text": ALARM_TEXT.get(alarm_state, "–"),
                   "armed": bool(alarm_state and alarm_state.startswith("armed")),
                   "triggered": alarm_state == "triggered"},

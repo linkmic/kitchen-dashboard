@@ -147,6 +147,9 @@ home_assistant:
     # Solar: live power, and the inverters' lifetime counters (added up; today's production is
     # the increase since midnight, taken from Home Assistant's history).
     solar_power: sensor.solaredge_total_power
+    # The system's peak in kW: live readings more than 10 % above it are glitches and are ignored
+    # (SolarEdge over Modbus can briefly pair a power value with the wrong scale factor at dusk).
+    solar_max_kw: 8
     solar_energy:
       - sensor.solaredge_1_energy
       - sensor.solaredge_2_energy

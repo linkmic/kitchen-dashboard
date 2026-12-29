@@ -225,7 +225,10 @@ The daily summary costs well under 1 kr a day. Without a key the frame shows pla
 
 Solar production comes from Home Assistant's SolarEdge sensors: `sensor.solaredge_total_power` for
 live power and the three inverters' lifetime energy counters for today's production (set under
-`home_assistant.energy` in `config.yaml`).
+`home_assistant.energy` in `config.yaml`). Set `solar_max_kw` to the system's peak: live readings
+more than 10 % above it are ignored and the last good reading is kept (for up to five minutes),
+since SolarEdge over Modbus can briefly pair a power value with the wrong scale factor at dawn and
+dusk and show, say, 16 kW instead of 16 W.
 
 ## The frame
 
